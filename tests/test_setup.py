@@ -62,14 +62,14 @@ class Setup(SetupCase):
         self.assertEqual(r["proposed_key"], "ASP")
 
     def test_new_repo_in_the_repository_then_all_set(self):
-        r = self.json("--storage", "repo", "--scan", "auto", "--claude-md", "no")
+        r = self.json("--storage", "repo", "--scan", "auto", "--workflow", "yes", "--claude-md", "no")
         self.assertTrue((self.repo / ".codegraph" / "meta.json").exists())
         self.assertTrue((self.repo / ".github" / "workflows" / "codegraph.yml").exists())
         self.assertEqual(repos.load()[0]["keys"], ["ASP"])
         self.assertEqual(r["status"], "current")
         self.assertIn(".codegraph", r["commit"][0])
         before = (tree(self.repo / ".codegraph"), self.cfg.read_bytes())
-        again = self.setup("--storage", "repo", "--scan", "auto", "--claude-md", "no")
+        again = self.setup("--storage", "repo", "--scan", "auto", "--workflow", "yes", "--claude-md", "no")
         self.assertIn("all set", again)
         self.assertEqual(before, (tree(self.repo / ".codegraph"), self.cfg.read_bytes()))
 
@@ -102,6 +102,43 @@ class Setup(SetupCase):
         self.assertEqual((r["status"], r["stale"]), ("stale", 1))
 
 
+class Workflow(SetupCase):
+    """Storing .codegraph/ in the repository does not mean automating it: the workflow is its own choice."""
+
+    def test_repo_storage_and_auto_scan_do_not_add_the_workflow_by_themselves(self):
+        r = self.json("--storage", "repo", "--scan", "auto", "--claude-md", "no")
+        self.assertTrue((self.repo / ".codegraph" / "meta.json").exists())
+        self.assertFalse((self.repo / ".github" / "workflows" / "codegraph.yml").exists())
+        self.assertEqual(r["workflow"], "offered")
+        self.assertIn("--workflow yes", r["workflow_offer"])
+
+    def test_no_keeps_it_off_and_the_block_says_export_keeps_it_current(self):
+        r = self.json("--storage", "repo", "--scan", "manual", "--workflow", "no", "--claude-md", "yes")
+        self.assertEqual(r["workflow"], "off")
+        self.assertFalse((self.repo / ".github" / "workflows" / "codegraph.yml").exists())
+        text = (self.repo / "CLAUDE.md").read_text(encoding="utf-8")
+        self.assertIn("no GitHub workflow updates it", text)
+
+    def test_turn_on_later_then_off_again(self):
+        self.json("--storage", "repo", "--scan", "manual", "--workflow", "no", "--claude-md", "yes")
+        r = self.json("--workflow", "yes", "--claude-md", "yes")
+        self.assertTrue((self.repo / ".github" / "workflows" / "codegraph.yml").exists())
+        self.assertIn("wrote .github/workflows/codegraph.yml", r["actions"])
+        self.assertIn("the GitHub workflow writes it clean", (self.repo / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertTrue(any("codegraph.yml" in line for line in r["commit"]), r["commit"])
+        self.assertIn("all set", self.setup("--claude-md", "yes"))  # on stays on, nothing asked
+        r = self.json("--workflow", "no", "--claude-md", "yes")
+        self.assertFalse((self.repo / ".github" / "workflows" / "codegraph.yml").exists())
+        self.assertIn("removed .github/workflows/codegraph.yml", r["actions"])
+
+    def test_local_storage_has_no_workflow(self):
+        if not HAS_STORAGE:
+            self.skipTest("local storage needs codegraph.storage")
+        r = self.json("--storage", "local", "--scan", "manual", "--workflow", "yes", "--claude-md", "no")
+        self.assertEqual(r["workflow"], "n/a")
+        self.assertFalse((self.repo / ".github" / "workflows" / "codegraph.yml").exists())
+
+
 class Doctor(SetupCase):
     def doctor(self):
         out = io.StringIO()
@@ -109,7 +146,7 @@ class Doctor(SetupCase):
             setup.doctor([])
         return out.getvalue()
 
-    def test_finds_missing_tool_stale_status_and_missing_workflow(self):
+    def test_finds_missing_tool_stale_status_and_workflow_off(self):
         self.json("--storage", "repo", "--scan", "manual", "--claude-md", "no")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-q", "-m", "export")
@@ -122,14 +159,14 @@ class Doctor(SetupCase):
             out = self.doctor()
         self.assertIn("missing rust-analyzer (rustup component add rust-analyzer)", out)
         self.assertIn("2 files stale", out)
-        self.assertIn("workflow  missing", out)
+        self.assertIn("workflow  off (optional: `codegraph setup --workflow yes`)", out)
         self.assertIn("CLAUDE.md block missing", out)
 
     def test_current_repo_with_workflow(self):
-        self.json("--storage", "repo", "--scan", "auto", "--claude-md", "no")
+        self.json("--storage", "repo", "--scan", "auto", "--workflow", "yes", "--claude-md", "no")
         out = self.doctor()
         self.assertIn("status    current", out)
-        self.assertIn("workflow  present", out)
+        self.assertIn("workflow  on", out)
 
 
 if __name__ == "__main__":

@@ -217,7 +217,7 @@ USAGE = """codegraph --open                         the start page: every reposi
 codegraph [repo] [--base B] [--open]   build the graph page for a repository
 codegraph overview | find | node | impact | branch ...   compact answers (see `codegraph find -h`)
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
-codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--key ABC] [--yes] [--json]   guide a repository in
+codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--workflow yes|no] [--key ABC] [--yes] [--json]   guide a repository in
 codegraph doctor                         check every repository in the list
 codegraph claude-md [repo] [--storage S] [--scan M] [--write]   the rules block for CLAUDE.md (diff; --write saves)
 codegraph export [repo]                  write the base's graph into <repo>/.codegraph/ to commit

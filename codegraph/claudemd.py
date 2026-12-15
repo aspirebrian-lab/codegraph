@@ -1,6 +1,6 @@
 """The rules block for a repository's CLAUDE.md, so Claude uses codegraph in the whole ticket flow.
 
-    block(storage, scan, name, key)   the text, between START and END
+    block(storage, scan, name, key, workflow)   the text, between START and END
     apply(text, new_block)            put it in a CLAUDE.md (add at the end, or replace in place)
     plan(path, new_block)             (unified diff, new text), nothing written
 
@@ -19,9 +19,10 @@ START = "<!-- codegraph:start -->"
 END = "<!-- codegraph:end -->"
 
 
-def block(storage: str, scan: str, name: str, key: Optional[str] = None) -> str:
+def block(storage: str, scan: str, name: str, key: Optional[str] = None, workflow: bool = True) -> str:
     """The rules, START..END included, with the commands of this storage and scan mode.
-    storage "repo": `.codegraph/` committed in the repo; "local": `~/.codegraph/<name>/`."""
+    storage "repo": `.codegraph/` committed in the repo; "local": `~/.codegraph/<name>/`.
+    workflow: whether a GitHub workflow keeps `.codegraph/` current after merges (storage repo)."""
     if storage not in ("repo", "local"):
         raise ValueError(f"storage must be repo or local, not {storage!r}")
     if scan not in ("auto", "manual"):
@@ -30,7 +31,8 @@ def block(storage: str, scan: str, name: str, key: Optional[str] = None) -> str:
     if storage == "repo":
         status = ".codegraph/STATUS.md"
         update = ("run `codegraph export --base HEAD` and commit `.codegraph/` into the PR "
-                  "(GitHub writes it clean after the merge)")
+                  + ("(the GitHub workflow writes it clean after the merge)" if workflow else
+                     "(no GitHub workflow updates it, so this is what keeps it current)"))
     else:
         status = f"~/.codegraph/{name}/STATUS.md"
         update = f"run `codegraph refresh {name}`"
@@ -46,7 +48,8 @@ def block(storage: str, scan: str, name: str, key: Optional[str] = None) -> str:
         "4. Reviews: `codegraph branch <name>`.",
     ]
     if scan == "manual":
-        lines.append("The graph only changes on `codegraph refresh` (or \"Scan now\" on the start page).")
+        lines.append("Scan mode manual: nothing scans by itself; `codegraph refresh` (or \"Scan now\" on the start "
+                     "page) scans on request.")
     lines.append(END)
     return "\n".join(lines)
 
@@ -106,7 +109,8 @@ def main(argv) -> None:
     scan = a.scan or stored.scan_of(raw)
     keys = raw.get("keys") or []
     try:
-        new_block = block(storage, scan, name, keys[0] if keys else None)
+        new_block = block(storage, scan, name, keys[0] if keys else None,
+                          workflow=(root / ".github" / "workflows" / "codegraph.yml").exists())
     except ValueError as err:
         raise SystemExit(str(err))
     target = root / "CLAUDE.md"

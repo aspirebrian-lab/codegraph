@@ -145,7 +145,7 @@ def inspect(repo: Path, entry) -> dict:
     where, meta = find_status(repo, entry)
     workflow = (repo / WORKFLOW).exists()
     storage = (entry or {}).get("storage") or where
-    scan = (entry or {}).get("scan") or ("auto" if workflow else "manual")
+    scan = (entry or {}).get("scan") or "manual"  # the workflow is its own choice, not a scan mode
     out = {"languages": langs, "tools": tools(repo, langs), "found": where, "storage": storage, "scan": scan,
            "workflow": workflow, "claude_md": claude_md_state(repo), "status": "missing", "stale": 0}
     if meta:
@@ -176,8 +176,8 @@ def doctor_block(entry: dict) -> list:
              "  tools     " + ("; ".join(["missing " + m for m in missing]) if missing else "all there"),
              f"  status    {status}"]
     if s["storage"] in (None, "repo"):
-        lines.append("  workflow  " + ("present" if s["workflow"] else
-                                      "missing: `codegraph export --workflow`" + (" (scan is auto)" if s["scan"] == "auto" else "")))
+        lines.append("  workflow  " + ("on: GitHub keeps .codegraph/ current after merges" if s["workflow"] else
+                                      "off (optional: `codegraph setup --workflow yes`)"))
     lines.append("  CLAUDE.md block " + ("present" if s["claude_md"] == "present" else "missing: `codegraph claude-md`"))
     return lines
 
@@ -284,10 +284,10 @@ def run(a) -> dict:
                 say("The status file holds the graph. In the repository it travels with git; local stays on this machine.")
                 storage = ask("Where should the status file live?", ["repo", "local"], "repo")
             if not scan:
-                scan = ask("Keep it current automatically (GitHub workflow / background) or on request?",
-                           ["auto", "manual"], "auto")
+                scan = ask("Scan automatically on this machine (after commits and merges) or only on request?",
+                           ["auto", "manual"], "manual")
         elif a.yes:
-            storage, scan = storage or "repo", scan or "auto"
+            storage, scan = storage or "repo", scan or "manual"
         for question, value in (("storage", storage), ("scan", scan)):
             if not value:
                 r["needs"].append(question)
@@ -295,7 +295,7 @@ def run(a) -> dict:
             r.update(storage=storage, scan=scan, status="missing", proposed_key=propose_key(repo), all_set=False)
             say("no status file yet; still to decide: " + ", ".join(r["needs"]) + " (--storage repo|local --scan auto|manual, or --yes)")
             return r
-    scan = scan or "auto"
+    scan = scan or "manual"
 
     if not found:
         say(f"building the graph ({base} @ {commit[:7]}) ...")
@@ -303,11 +303,7 @@ def run(a) -> dict:
         r["actions"].append(f"wrote the status file ({'.codegraph/' if storage == 'repo' else 'local'})")
         status, stale = "current", 0
 
-    if storage == "repo" and scan == "auto" and not state["workflow"]:
-        with contextlib.redirect_stdout(sys.stderr):
-            from . import workflow
-            workflow.write(repo)
-        r["actions"].append(f"wrote {WORKFLOW.as_posix()}")
+    r["workflow"] = workflow_choice(repo, storage, state["workflow"], a, interactive, r, say)
 
     # The list of repositories.
     keys = a.key or ([propose_key(repo)] if not (entry or {}).get("keys") and propose_key(repo) and (a.yes or a.json or not interactive) else [])
@@ -337,7 +333,8 @@ def run(a) -> dict:
              status=status, stale=stale, proposed_key=propose_key(repo))
 
     # CLAUDE.md
-    r["claude_md"] = claude_md(repo, entry or {"name": name}, storage, scan, a, interactive, r, say)
+    r["claude_md"] = claude_md(repo, entry or {"name": name}, storage, scan, a, interactive, r, say,
+                               workflow=(repo / WORKFLOW).exists())
 
     # The end.
     r["all_set"] = not r["actions"]
@@ -353,7 +350,7 @@ def run(a) -> dict:
             + ("refresh" if storage == "local" else "export") + "`")
     say(f"storage {storage}, scan {scan}" + (f", key {', '.join(r['key'])}" if r["key"] else ""))
     say("start page: codegraph --open")
-    paths = [p for p in (export.FOLDER, WORKFLOW.as_posix(), "CLAUDE.md") if (repo / p).exists() and _pending(repo, p)]
+    paths = [p for p in (export.FOLDER, WORKFLOW.as_posix(), "CLAUDE.md") if _pending(repo, p)]
     if paths:
         r["commit"] = [f"git -C {repo} add {' '.join(paths)}",
                        'git commit -m "Add codegraph status"', "git push"]
@@ -363,12 +360,38 @@ def run(a) -> dict:
     return r
 
 
+def workflow_choice(repo: Path, storage: str, present: bool, a, interactive, r, say) -> str:
+    """The GitHub workflow is its own choice: storing `.codegraph/` in the repository does not
+    mean automating it. Returns on|off|offered|n/a. Writes or removes only on an explicit yes/no."""
+    if storage != "repo":
+        return "n/a"
+    answer = a.workflow
+    if answer is None:
+        if present:
+            return "on"
+        if not interactive:
+            r["workflow_offer"] = ("A GitHub workflow can keep .codegraph/ current after every merge "
+                                   "(--workflow yes). Without it, `codegraph export` in each PR keeps it current.")
+            return "offered" if not a.yes else "off"
+        say("A GitHub workflow can keep .codegraph/ current after every merge, so nobody has to export.")
+        answer = ask("Add the GitHub workflow?", ["yes", "no"], "no")
+    if answer == "yes" and not present:
+        with contextlib.redirect_stdout(sys.stderr):
+            from . import workflow
+            workflow.write(repo)
+        r["actions"].append(f"wrote {WORKFLOW.as_posix()}")
+    elif answer == "no" and present:
+        (repo / WORKFLOW).unlink()
+        r["actions"].append(f"removed {WORKFLOW.as_posix()}")
+    return "on" if answer == "yes" else "off"
+
+
 def _pending(repo: Path, path: str) -> bool:
     out = subprocess.run(["git", "status", "--porcelain", "--", path], cwd=repo, capture_output=True, text=True)
     return bool(out.stdout.strip())
 
 
-def claude_md(repo, entry, storage, scan, a, interactive, r, say) -> str:
+def claude_md(repo, entry, storage, scan, a, interactive, r, say, workflow: bool = False) -> str:
     """Offers the block as a diff; writes only on yes. Returns present|offered|written|skipped|unavailable."""
     mod = _optional("claudemd")
     if mod is None:
@@ -376,7 +399,7 @@ def claude_md(repo, entry, storage, scan, a, interactive, r, say) -> str:
         return "unavailable"
     path = repo / "CLAUDE.md"
     key = (entry.get("keys") or [None])[0]
-    block = mod.block(storage, scan, entry["name"], key)
+    block = mod.block(storage, scan, entry["name"], key, workflow=workflow)
     diff, text = mod.plan(path, block)
     if not diff:
         say("CLAUDE.md: the codegraph block is up to date")
@@ -405,6 +428,8 @@ def main(argv) -> None:
     p.add_argument("--scan", choices=["auto", "manual"], help="keep the status file current automatically, or on request")
     p.add_argument("--key", action="append", default=[], help="ticket prefix, e.g. ASP (default: from branch names)")
     p.add_argument("--project", action="append", default=[], help="tracker project, when a prefix is shared")
+    p.add_argument("--workflow", choices=["yes", "no"],
+                   help="storage repo: add (yes) or remove (no) the GitHub workflow that keeps .codegraph/ current")
     p.add_argument("--claude-md", choices=["yes", "no"], help="write (yes) or skip (no) the CLAUDE.md block")
     p.add_argument("--yes", action="store_true", help="no questions: take the defaults for what is not given")
     p.add_argument("--json", action="store_true", help="print the result as JSON (for the skill)")

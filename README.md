@@ -18,8 +18,10 @@ Install the plugin in Claude Code, then run `/codegraph:setup` in your repositor
 ```
 
 Claude installs the `codegraph` command if it is missing, takes over an existing status file or
-builds one, registers the repository, and asks at most three questions (where the status file
-lives, how it is kept current, whether to add a block to `CLAUDE.md`). It is safe to run again.
+builds one, registers the repository, and asks at most four questions: where the status file
+lives, scan automatically or on request, whether a GitHub workflow keeps `.codegraph/` current
+(only for storage in the repository; it is optional), and whether to add a block to `CLAUDE.md`.
+It is safe to run again; `codegraph setup --workflow yes|no` turns the workflow on or off later.
 The same without Claude: `codegraph setup`; `codegraph doctor` checks every repository.
 
 ## Install
@@ -73,6 +75,12 @@ Every command reads it:
 Export on the base branch after a merge. Exporting again without source changes gives no diff.
 
 #### Keep it current
+
+Two ways, chosen in setup:
+
+- **By hand (default):** `codegraph export --base HEAD` in each PR and commit `.codegraph/`. The
+  `CLAUDE.md` block makes Claude do this after it makes the PR.
+- **GitHub workflow (optional):** `codegraph setup --workflow yes`, or by hand:
 
 ```bash
 codegraph export --workflow   # writes .github/workflows/codegraph.yml; commit and push it
