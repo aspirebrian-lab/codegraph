@@ -30,6 +30,8 @@ jobs:
           python-version: "3.13"
       - name: Install codegraph
         run: pip install .
+      - name: Install scip-python (exact links)
+        run: npm install -g @sourcegraph/scip-python
       # Marteko: without a `marteko` on PATH (or CODEGRAPH_MARTEKO), .mko files are linked by name.
       - name: Export the graph
         env:

@@ -6,8 +6,9 @@ import textwrap
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from codegraph import __main__ as cli, branches, export, files, javascript, loads, python, setup
+from codegraph import __main__ as cli, branches, export, files, indexers, javascript, loads, python, setup
 from codegraph.graph import Graph
 
 HTML = '''<!doctype html>
@@ -275,6 +276,11 @@ class OlderStatusFile(unittest.TestCase):
 
 
 class Coverage(unittest.TestCase):
+    def setUp(self):  # as on a machine without the indexers
+        self.find = mock.patch.object(indexers, "find", lambda tool: None)
+        self.find.start()
+        self.addCleanup(self.find.stop)
+
     def test_what_covers_each_language(self):
         with tempfile.TemporaryDirectory() as tmp:
             lines = files.coverage(make_repo(tmp))

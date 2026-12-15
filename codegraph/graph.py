@@ -8,12 +8,14 @@ or `name` (matched by name only), so the viewer can tell them apart.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field, asdict
 
 
 # What the adapters put in a graph. Raise it when they find more, so graphs made before are
-# built again: 2 = file nodes for every text file, JavaScript, links to the files code names.
-READS = 2
+# built again: 2 = file nodes for every text file, JavaScript, links to the files code names;
+# 3 = C#, TypeScript and Python with their SCIP indexers.
+READS = 3
 
 
 def cached(cache, commit: str):
@@ -67,8 +69,15 @@ class Graph:
         }
 
     def save(self, path: str) -> None:
-        with open(path, "w", encoding="utf-8") as fh:
+        part = f"{path}.{os.getpid()}"  # whole or not at all: another process may be reading it
+        with open(part, "w", encoding="utf-8") as fh:
             json.dump(self.to_json(), fh)
+        try:
+            os.replace(part, path)
+        except PermissionError:  # Windows, while another process has it open
+            os.unlink(part)
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(self.to_json(), fh)
 
     @staticmethod
     def load(path: str) -> "Graph":

@@ -1,0 +1,16 @@
+"""Core."""
+RATE = 2
+
+
+class Cart:
+    """The cart."""
+
+    def __init__(self):
+        self.items = []
+
+    def add(self, n):
+        self.items.append(price(n))
+
+
+def price(n):
+    return n * RATE

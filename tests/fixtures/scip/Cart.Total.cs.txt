@@ -1,0 +1,19 @@
+namespace Shop;
+
+public partial class Cart
+{
+    public decimal Total()
+    {
+        decimal sum = 0;
+        foreach (var i in _items)
+        {
+            sum += i.Price(1);
+        }
+        return sum;
+    }
+
+    public static Cart Make()
+    {
+        return new Cart();
+    }
+}

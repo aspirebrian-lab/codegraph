@@ -190,6 +190,23 @@ def _body(code: str, paren: int, pairs: dict):
     return None
 
 
+def function_value(code: str, k: int, pairs: dict):
+    """Where the function ends that starts at `k` (`function (...) {`, `(...) =>`, `x =>`), or None."""
+    def close(i):
+        return pairs.get(i, len(code))
+
+    anon, arrow = ANON.match(code, k), PARAM.match(code, k)
+    if anon:
+        brace = _body(code, anon.end() - 1, pairs)
+        return None if brace is None else close(brace)
+    if not arrow and code[k:k + 1] == "(":
+        arrow = ARROW.match(code, close(k))
+    if not arrow:
+        return None
+    k = SPACE.match(code, arrow.end()).end()
+    return close(k) if code[k:k + 1] == "{" else _statement_end(code, k, pairs)
+
+
 def declarations(code: str) -> list:
     """[(name, kind, start, end, name_at)] with start/end as offsets in `code`."""
     found, pairs = [], _pairs(code)
@@ -202,21 +219,9 @@ def declarations(code: str) -> list:
         if brace is not None:
             found.append([m.group(1), "function", m.start(), close(brace), m.start(1)])
     for m in ASSIGN.finditer(code):
-        g, k = (1 if m.group(1) else 2), m.end()
-        anon, arrow = ANON.match(code, k), PARAM.match(code, k)
-        if anon:
-            brace = _body(code, anon.end() - 1, pairs)
-            if brace is None:
-                continue
-            end = close(brace)
-        else:
-            if not arrow and code[k:k + 1] == "(":
-                arrow = ARROW.match(code, close(k))
-            if not arrow:
-                continue
-            k = SPACE.match(code, arrow.end()).end()
-            end = close(k) if code[k:k + 1] == "{" else _statement_end(code, k, pairs)
-        found.append([m.group(g), "function", m.start(), end, m.start(g)])
+        g, end = (1 if m.group(1) else 2), function_value(code, m.end(), pairs)
+        if end is not None:
+            found.append([m.group(g), "function", m.start(), end, m.start(g)])
     for m in CLASS.finditer(code):
         start_body = m.end() - 1
         end = close(start_body)
@@ -250,11 +255,14 @@ def bundled(text: str) -> bool:
 
 
 def build(graph: Graph, repo: Path, log=print) -> None:
-    paths = files(repo)
+    paths = [p for p in files(repo) if "file:" + p not in graph.nodes]  # the rest has exact links
     if not paths:
         return
     parsed = []  # (file id, code, declarations, their starts, {name: ids} of the file, strings)
     by_name = {}  # short name -> {node id}
+    for n in graph.nodes.values():  # what scip-typescript found, for scripts that call it
+        if n.id.startswith("js:") and n.kind in ("function", "class") and "." not in n.name:
+            by_name.setdefault(n.name.rstrip("()"), set()).add(n.id)
     for rel in paths:
         try:
             text = (repo / rel).read_text(encoding="utf-8", errors="replace")

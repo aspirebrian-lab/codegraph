@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, export, files, javascript, loads, marteko, python, query, repos, rust, storage
+from . import branches, export, files, indexers, javascript, loads, marteko, python, query, repos, rust, storage
 from .graph import READS, Graph, cached
 
 HERE = Path(__file__).parent
@@ -77,7 +77,8 @@ def worktree(repo: Path, cache: Path, commit: str) -> Path:
     """A clean checkout of the base commit, reused between runs."""
     wt = cache / "base"
     if wt.exists() and (wt / ".git").exists():
-        git(wt, "checkout", "-q", "--detach", commit)
+        if git(wt, "rev-parse", "HEAD") != commit:  # else another scan may be reading it
+            git(wt, "checkout", "-q", "--detach", commit)
     else:
         if wt.exists():
             shutil.rmtree(wt)
@@ -100,13 +101,15 @@ def adapter(name, detect):
 def _rust(graph, wt, cache, args):
     """Each adapter returns True when it indexed with its full tools, so the graph in
     `.codegraph/` can stand in for the ones that could not."""
-    if not shutil.which("rust-analyzer"):
+    analyzer = indexers.find("rust-analyzer")
+    if not analyzer:
         log("  rust: rust-analyzer not found (rustup component add rust-analyzer); skipped")
         return False
-    env = dict(os.environ, CARGO_TARGET_DIR=str(cache / "target"))
+    env = dict(os.environ, CARGO_TARGET_DIR=str(cache / "target"),
+               PATH=os.pathsep.join([os.environ.get("PATH", ""), str(Path(analyzer).parent)]))  # it runs cargo
     out = cache / "rust.scip"
     log("  rust: rust-analyzer scip ...")
-    subprocess.run(["rust-analyzer", "scip", ".", "--output", str(out)], cwd=wt, env=env,
+    subprocess.run([analyzer, "scip", ".", "--output", str(out)], cwd=wt, env=env,
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     rust.from_scip(graph, str(out))
     return True
@@ -125,7 +128,17 @@ def _marteko(graph, wt, cache, args):
 @adapter("python", lambda wt: bool(python.files(wt)))
 def _python(graph, wt, cache, args):
     python.build(graph, wt, log=log)
-    return True
+    return not args.no_lsp and indexers.python_links(graph, wt, cache, log=log)
+
+
+@adapter("csharp", indexers.has_csharp)
+def _csharp(graph, wt, cache, args):
+    return not args.no_lsp and indexers.csharp(graph, wt, cache, log=log)
+
+
+@adapter("typescript", lambda wt: bool(indexers.typescript_projects(wt)))
+def _typescript(graph, wt, cache, args):
+    return not args.no_lsp and indexers.typescript(graph, wt, cache, log=log)
 
 
 @adapter("javascript", lambda wt: bool(javascript.files(wt)))
@@ -275,7 +288,7 @@ def main() -> None:
     p.add_argument("--base", help="branch to compare with (default: origin/HEAD, main or master)")
     p.add_argument("--depth", type=int, default=3, help="hops of impact to compute (default 3)")
     p.add_argument("--refresh", action="store_true", help="index the base again, even if cached")
-    p.add_argument("--no-lsp", action="store_true", help="link Marteko by name only")
+    p.add_argument("--no-lsp", action="store_true", help="skip the Marteko server and the SCIP indexers (faster, links by name)")
     p.add_argument("--out", help="where to write index.html (default: the cache folder)")
     p.add_argument("--open", action="store_true", help="serve the page on 127.0.0.1 and open it in the browser")
     p.add_argument("--port", type=int, default=0, help="port for --open (default: any free one)")
@@ -328,7 +341,9 @@ def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: b
             use_shipped(graph, shipped, lang, changed)
             files = {n.file for n in shipped.nodes.values() if n.lang == lang}
             gone = len(files & set(changed or ()))
-            left = f", {gone} changed file(s) left out" if gone else ""  # only a real loss is a note
+            by_name = lang in ("python", "typescript")  # the adapter read those files without its tool
+            left = "" if not gone else (f", {gone} changed file(s) with fewer exact links" if by_name
+                                        else f", {gone} changed file(s) left out")  # only a real loss is a note
             log(f"  {lang}: from {where} (exported at {meta['commit'][:7]}){left}")
     return graph
 
@@ -493,7 +508,8 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
     else:
         graph = index_base(repo, cache, base, commit, args, refresh)
         for old in cache.glob("graph*.json"):
-            old.unlink()
+            if old != stored:  # another scan may have just written or removed it
+                old.unlink(missing_ok=True)
         graph.save(str(stored))
     graph.repo, graph.base, graph.commit = repo.name, base, commit
 

@@ -1,0 +1,14 @@
+from app.core import Cart
+
+
+def run():
+    c = Cart()
+    c.add(1)
+
+
+def all_of(carts):
+    return [c.add(2) for c in carts_of(carts)]
+
+
+def carts_of(carts) -> "list[Cart]":
+    return list(carts)

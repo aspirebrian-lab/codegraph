@@ -65,12 +65,16 @@ def _occurrence(buf: bytes) -> dict:
 
 
 def _symbol_info(buf: bytes) -> dict:
-    info = {"symbol": "", "kind": 0, "display_name": "", "enclosing_symbol": "", "doc": ""}
+    info = {"symbol": "", "kind": 0, "display_name": "", "enclosing_symbol": "", "doc": "", "implements": []}
     for f, w, v in _fields(buf):
         if f == 1:
             info["symbol"] = v.decode("utf-8", "replace")
         elif f == 3 and not info["doc"]:
             info["doc"] = v.decode("utf-8", "replace")
+        elif f == 4:  # a relationship: {1: symbol, 3: is_implementation}
+            rel = {a: b for a, _, b in _fields(v)}
+            if rel.get(3):
+                info["implements"].append(rel.get(1, b"").decode("utf-8", "replace"))
         elif f == 5:
             info["kind"] = v
         elif f == 6:

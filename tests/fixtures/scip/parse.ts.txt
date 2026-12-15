@@ -1,0 +1,10 @@
+export function parse(a: string): string;
+export function parse(a: number): number;
+export function parse(a: any): any {
+  helper();
+  return a;
+}
+export interface Opts { a: number }
+export interface Opts { b: number }
+export function helper() { return open("page.html"); }
+const broken: number = "x";
