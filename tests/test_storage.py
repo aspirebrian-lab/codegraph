@@ -104,15 +104,23 @@ class Scan(Base):
         self.assertEqual(line.count("\n"), 1)  # quiet: one line
         self.assertIn("storage local", line)
 
-    def test_repo_storage_writes_codegraph_with_status(self):
+    def test_repo_storage_scan_never_writes_into_the_repo(self):
+        # .codegraph/ is written by `codegraph export` and the GitHub workflow, never by a scan:
+        # a scan from the page must not leave the working tree changed (it blocked `git pull`).
         repos.add(str(self.repo), storage="repo", scan="auto")
-        self.refresh()
-        have = files_in(self.repo / ".codegraph")
-        self.assertIn("STATUS.md", have)
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cli.export_command([str(self.repo), "--no-lsp"])
+        subprocess.run([*GIT, "add", "-A"], cwd=self.repo, check=True, capture_output=True)
+        subprocess.run([*GIT, "commit", "-q", "-m", "export"], cwd=self.repo, check=True, capture_output=True)
+        (self.repo / "app" / "more.py").write_text("def more():\n    return 1\n", encoding="utf-8")
+        subprocess.run([*GIT, "add", "-A"], cwd=self.repo, check=True, capture_output=True)
+        subprocess.run([*GIT, "commit", "-q", "-m", "more"], cwd=self.repo, check=True, capture_output=True)
+        before = files_in(self.repo / ".codegraph")
+        line = self.refresh("--force")
+        self.assertEqual(self.tracked(), "")
+        self.assertEqual(files_in(self.repo / ".codegraph"), before)
         self.assertFalse((self.home / "shop").exists())
-        status = have["STATUS.md"].decode("utf-8")
-        self.assertIn("Storage: repo", status)
-        self.assertIn("Scan: auto", status)
+        self.assertIn("codegraph export", line)
 
     def test_status_content(self):
         repos.add(str(self.repo), storage="local")
@@ -141,15 +149,16 @@ class Scan(Base):
         self.assertEqual(storage._without_time(later), storage._without_time(text))
 
     def test_scanning_again_gives_no_diff_and_check_ignores_the_time(self):
-        repos.add(str(self.repo), storage="repo")
+        repos.add(str(self.repo), storage="local")
         self.refresh()
-        first = files_in(self.repo / ".codegraph")
-        status = self.repo / ".codegraph" / "STATUS.md"
+        folder = self.home / "shop"
+        first = files_in(folder)
+        status = folder / "STATUS.md"
         status.write_bytes(status.read_bytes().replace(b"Scanned: ", b"Scanned: 1999-01-01 00:00 old "))
         graph, _ = storage.read(self.repo, repos.for_path(str(self.repo)))
-        self.assertEqual(export.check(graph, self.repo), [])  # only STATUS.md differs
+        self.assertEqual(export.check_in(graph, folder), [])  # only STATUS.md differs
         self.refresh("--force")
-        self.assertEqual(files_in(self.repo / ".codegraph")["meta.json"], first["meta.json"])
+        self.assertEqual(files_in(folder)["meta.json"], first["meta.json"])
         # a new scan time alone does not rewrite the file
         status.write_bytes(first["STATUS.md"].replace(b"Scanned: ", b"Scanned: 1999 "))
         self.refresh()
@@ -189,7 +198,7 @@ class Moving(Base):
 
     def test_move_without_files_says_to_scan(self):
         lines = storage.move(self.repo, None, "repo")
-        self.assertIn("refresh", lines[0])
+        self.assertIn("codegraph export", lines[0])  # .codegraph/ is written by export, not by a scan
         self.assertEqual(repos.for_path(str(self.repo))["storage"], "repo")
 
     def test_add_with_other_storage_moves(self):

@@ -129,7 +129,8 @@ def move(repo_root: Path, entry, to: str) -> list:
     src_kind = "local" if to == "repo" else "repo"
     src, dst = _folder(repo_root, entry, src_kind), _folder(repo_root, entry, to)
     if not (src / "meta.json").exists():
-        return [f"storage is now {to}; nothing to move: run `codegraph refresh {entry['name']}`"]
+        command = "export" if to == "repo" else "refresh " + entry["name"]
+        return [f"storage is now {to}; nothing to move: run `codegraph {command}`"]
     if dst.exists():
         shutil.rmtree(dst)
     shutil.copytree(src, dst)
