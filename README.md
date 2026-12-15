@@ -58,7 +58,7 @@ Claude looks at the repository, builds the graph and asks at most four questions
 | Question | Choices | What to pick |
 |---|---|---|
 | **Where does the graph live?** | **repo**: the folder `.codegraph/` is committed and travels with git, so teammates and CI skip indexing. **local**: it stays on your computer, in `~/.codegraph/<name>/`; nothing is written into the repository. | **repo** for a team, **local** to try it out or for a repository you don't own |
-| **When is it scanned?** | **auto**: after commits and merges on this computer. **manual**: only when you ask (`codegraph refresh`, or **Scan now** on the start page). | **manual** to start; **auto** once you like it |
+| **When is it scanned?** | **auto**: after commits and merges on this computer. **manual**: only when you ask (`codegraph refresh`, or **Scan now** on the start page). | **auto**: the graph keeps itself current. **manual** shows "base moved" on the start page until you scan |
 | **Add the GitHub Action?** (only for **repo**) | **yes**: GitHub updates `.codegraph/` after every merge. **no**: only the PRs update it. | **yes**: see [section 5](#5-keep-the-graph-on-main-current-the-github-action-recommended) |
 | **Add the rules block to `CLAUDE.md`?** | Shows the diff first. | **yes**, so Claude uses the graph by itself |
 
