@@ -10,11 +10,10 @@ from __future__ import annotations
 
 import argparse
 import difflib
-import json
 from pathlib import Path
 from typing import Optional
 
-from . import export, repos
+from . import repos
 
 START = "<!-- codegraph:start -->"
 END = "<!-- codegraph:end -->"
@@ -89,15 +88,8 @@ def _entry(arg: str) -> "tuple[Path, str, dict]":
     """(repo root, name, raw repos.json entry or {}) for a path or a registered name."""
     from .__main__ import root_of
     root = root_of(arg)
-    raw = {}
-    try:
-        listed = json.loads(repos.config_file().read_text(encoding="utf-8") or "{}")
-        for r in listed.get("repos", []) if isinstance(listed, dict) else []:
-            if r.get("path") and repos._same(r["path"], str(root)):
-                raw = r
-    except (OSError, ValueError):
-        pass
-    return root, raw.get("name") or root.name, raw
+    entry = repos.for_path(str(root)) or {}
+    return root, entry.get("name") or root.name, entry
 
 
 def main(argv) -> None:
@@ -109,8 +101,9 @@ def main(argv) -> None:
     p.add_argument("--write", action="store_true", help="write CLAUDE.md (default: only print the diff)")
     a = p.parse_args(argv)
     root, name, raw = _entry(a.repo)
-    storage = a.storage or raw.get("storage") or ("repo" if (root / export.FOLDER).exists() else "local")
-    scan = a.scan or raw.get("scan") or "manual"
+    from . import storage as stored  # the same defaults as every other command
+    storage = a.storage or stored.storage_of(root, raw)
+    scan = a.scan or stored.scan_of(raw)
     keys = raw.get("keys") or []
     try:
         new_block = block(storage, scan, name, keys[0] if keys else None)

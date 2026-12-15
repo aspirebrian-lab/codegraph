@@ -132,6 +132,7 @@ class Cli(unittest.TestCase):
         self.assertIn("codegraph refresh", run_cli(str(self.repo)))  # no .codegraph/: local
         self.assertIn("Scan now", run_cli(str(self.repo)))  # scan manual
         (self.repo / ".codegraph").mkdir()
+        (self.repo / ".codegraph" / "meta.json").write_text('{"format": 1}', encoding="utf-8")  # an export
         self.assertIn("export --base HEAD", run_cli(str(self.repo)))
 
     def test_entry_fields_win(self):
