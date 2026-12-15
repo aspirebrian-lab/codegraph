@@ -1,0 +1,10 @@
+codegraph graph 1
+group skills
+
+@skills/codegraph/SKILL.md	files	1qtywu
+
+@skills/open/SKILL.md	files	kut41u
+
+@skills/prime/SKILL.md	files	npkhjm
+
+@skills/setup/SKILL.md	files	bgaatx

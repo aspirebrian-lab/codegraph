@@ -1,0 +1,6 @@
+codegraph graph 1
+group .github
+
+@.github/workflows/codegraph.yml	files	hdd68y
+
+@.github/workflows/tests.yml	files	j6h86h

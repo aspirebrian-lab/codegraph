@@ -40,22 +40,23 @@ def branches(repo: str, base: str) -> list:
 
 def changed_lines(repo: str, base: str, ref: str) -> dict:
     """{file: (removed or edited base lines, added lines in branch, status)}."""
-    diff = git(repo, "diff", "-U0", "--no-color", "--find-renames", f"{base}...{ref}")
-    files, current = {}, None
+    diff = git(repo, "-c", "core.quotePath=false", "diff", "-U0", "--no-color", "--find-renames", f"{base}...{ref}")
+    files, current, header = {}, None, False
     for line in diff.splitlines():
         if line.startswith("diff --git"):
-            current = None
-        elif line.startswith("--- "):
-            old = line[4:]
+            current, header = None, True
+        elif header and line.startswith("--- "):  # in a hunk this is a removed `-- comment`
+            old = line[4:].rstrip("\t")  # git ends a name with a space in it with a tab
             current_old = None if old == "/dev/null" else old[2:]
-        elif line.startswith("+++ "):
-            new = line[4:]
+        elif header and line.startswith("+++ "):
+            new = line[4:].rstrip("\t")
             path = current_old or (None if new == "/dev/null" else new[2:])
             status = "added" if current_old is None else ("deleted" if new == "/dev/null" else "changed")
             current = files.setdefault(path, [set(), 0, status])
         elif current is not None:
             m = HUNK.match(line)
             if m:
+                header = False
                 start, count = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
                 added = int(m.group(4) if m.group(4) is not None else 1)
                 # A pure insertion lands before base line start + 1.
@@ -64,23 +65,37 @@ def changed_lines(repo: str, base: str, ref: str) -> dict:
     return files
 
 
-def impact(edges, start: set, depth: int = 3) -> dict:
-    """{node: hops} for everything that uses `start`, up to `depth` hops."""
-    users = defaultdict(set)
-    for src, dst, kind, _ in edges:
+def impact(edges, start: set, depth: int = 3, branch: bool = False) -> dict:
+    """{node: hops} for everything that uses `start`, up to `depth` hops.
+
+    With `branch`, `start` is what a branch changed. A changed file then only reaches the code
+    that names it (`"viewer.html"`, found by name): import links into a Python file are exact
+    and stay out, else every importer would light up for any edit in it."""
+    users, namers = defaultdict(set), defaultdict(set)
+    for src, dst, kind, how in edges:
         if kind != "contains":
             users[dst].add(src)
+            if how == "name":
+                namers[dst].add(src)
     seen = {n: 0 for n in start}
     todo = deque(start)
     while todo:
         n = todo.popleft()
         if seen[n] >= depth:
             continue
-        for u in users[n]:
+        for u in (namers if branch and seen[n] == 0 and n.startswith("file:") else users)[n]:
             if u not in seen:
                 seen[u] = seen[n] + 1
                 todo.append(u)
     return {n: h for n, h in seen.items() if h > 0}
+
+
+def shown(changed, graph) -> list:
+    """The changed nodes to count and list: symbols, and files where no symbol changed
+    (a style sheet, or only the HTML around the scripts)."""
+    symbols = {c for c in changed if not c.startswith("file:")}
+    inside = {graph.nodes[c].file for c in symbols if c in graph.nodes}
+    return sorted(symbols | {c for c in changed if c.startswith("file:") and c[5:] not in inside})
 
 
 def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
@@ -100,13 +115,14 @@ def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
                     continue
                 if any(n.line <= l <= n.end for l in lines):
                     changed.add(n.id)
-        # Only the most specific node per change: drop a node whose child also changed.
-        symbols = {c for c in changed if not c.startswith("file:")}
-        hit = impact(graph.edges, symbols, depth)
+        hit = impact(graph.edges, changed, depth, branch=True)
         b.update({
             "files": [{"path": p, "status": s, "lines": len(l), "added": a,
                        "known": "file:" + p in graph.nodes} for p, (l, a, s) in sorted(files.items())],
             "changed": sorted(changed),
+            "shown": shown(changed, graph),
+            # New files have no node in the base graph, so they are counted apart.
+            "new": sum(1 for p, (_, _, s) in files.items() if s == "added" and not p.startswith(".codegraph/")),
             "impact": hit,
         })
         result.append(b)

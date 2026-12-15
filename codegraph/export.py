@@ -24,7 +24,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from .graph import Graph, Node
+from .graph import READS, Graph, Node
 
 FORMAT = 1
 # Merges never stop on these files: both sides' lines are kept (a reader takes the first of a
@@ -127,7 +127,7 @@ def check_in(graph: Graph, root: Path) -> list:
     except ValueError:
         old_meta = {}
     new_meta = json.loads(want["meta.json"])
-    for field in ("format", "commit", "languages"):
+    for field in ("format", "commit", "languages", "reads"):
         if old_meta.get(field) != new_meta.get(field):
             problems.append(f"meta.json: {field} {old_meta.get(field)!r} should be {new_meta.get(field)!r}")
     for rel in sorted(set(want) | set(have)):
@@ -198,7 +198,7 @@ def render(graph: Graph) -> dict:
     from . import __version__
     meta = {"format": FORMAT, "commit": graph.commit,
             "languages": sorted({n.lang for n in graph.nodes.values() if n.lang}),
-            "codegraph": __version__}
+            "reads": READS, "codegraph": __version__}
     out["meta.json"] = json.dumps(meta, indent=2) + "\n"
     out[".gitattributes"] = ATTRIBUTES
     return out

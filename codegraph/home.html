@@ -60,7 +60,7 @@ function body(c) {
        + `<div><b>${s.branches.length}</b><span>incoming branches</span></div></div>`;
     if (s.branches.length) {
       h += "<ul>" + s.branches.slice(0, 6).map(b => `<li><span>${esc(b.name)}</span><span class="n">`
-         + `<span class="c">${b.changed} changed</span> · <span class="a">${b.affected} affected</span></span></li>`).join("");
+         + `<span class="c">${b.changed} changed</span> · <span class="a">${b.affected} affected</span>${b.new ? ` · ${b.new} new` : ""}</span></li>`).join("");
       if (s.branches.length > 6) h += `<li class="n">+${s.branches.length - 6} more</li>`;
       h += "</ul>";
     }

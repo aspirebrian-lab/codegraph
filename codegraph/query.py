@@ -19,7 +19,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from . import branches as br
-from .graph import Graph
+from .graph import Graph, cached
 
 COMMANDS = ("overview", "find", "node", "impact", "branch")
 
@@ -140,8 +140,8 @@ class Q:
                 if len(lines) > cap:
                     print(f"  ... {len(lines) - cap} more lines")
 
-    def _hops(self, start: set, depth: int):
-        hit = br.impact(self.g.edges, start, depth)
+    def _hops(self, start: set, depth: int, branch: bool = False):
+        hit = br.impact(self.g.edges, start, depth, branch)
         by_hop = defaultdict(lambda: defaultdict(list))
         for nid, h in hit.items():
             m = self.g.nodes[nid]
@@ -185,9 +185,11 @@ class Q:
             # keep the most specific symbol per changed line
             keep = [n for n in hit if not any(o is not n and n.line <= o.line and o.end <= n.end and (o.line, o.end) != (n.line, n.end) for o in hit)]
             changed |= {n.id for n in keep}
+            if "file:" + path in self.g.nodes:
+                changed.add("file:" + path)
             names = ", ".join(n.name for n in keep[:10]) or ("new file" if status == "added" else "outside symbols")
             print(f"  {path} [{status}, {len(lines)} base lines, +{added}]: {names}")
-        hit, by_hop = self._hops(changed, depth)
+        hit, by_hop = self._hops(changed, depth, branch=True)
         print(f"affected: {len(hit)} nodes in {len({self.g.nodes[i].file for i in hit})} files within {depth} hops")
         self._print_hops(by_hop)
 
@@ -205,7 +207,7 @@ def run(argv, locate) -> None:
     p.add_argument("--body", action="store_true")
     a = p.parse_args(argv)
     repo, cache, base, commit = locate(a.repo, a.base)
-    stored = cache / f"graph-{commit[:12]}.json"
+    stored = cached(cache, commit)
     if not stored.exists():
         print(f"no graph for {base} @ {commit[:7]} yet: run `codegraph {repo}` first (takes ~1 min)")
         sys.exit(1)

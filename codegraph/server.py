@@ -25,6 +25,7 @@ from urllib.parse import quote, unquote
 
 from . import __main__ as cli
 from . import repos, storage
+from .graph import cached
 
 HERE = Path(__file__).parent
 
@@ -104,7 +105,9 @@ class Watcher:
         except (OSError, ValueError):
             return  # never indexed: the card offers it
         head = cli.git(root, "rev-parse", cli.default_base(root))
-        if head != summary["commit"] and storage.scan_of(repos.for_path(str(root))) == "auto":
+        # A graph an older codegraph made holds less: with scan auto it is built again.
+        old = head != summary["commit"] or not cached(cli.cache_of(root), summary["commit"]).exists()
+        if old and storage.scan_of(repos.for_path(str(root))) == "auto":
             self.state["jobs"].start(name, str(root), args.depth, args.no_lsp)
         elif cli.refs_of(root) != summary.get("refs"):
             cli.update_branches(str(root), args.depth)
