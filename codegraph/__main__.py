@@ -111,9 +111,11 @@ codegraph prime [--key ASP] < ticket.txt                 a short brief for one t
 
 
 def main() -> None:
-    for stream in (sys.stdout, sys.stderr):  # a Windows console may not know every character
+    # Always UTF-8, also on Windows, where a pipe gets the old code page: the output is read
+    # by tools and AI models. A Windows console still shows it right (Python writes it as text).
+    for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
+            stream.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) > 1 and sys.argv[1] in query.COMMANDS:
         query.run(sys.argv[1:], locate)
         return
