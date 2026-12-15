@@ -48,7 +48,8 @@ def block(storage: str, scan: str, name: str, key: Optional[str] = None, workflo
         "4. Reviews: `codegraph branch <name>`.",
     ]
     if scan == "manual":
-        lines.append("The graph only changes on `codegraph refresh` (or \"Scan now\" on the start page).")
+        lines.append("Scan mode manual: nothing scans by itself; `codegraph refresh` (or \"Scan now\" on the start "
+                     "page) scans on request.")
     lines.append(END)
     return "\n".join(lines)
 
