@@ -28,6 +28,10 @@ Goal: after `/clear`, get enough context to work on one ticket for ~1–2k token
 
    Do not start changing code until the user says go, unless the argument said so. If the user's `ticket` skill fits the task, offer to continue with it.
 
+## Rest of the flow
+
+Before changing code: `codegraph impact <symbol>` on what changes, and name what it could affect. After the change is committed and the PR is made: update the status file (storage repo: `codegraph export --base HEAD`, commit `.codegraph/` into the PR; storage local: `codegraph refresh`). Reviews: `codegraph branch <name>`.
+
 ## Notes
 
 - A new repo: `codegraph add <path> --key KEY` (add `--project "<name>"` when another repo uses the same prefix).
