@@ -159,7 +159,7 @@ class Doctor(SetupCase):
             out = self.doctor()
         self.assertIn("missing rust-analyzer (rustup component add rust-analyzer)", out)
         self.assertIn("2 files stale", out)
-        self.assertIn("workflow  off (optional: `codegraph setup --workflow yes`)", out)
+        self.assertIn("workflow  off (recommended: `codegraph setup --workflow yes`)", out)
         self.assertIn("CLAUDE.md block missing", out)
 
     def test_current_repo_with_workflow(self):

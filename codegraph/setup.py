@@ -178,7 +178,7 @@ def doctor_block(entry: dict) -> list:
              f"  status    {status}"]
     if s["storage"] in (None, "repo"):
         lines.append("  workflow  " + ("on: GitHub keeps .codegraph/ current after merges" if s["workflow"] else
-                                      "off (optional: `codegraph setup --workflow yes`)"))
+                                      "off (recommended: `codegraph setup --workflow yes`)"))
     lines.append("  CLAUDE.md block " + ("present" if s["claude_md"] == "present" else "missing: `codegraph claude-md`"))
     return lines
 
@@ -371,11 +371,14 @@ def workflow_choice(repo: Path, storage: str, present: bool, a, interactive, r, 
         if present:
             return "on"
         if not interactive:
-            r["workflow_offer"] = ("A GitHub workflow can keep .codegraph/ current after every merge "
-                                   "(--workflow yes). Without it, `codegraph export` in each PR keeps it current.")
+            r["workflow_offer"] = ("Recommended: a GitHub workflow keeps .codegraph/ on the base branch exact "
+                                   "after every merge (--workflow yes). Without it, only the export in each PR "
+                                   "updates it, and with parallel PRs the base branch's graph falls behind.")
             return "offered" if not a.yes else "off"
-        say("A GitHub workflow can keep .codegraph/ current after every merge, so nobody has to export.")
-        answer = ask("Add the GitHub workflow?", ["yes", "no"], "no")
+        say("Recommended: a GitHub workflow keeps .codegraph/ on the base branch exact after every merge.\n"
+            "Without it, only the export in each PR updates it: with parallel PRs, or a commit made\n"
+            "without Claude, the base branch's graph falls behind.")
+        answer = ask("Add the GitHub workflow?", ["yes", "no"], "yes")
     if answer == "yes" and not present:
         with contextlib.redirect_stdout(sys.stderr):
             from . import workflow
