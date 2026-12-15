@@ -19,6 +19,7 @@
   .stat span { color: var(--muted); font-size: 12px; }
   #home { align-self: center; color: var(--muted); text-decoration: none; white-space: nowrap; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
   #home:hover { color: var(--text); border-color: #4b4f58; }
+  #fresh { color: var(--changed); }
   .title { display: flex; flex-direction: column; justify-content: center; margin-right: auto; }
   .title h1 { margin: 0; font-size: 16px; } .title div { color: var(--muted); font-size: 12px; }
   #stage { position: relative; overflow: hidden; }
@@ -467,6 +468,20 @@ $("sNodes").textContent = N.length.toLocaleString();
 $("sEdges").textContent = E.filter(e => e[2] !== "contains").length.toLocaleString();
 $("sBranches").textContent = B.length;
 branches(); filters(); resize(); fit();
+
+// Served by the start page: say when newer incoming work is there, without reloading under the user.
+if (location.pathname.startsWith("/r/")) {
+  const me = decodeURIComponent(location.pathname.split("/")[2]);
+  setInterval(async () => {
+    try {
+      const card = (await (await fetch("/api/repos")).json()).find(c => c.name === me);
+      const s = card && card.summary;
+      if (s && s.updated && DATA.updated && s.updated !== DATA.updated && !$("fresh")) {
+        $("meta").insertAdjacentHTML("beforeend", ` · <a id="fresh" href="">updated: reload</a>`);
+      }
+    } catch (e) { /* the server stopped: nothing to say */ }
+  }, 5000);
+}
 </script>
 </body>
 </html>
