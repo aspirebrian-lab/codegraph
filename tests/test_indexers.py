@@ -2,9 +2,10 @@
 
 tests/fixtures/scip holds small sources (as .txt, so codegraph does not index them as its own)
 and what scip-dotnet 0.2.16, scip-typescript 0.5.2 and scip-python 0.6.8 wrote for them."""
-import argparse
+import re
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -17,12 +18,16 @@ SOURCES = {
     "csharp": {"Shop/Cart.cs": "Cart.cs", "Shop/Cart.Total.cs": "Cart.Total.cs"},
     "typescript": {"src/cart.ts": "cart.ts", "src/price.ts": "price.ts"},
     "python": {"app/core.py": "core.py", "app/main.py": "main.py"},
+    "csharp-odd": {"src/Lib/Odd.cs": "Odd.cs"},
+    "typescript-odd": {"src/parse.ts": "parse.ts"},
 }
 EXTRA = {
     "csharp": {"Shop/Shop.csproj": "<Project/>\n", "Shop.slnx": '<Solution><Project Path="Shop/Shop.csproj" /></Solution>\n'},
     "typescript": {"tsconfig.json": "{}\n", "package.json": "{}\n",
                    "index.html": "<script>\nfunction start() { make(); }\n</script>\n"},
     "python": {"app/__init__.py": ""},
+    "csharp-odd": {"src/Lib/Shop.Lib.csproj": "<Project/>\n", "data/prices.json": "{}\n"},
+    "typescript-odd": {"tsconfig.json": "{}\n", "src/page.html": "<p>hi</p>\n"},
 }
 
 
@@ -63,7 +68,7 @@ def build(repo, lang, tmp, printed="", log=quiet) -> Graph:
             python.build(g, repo, log=quiet)
             indexers.python_links(g, repo, Path(tmp), log=log)
         else:
-            assert getattr(indexers, lang)(g, repo, Path(tmp), log=log)
+            assert getattr(indexers, lang.split("-")[0])(g, repo, Path(tmp), log=log)
     javascript.build(g, repo, log=quiet)
     files.build(g, repo, log=quiet)
     loads.link(g, repo, log=quiet)
@@ -153,6 +158,50 @@ class CSharp(Base):
         self.assertEqual(indexers.csharp_projects(self.repo), ["Shop/Shop.csproj"])
 
 
+class CSharpOdd(Base):
+    lang = "csharp-odd"
+    P = "cs:src/Lib/Odd.cs:"
+
+    def test_kinds_ends_and_attributes(self):
+        s = self.spans()
+        self.assertEqual(s[self.P + "IShape"][1], "type")                       # `where T : class` is no class
+        self.assertEqual(s[self.P + "Square.Changed"], ("Square.Changed", "field", 10, 10))
+        self.assertEqual(s[self.P + "Square.Custom"], ("Square.Custom", "field", 11, 15))
+        self.assertEqual(s[self.P + "Square.Old"], ("Square.Old()", "function", 16, 23))  # attribute over 3 lines
+        self.assertEqual([s[self.P + "Color." + c][2:] for c in ("Red", "Green", "Blue")], [(38, 38), (39, 39), (40, 40)])
+        self.assertEqual(self.g.nodes["file:src/Lib/Odd.cs"].group, "Shop.Lib")  # the project, not the top folder
+
+    def test_a_generic_type_next_to_one_of_the_same_name(self):
+        s = self.spans()
+        self.assertEqual(s[self.P + "Result"][2:], (25, 28))
+        self.assertEqual(s[self.P + "Result`1"][2:], (29, 35))
+        self.assertEqual(s[self.P + "Result.Make"][2:], (27, 27))
+        self.assertEqual(s[self.P + "Result`1.Make"][2:], (31, 34))
+        self.assertIn((self.P + "Result`1", self.P + "Result`1.Make", "contains", "exact"), self.g.edges)
+
+    def test_a_property_behind_an_interface_and_a_named_file(self):
+        self.assertIn((self.P + "IShape.Sides", self.P + "Square.Sides", "uses", "exact"), self.g.edges)
+        self.assertIn((self.P + "Reader.Read", "file:data/prices.json", "uses", "name"), self.g.edges)
+
+    def test_a_big_enum_stays_fast(self):
+        code = "enum E {" + ", ".join(f"M{i} = {i}" for i in range(20000)) + "}"
+        pairs, start = javascript._pairs(code), time.perf_counter()
+        for m in re.finditer(r"M\d+", code):
+            indexers.csharp_end(code, m.end(), ",", pairs)
+        self.assertLess(time.perf_counter() - start, 5)
+
+
+class TypeScriptOdd(Base):
+    lang = "typescript-odd"
+
+    def test_overloads_merged_interfaces_and_a_named_file(self):
+        s, p = self.spans(), "js:src/parse.ts:"
+        self.assertEqual(s[p + "parse"], ("parse()", "function", 1, 6))
+        self.assertIn((p + "parse", p + "helper", "calls", "exact"), self.g.edges)
+        self.assertEqual((s[p + "Opts"][2:], s[p + "Opts~2"][2:]), ((7, 7), (8, 8)))
+        self.assertIn((p + "helper", "file:src/page.html", "uses", "name"), self.g.edges)
+
+
 class CSharpSource(unittest.TestCase):
     def test_strings_and_comments_are_blanked(self):
         for text in ('"a{\\""', '@"c:\\"', '@"a""{"', '$"{x} {{ {(a ? "}" : "{")}"', '"""\n { "quoted" }\n"""',
@@ -220,6 +269,19 @@ class Setup(unittest.TestCase):
                 self.assertIn(tool, workflow.text(repo))
 
 
+class SharedGraph(Base):
+    lang = "python"
+
+    def test_without_the_tool_the_exact_links_of_the_status_file_stay(self):
+        g = Graph()
+        with mock.patch.object(indexers, "find", lambda t: None):
+            python.build(g, self.repo, log=quiet)
+            self.assertFalse(indexers.python_links(g, self.repo, Path(self.tmp.name), log=quiet))
+        cli.use_shipped(g, self.g, "python", [])
+        links = lambda x: {e for e in x.edges if x.nodes[e[0]].lang == "python"}
+        self.assertEqual(links(g), links(self.g))
+
+
 class Missing(unittest.TestCase):
     def test_one_line_how_to_install_it(self):
         for lang, tool in (("csharp", "scip-dotnet"), ("typescript", "scip-typescript")):
@@ -238,6 +300,10 @@ class Missing(unittest.TestCase):
             lines = []
             out = indexers._run([cli.sys.executable, "-c", "print('boom'); raise SystemExit(1)"], Path(tmp),
                                 Path(tmp) / "x.scip", "csharp", lines.append)
+            half = Path(tmp) / "half.scip"
+            code = f"open({str(half)!r}, 'wb').write(b'\\x12\\xff'); raise SystemExit(134)"
+            self.assertIsNone(indexers._run([cli.sys.executable, "-c", code], Path(tmp), half, "csharp", quiet))
+            self.assertIsNone(indexers._read(half, "csharp", quiet))  # and a damaged index is no crash
         self.assertIsNone(out)
         self.assertIn("failed (boom); skipped", lines[0])
 

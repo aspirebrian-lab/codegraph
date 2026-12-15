@@ -125,9 +125,7 @@ def _marteko(graph, wt, cache, args):
 @adapter("python", lambda wt: bool(python.files(wt)))
 def _python(graph, wt, cache, args):
     python.build(graph, wt, log=log)
-    if not args.no_lsp:
-        indexers.python_links(graph, wt, cache, log=log)
-    return True
+    return not args.no_lsp and indexers.python_links(graph, wt, cache, log=log)
 
 
 @adapter("csharp", indexers.has_csharp)
@@ -340,7 +338,9 @@ def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: b
             use_shipped(graph, shipped, lang, changed)
             files = {n.file for n in shipped.nodes.values() if n.lang == lang}
             gone = len(files & set(changed or ()))
-            left = f", {gone} changed file(s) left out" if gone else ""  # only a real loss is a note
+            by_name = lang in ("python", "typescript")  # the adapter read those files without its tool
+            left = "" if not gone else (f", {gone} changed file(s) with fewer exact links" if by_name
+                                        else f", {gone} changed file(s) left out")  # only a real loss is a note
             log(f"  {lang}: from {where} (exported at {meta['commit'][:7]}){left}")
     return graph
 

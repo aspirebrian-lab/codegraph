@@ -1,0 +1,48 @@
+using System;
+namespace Odd;
+public interface IShape<T> where T : class
+{
+    int Sides { get; }
+}
+public class Square : IShape<string>
+{
+    public int Sides => 4;
+    public event EventHandler? Changed;
+    public event EventHandler Custom
+    {
+        add { }
+        remove { }
+    }
+    [Obsolete(
+        "use Sides",
+        false)]
+    public int Old()
+    {
+        Changed?.Invoke(this, EventArgs.Empty);
+        return Sides;
+    }
+}
+public class Result
+{
+    public static int Make() => 1;
+}
+public class Result<T>
+{
+    public static int Make()
+    {
+        return 2;
+    }
+}
+public enum Color
+{
+    Red = 1,
+    Green = 2,
+    Blue = Red | Green
+}
+public class Reader
+{
+    public string Read(IShape<string> s)
+    {
+        return System.IO.File.ReadAllText("data/prices.json") + s.Sides;
+    }
+}

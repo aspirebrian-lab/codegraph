@@ -54,11 +54,20 @@ def _run(cmd, repo: Path, out: Path, lang: str, log):
         log(f"  {lang}: {Path(cmd[0]).name} failed ({type(err).__name__}); skipped")
         return None
     text = done.stdout.decode("utf-8", "replace")
-    if not out.exists() or not out.stat().st_size:
+    if done.returncode or not out.exists() or not out.stat().st_size:  # a crash can leave half an index
         last = next((x.strip() for x in reversed(text.splitlines()) if x.strip()), "no output")
         log(f"  {lang}: {Path(cmd[0]).name} failed ({last[:160]}); skipped")
         return None
     return text
+
+
+def _read(out: Path, lang: str, log):
+    """The documents of an index, or None when it is damaged."""
+    try:
+        return scip.read(str(out))
+    except (IndexError, ValueError) as err:
+        log(f"  {lang}: the index is damaged ({type(err).__name__}); skipped")
+        return None
 
 
 # ---- symbols ------------------------------------------------------------------------------
@@ -159,8 +168,9 @@ def _string_end(t: str, i: int) -> int:
 _CS_TOKEN = re.compile(r"""//[^\n]*|/\*.*?(?:\*/|\Z)|[$@]*"|'|^[ \t]*\#[^\n]*""", re.S | re.M)
 
 
-def blank_csharp(t: str) -> str:
-    """The code with comments, strings, characters and `#` lines blanked, lines kept."""
+def blank_csharp(t: str, strings=None) -> str:
+    """The code with comments, strings, characters and `#` lines blanked, lines kept. Plain
+    strings are added to `strings` as (value, offset)."""
     out, i = [], 0
     while True:
         m = _CS_TOKEN.search(t, i)
@@ -170,6 +180,8 @@ def blank_csharp(t: str) -> str:
         s, e = m.start(), m.end()
         if t[e - 1] == '"' and t[s] in '$@"':
             e = _string_end(t, s)
+            if strings is not None and t[s:s + 3] != '"""' and t[s:s + 2] in ('"' + t[s + 1:s + 2], '@"'):
+                strings.append((t[s:e].lstrip("@")[1:-1], s))
         elif t[s] == "'":
             c = _CHAR.match(t, s)
             e = c.end() if c else s + 1
@@ -179,7 +191,8 @@ def blank_csharp(t: str) -> str:
 
 
 def csharp_end(code: str, i: int, suffix: str, pairs: dict) -> int:
-    """Where the declaration ends whose name ends at `i`: at the `}` of its body, or at `;`."""
+    """Where the declaration ends whose name ends at `i`: at the `}` of its body, or at `;`.
+    `suffix` is the SCIP one, or `,` for an enum member, which ends at a comma."""
     value = False  # past `=` or `=>`: only `;` ends it
     while i < len(code):
         c = code[i]
@@ -193,7 +206,9 @@ def csharp_end(code: str, i: int, suffix: str, pairs: dict) -> int:
             i = pairs.get(i, len(code))
         elif c == ";":
             return i + 1
-        elif c in "})" or (c == "," and suffix == "." and not value):
+        elif c in "})" or (c == "," and (suffix == "," or (suffix == "." and not value))):
+            while code[i - 1].isspace():
+                i -= 1
             return i  # an enum member, or one field of several
         elif c == "=":
             value = True
@@ -210,9 +225,14 @@ class _Source:
 
     def __init__(self, path: Path, lang: str):
         text = path.read_bytes().decode("utf-8-sig", "replace").replace("\r\n", "\n")
-        self.code = blank_csharp(text) if lang == "csharp" else javascript.scan(text)[0]
+        self.strings = []  # [(value, offset)]
+        if lang == "csharp":
+            self.code = blank_csharp(text, self.strings)
+        else:
+            self.code, self.strings = javascript.scan(text)
         self.starts = [0] + [m.end() for m in re.finditer("\n", self.code)]
         self.pairs = javascript._pairs(self.code)
+        self.opens = {b: a for a, b in self.pairs.items()}
         self.lang = lang
         self.functions = {} if lang == "csharp" else {
             d[4]: d for d in javascript.declarations(self.code) if d[1] != "class"}
@@ -235,8 +255,12 @@ class _Source:
         if self.lang == "csharp":
             end = csharp_end(self.code, self.at(sl, ec), suffix, self.pairs)
             first = sl
-            while first and self.line(first - 1).startswith("[") and self.line(first - 1).endswith("]"):
-                first -= 1  # its attributes
+            while first and self.line(first - 1).endswith("]"):  # its attributes, also over more lines
+                close = self.code.rindex("]", 0, self.starts[first]) + 1
+                top = self.pos(self.opens[close])[0] if close in self.opens else first
+                if top >= first or not self.line(top).startswith("["):
+                    break
+                first = top
             return (first, 0, *self.pos(end), suffix == "()")
         function = self.functions.get(name)
         if occ["enclosing"]:
@@ -271,7 +295,8 @@ def add(graph: Graph, repo: Path, docs: list, langs: dict, prefix: str, group) -
     """Nodes and links of SCIP documents. `langs`: suffix -> language; returns the file count."""
     tracked = set(files_mod.tracked(repo))
     defined, owners, sources = {}, {}, {}   # symbol -> [node id]; file -> spans; file -> _Source
-    partial, modules, implements = set(), {}, []
+    partial, enums, modules, implements = set(), set(), {}, []
+    members = {}  # type -> {property or field: node id}
     for doc in docs:
         rel = doc["path"].replace("\\", "/")
         lang = langs.get(os.path.splitext(rel)[1].lower())
@@ -283,40 +308,69 @@ def add(graph: Graph, repo: Path, docs: list, langs: dict, prefix: str, group) -
             continue
         g = group(rel)
         fid = graph.file_node(rel, lang, g)
-        spans, info = [], {s["symbol"]: s for s in doc["symbols"]}
-        found = {}
-        for occ in doc["occurrences"]:
+        signatures = {}
+        for info in doc["symbols"]:
+            signatures.setdefault(info["symbol"], []).append(info)
+        spans, found, stack = [], {}, []  # stack: the declarations around the current one
+        for occ in sorted((o for o in doc["occurrences"] if o["roles"] & 1), key=lambda o: o["range"]):
             sym = occ["symbol"]
-            if not occ["roles"] & 1:
-                continue
             if is_module(sym):
                 modules[sym] = fid
                 continue
             q = qualified(sym)
-            if not q or sym in found:
+            if not q:
                 continue
             name, suffix, nth = q
+            seen = found.setdefault(sym, [])
+            infos = signatures.get(sym) or [{"doc": "", "implements": []}]
+            info = infos[len(seen)] if len(seen) < len(infos) else infos[0]
+            word = re.search(r"\b(class|interface|struct|record|enum|delegate|event)\b", info["doc"])
+            word = word.group(1) if word else ""
+            if word == "event":
+                suffix = "."  # scip-dotnet writes an event like a type
+            outer, _, short = name.rpartition(".")
+            if lang == "csharp" and outer in enums:
+                suffix = ","
             sl, sc, el, ec, function = src.span(occ, suffix)
-            nid = f"{prefix}:{rel}:{name}" + (nth if nth.startswith("+") else "")
-            if nid in graph.nodes and nid in found.values():
-                nid += f"@{sl + 1}"  # two namespaces in one file with the same name
-            found[sym] = nid
-            signature = info.get(sym, {}).get("doc", "")
+            if seen and function and lang != "csharp":
+                # TypeScript overloads: one function, from its first signature to its body.
+                k = next(k for k, x in enumerate(spans) if x[4] == seen[0])
+                spans[k] = (*spans[k][:2], *max(spans[k][2:4], (el, ec)), seen[0])
+                graph.nodes[seen[0]].end = spans[k][2] + 1
+                continue
+            while stack and stack[-1][0] <= (sl, sc):
+                stack.pop()
+            parent = next((x for x in reversed(stack) if x[1] == outer), None) if outer else None
+            base = (parent[2] + "." if parent else outer + "." if outer else "") + short
+            base += nth if nth.startswith("+") else ""
+            generic = re.match(r"\s*<([^<>(){};]*)>", src.code[src.at(_range(occ["range"])[2], _range(occ["range"])[3]):][:200])
+            nid, n = f"{prefix}:{rel}:{base}", 1
+            if nid in graph.nodes and generic and lang == "csharp":  # `Result` next to `Result<T>`
+                base += f"`{generic.group(1).count(',') + 1}"
+                nid = f"{prefix}:{rel}:{base}"
+            while nid in graph.nodes:  # declared again in this file
+                n += 1
+                nid = f"{prefix}:{rel}:{base}~{n}"
+            if word == "enum":
+                enums.add(name)
+            seen.append(nid)
             kind = ("function" if function else
-                    ("class" if re.search(r"\bclass\b", signature) else "type") if suffix == "#" else
-                    "field" if "." in name else "const")
+                    "field" if suffix in ".," and outer else
+                    "class" if word == "class" else "type" if suffix == "#" else "const")
             graph.add(Node(nid, name + "()" if function else name, kind, lang, rel, sl + 1, el + 1, "", g))
+            graph.link(parent[3] if parent else fid, nid, "contains")
             defined.setdefault(sym, []).append(nid)
             spans.append((sl, sc, el, ec, nid))
+            stack.append(((el, ec), name, nid.split(":", 2)[2], nid))
             if suffix == "#" and re.search(r"\bpartial\b", src.line(occ["range"][0])):
                 partial.add(sym)
-            for base in info.get(sym, {}).get("implements", ()):
-                implements.append((base, nid))
-        owners[rel] = sorted(spans, key=lambda s: (s[0], s[1], -s[2], -s[3]))
-        by_name = {nid.split(":", 2)[2].split("+")[0]: nid for *_, nid in spans}
-        for *_, nid in spans:
-            outer = nid.split(":", 2)[2].rpartition(".")[0]
-            graph.link(by_name.get(outer, fid), nid, "contains")
+            implements += [(b, sym, nid) for b in info["implements"]]
+            if kind == "field" and parent:
+                members.setdefault(parent[3], {})[short] = nid
+        owners[rel] = sorted(spans, key=lambda x: (x[0], x[1], -x[2], -x[3]))
+        find_owner = _owner(owners[rel])
+        for value, at in src.strings:  # for the files that code names (loads.py)
+            graph.refs.setdefault(find_owner(*src.pos(at)) or fid, set()).add(value)
 
     def targets(sym, rel):
         hit = defined.get(sym)
@@ -327,7 +381,8 @@ def add(graph: Graph, repo: Path, docs: list, langs: dict, prefix: str, group) -
             # this file, else in this project, else any of them.
             near = ([i for i in hit if graph.nodes[i].file == rel]
                     or [i for i in hit if graph.nodes[i].group == graph.nodes["file:" + rel].group])
-            return near or hit, "name"
+            csharp = graph.nodes[hit[0]].lang == "csharp"  # TypeScript merges them: all are meant
+            return near or hit, "name" if csharp else "exact"
         # A property that a C# record declares in its header has no definition of its own.
         owner, _, member = sym.rpartition("#")
         if member.endswith(".") and "(" not in member:
@@ -366,10 +421,16 @@ def add(graph: Graph, repo: Path, docs: list, langs: dict, prefix: str, group) -
                     for nid in constructors[sym]:
                         graph.link(owner, nid, "calls", how)
     # Who calls an interface or base method can end up in each implementation of it.
-    for base, nid in implements:
+    for base, sym, nid in implements:
         for b in defined.get(base, ()):
-            if graph.nodes[nid].kind == "function" and graph.nodes[b].kind == "function":
+            kinds = graph.nodes[b].kind, graph.nodes[nid].kind
+            if kinds == ("function", "function"):
                 graph.link(b, nid, "calls", "exact")
+            elif kinds[0] == "type":  # scip-dotnet says this of methods only: properties by their name
+                for name, prop in members.get(b, {}).items():
+                    for t in defined[sym]:
+                        if name in members.get(t, {}):
+                            graph.link(prop, members[t][name], "uses", "exact")
     return len(owners)
 
 
@@ -434,7 +495,8 @@ def csharp(graph: Graph, repo: Path, cache: Path, log=print) -> bool:
     log(f"  csharp: scip-dotnet {' '.join(projects[:3])} ...")
     text = _run([tool, "index", *projects, "--output", str(out), "--working-directory", str(repo)],
                 repo, out, "csharp", log)
-    if text is None:
+    docs = None if text is None else _read(out, "csharp", log)
+    if docs is None:
         return False
     known = {}
     for rel in files_mod.tracked(repo):
@@ -442,7 +504,7 @@ def csharp(graph: Graph, repo: Path, cache: Path, log=print) -> bool:
             folder, _, name = rel.rpartition("/")
             known[folder] = name[:-7]
     edges = len(graph.edges)
-    n = add(graph, repo, scip.read(str(out)), {".cs": "csharp"}, "cs", lambda rel: project_group(repo, rel, known))
+    n = add(graph, repo, docs, {".cs": "csharp"}, "cs", lambda rel: project_group(repo, rel, known))
     broken = sorted({re.split(r"[/\\]", p)[-1][:-7] for p in re.findall(r"processing the file '([^'\n]+\.csproj)'", text)})
     if broken:
         log(f"  csharp: {', '.join(broken)} loaded with errors on this machine; links in it can be missing")
@@ -466,26 +528,34 @@ def typescript(graph: Graph, repo: Path, cache: Path, log=print) -> bool:
     if _run([tool, "index", "--no-progress-bar", "--cwd", str(repo), "--output", str(out),
              *typescript_projects(repo)], repo, out, "typescript", log) is None:
         return False
+    docs = _read(out, "typescript", log)
+    if docs is None:
+        return False
     langs = {s: lang for s, lang in javascript.SUFFIXES.items() if s not in (".html", ".htm")}
     edges = len(graph.edges)
-    n = add(graph, repo, scip.read(str(out)), langs, "js", files_mod.group_of)
+    n = add(graph, repo, docs, langs, "js", files_mod.group_of)
     log(f"  typescript: {n} files, {len(graph.edges) - edges} links")
     return n > 0
 
 
-def python_links(graph: Graph, repo: Path, cache: Path, log=print) -> None:
+def python_links(graph: Graph, repo: Path, cache: Path, log=print) -> bool:
     """Adds scip-python's exact links between the nodes `python.py` made, when it is installed."""
     tool = find("scip-python")
     if not tool:
-        return
+        log(f"  python: fewer exact links without scip-python ({INSTALL['scip-python']})")
+        return False
     out, env = cache / "python.scip", cache / "python-env.json"
     env.write_text("[]", encoding="utf-8")  # do not look at the packages installed on this machine
     if _run([tool, "index", "--quiet", "--cwd", str(repo), "--project-name", "repo", "--project-version", "0",
              "--environment", str(env), "--output", str(out)], repo, out, "python", log) is None:
-        return
+        return False
+    docs = _read(out, "python", log)
+    if docs is None:
+        return False
     before = len(graph.edges)
-    merge_python(graph, scip.read(str(out)))
+    merge_python(graph, docs)
     log(f"  python: {len(graph.edges) - before:+d} links with scip-python")
+    return True
 
 
 def merge_python(graph: Graph, docs: list) -> None:
