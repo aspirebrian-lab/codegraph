@@ -269,6 +269,8 @@ function draw() {
   if (o && o.near) {
     for (const [j, kind, res] of out[o.focus]) if (kind !== "contains" && visible(j)) line(o.focus, j, "rgba(110,170,255,.55)", res);
     for (const [j, kind, res] of inn[o.focus]) if (kind !== "contains" && visible(j)) line(j, o.focus, "rgba(255,79,163,.55)", res);
+    // "contains" (a function inside a function or type): its neighbours light up too, so draw the link
+    for (const [j, kind] of [...out[o.focus], ...inn[o.focus]]) if (kind === "contains" && visible(j)) line(o.focus, j, "rgba(160,165,175,.5)");
   }
   drawFixtures(o);
   const hopColor = h => h === 1 ? "#ff4fa3" : h === 2 ? "#c84aa0" : "#8f4a8c";
@@ -357,11 +359,13 @@ function detail(i, peek = -1) {
   const calls = out[i].filter(x => x[1] !== "contains"), users = inn[i].filter(x => x[1] !== "contains");
   const hit = impactOf([i], depth);
   const touching = B.filter(b => b.changed.includes(n.id) || n.id in b.impact);
+  const parent = (inn[i].find(x => x[1] === "contains" && N[x[0]].kind !== "file") || [-1])[0];
   const item = (j, h) => `<div class="item" data-i="${j}"><span>${esc(N[j].name)}</span><span class="h">${h}</span></div>`;
   const sorted = [...hit].sort((a, b) => a[1] - b[1]).slice(0, 200);
   el.innerHTML = `<h2>${esc(n.name)}${i === picked ? ' <span class="muted" style="font-weight:400">· pinned (Esc to release)</span>' : ""}</h2>
     <div class="row"><span class="k">kind</span><span class="v">${esc(n.kind)} · ${esc(n.lang)}</span></div>
     <div class="row"><span class="k">path</span><span class="v"><code>${esc(n.file)}${n.line ? ":" + n.line : ""}</code></span></div>
+    ${parent >= 0 ? `<div class="row"><span class="k">inside</span><span class="v">${esc(N[parent].name)}</span></div>` : ""}
     <div class="row"><span class="k">group</span><span class="v">${esc(n.group || "-")}</span></div>
     <div class="row"><span class="k">connections</span><span class="v">${calls.length + users.length} · ${users.length} in · ${calls.length} out</span></div>
     ${n.doc ? `<div class="muted" style="margin-top:6px">${esc(n.doc)}</div>` : ""}
