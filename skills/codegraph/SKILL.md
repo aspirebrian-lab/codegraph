@@ -39,6 +39,10 @@ codegraph [repo] [--base main] [--depth 3] [--refresh] [--no-lsp] [--open]
 - `codegraph --open` (no repo) serves the **start page** on `127.0.0.1` only: one card per registered repository (base and commit, size, languages, incoming branches with changed/affected counts, warnings such as a missing `rust-analyzer`), a button to index one or index it again, and a click opens its graph with a way back. `codegraph <repo> --open` builds that repo first and opens its graph on the same server. `--port N` picks the port; in Claude's Browser pane open the printed address.
 - Page: clusters per file coloured per crate/app; legend chips toggle groups (Alt-click = only that one) and can be filtered; **Incoming work** cards: hover = changed (orange) and affected up to 1–3 hops (pink), click keeps it; hover a node for details, impact and the branches that touch it; `/` searches, Escape clears.
 
+## `.codegraph/` in the repository
+
+`codegraph export` writes the base's graph as small sorted text files into `.codegraph/` to commit. With it, a fresh clone needs no indexing and no language tools; the build log says `from .codegraph/`. Suggest `codegraph export` (on the base branch, then commit) when the log says a tool is missing or that changed files were left out.
+
 ## Languages (adapters)
 
 All adapters fill one model (`graph.py` in the codegraph package): nodes with a body range, edges `calls`/`uses`/`contains`, each marked `exact` or `name`.
