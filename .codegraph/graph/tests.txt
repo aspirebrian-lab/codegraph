@@ -30,20 +30,22 @@ group tests
  vkl6co	function	30-33	WriteAndRead.setUp()	py:.:WriteAndRead.setUp	oh1ut1
 
 @tests/test_keep_current.py	python	p5dt2y
- 0igdkf	function	56-78	Check.test_missing_then_fresh_then_stale()	py:.:Check.test_missing_then_fresh_then_stale	k8pok3	0u3f68? xquqr5?
- 0u3f68	function	50-52	Repo.cg()	py:.:Repo.cg	32k1q1
- 13hmgx	function	17-33	Repo.setUp()	py:.:Repo.setUp	32k1q1	d0x3jt h2tu3u xquqr5
- 32k1q1	class	16-52	Repo	py:.:Repo
- 4nizw6	function	82-99	Merge.test_two_branches_that_both_export_merge_without_a_stop()	py:.:Merge.test_two_branches_that_both_export_merge_without_a_stop	x9n8yf	0u3f68? xquqr5?
- 6yl66m	function	116-119	Workflow.test_for_codegraph_itself()	py:.:Workflow.test_for_codegraph_itself	9kjyhl	jkunmc
- 9kjyhl	class	102-119	Workflow	py:.:Workflow
- d0x3jt	function	38-41	Repo.write()	py:.:Repo.write	32k1q1
- ghip11	function	103-114	Workflow.test_for_a_python_repository()	py:.:Workflow.test_for_a_python_repository	9kjyhl	jkunmc
- h2tu3u	function	43-44	Repo.git()	py:.:Repo.git	32k1q1
- k4yg4s	function	35-36	Repo.tearDown()	py:.:Repo.tearDown	32k1q1	h2tu3u
- k8pok3	class	55-78	Check	py:.:Check			32k1q1
- x9n8yf	class	81-99	Merge	py:.:Merge			32k1q1
- xquqr5	function	46-48	Repo.commit()	py:.:Repo.commit	32k1q1	h2tu3u
+ 0igdkf	function	57-79	Check.test_missing_then_fresh_then_stale()	py:.:Check.test_missing_then_fresh_then_stale	k8pok3	0u3f68? xquqr5?
+ 0u3f68	function	51-53	Repo.cg()	py:.:Repo.cg	32k1q1
+ 13hmgx	function	18-34	Repo.setUp()	py:.:Repo.setUp	32k1q1	d0x3jt h2tu3u xquqr5
+ 32k1q1	class	17-53	Repo	py:.:Repo
+ 4nizw6	function	106-123	Merge.test_two_branches_that_both_export_merge_without_a_stop()	py:.:Merge.test_two_branches_that_both_export_merge_without_a_stop	x9n8yf	0u3f68? xquqr5?
+ 6yl66m	function	140-143	Workflow.test_for_codegraph_itself()	py:.:Workflow.test_for_codegraph_itself	9kjyhl	jkunmc
+ 9kjyhl	class	126-143	Workflow	py:.:Workflow
+ d0x3jt	function	39-42	Repo.write()	py:.:Repo.write	32k1q1
+ ghip11	function	127-138	Workflow.test_for_a_python_repository()	py:.:Workflow.test_for_a_python_repository	9kjyhl	jkunmc
+ h2tu3u	function	44-45	Repo.git()	py:.:Repo.git	32k1q1
+ k4yg4s	function	36-37	Repo.tearDown()	py:.:Repo.tearDown	32k1q1	h2tu3u
+ k8pok3	class	56-79	Check	py:.:Check			32k1q1
+ rzv754	class	82-102	Notes	py:.:Notes			32k1q1
+ ti5pxt	function	83-102	Notes.test_a_language_from_the_export_is_only_a_note_when_files_were_left_out()	py:.:Notes.test_a_language_from_the_export_is_only_a_note_when_files_were_left_out	rzv754	0u3f68? xquqr5?
+ x9n8yf	class	105-123	Merge	py:.:Merge			32k1q1
+ xquqr5	function	47-49	Repo.commit()	py:.:Repo.commit	32k1q1	h2tu3u
 
 @tests/test_marteko.py	python	4lq99p
  g3b4tp	function	22-23	MartekoWithoutServer.test_paths_use_slashes()	py:.:MartekoWithoutServer.test_paths_use_slashes	rre0ed

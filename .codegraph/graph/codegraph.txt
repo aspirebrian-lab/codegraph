@@ -8,16 +8,16 @@ group codegraph
  2wdztw	function	145-172	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w dffd4n uf1ott		codegraph add | remove | repos
  3t1mka	function	134-142	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
  677xti	function	129-131	cache_of()	py:.:cache_of
- 6gknhh	function	293-337	export_command()	py:.:export_command		1znlha 3t1mka 4bzzdf 7rcudz? k4ad17 ntkkfs oq7g4o t8my4u u6amim uf1ott	8zq2io	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
+ 6gknhh	function	294-338	export_command()	py:.:export_command		1znlha 3t1mka 4bzzdf 7rcudz? k4ad17 ntkkfs oq7g4o t8my4u u6amim uf1ott	8zq2io	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
  9q8kjg	function	76-80	adapter()	py:.:adapter
  g41kik	function	110-112	_python()	py:.:_python		9q8kjg m502q5 uahky6	l35lrt
  g9j10n	function	100-106	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
  gzi2lb	function	200-238	main()	py:.:main		0ix2wq 2wdztw 6gknhh g7cbum ihzssn il6ffm	00vmh2 3t1mka
- hamw0q	function	277-290	use_shipped()	py:.:use_shipped		c93y99	l1w215	Replaces what the adapter found for `lang` with the exported graph, except in the
- il6ffm	function	340-392	build()	py:.:build		2q55bm 3t1mka 7rcudz? ck156t? l35lrt ntkkfs t8my4u		Indexes the base (or reuses the cache), compares the branches, and writes the page.
+ hamw0q	function	278-291	use_shipped()	py:.:use_shipped		c93y99	l1w215	Replaces what the adapter found for `lang` with the exported graph, except in the
+ il6ffm	function	341-393	build()	py:.:build		2q55bm 3t1mka 7rcudz? ck156t? l35lrt ntkkfs t8my4u		Indexes the base (or reuses the cache), compares the branches, and writes the page.
  l35lrt	function	32-36	log()	py:.:log
  oq7g4o	function	39-41	git()	py:.:git
- t8my4u	function	250-274	index_base()	py:.:index_base		9ryzmm hamw0q l1w215 l35lrt tytiy8 u6amim	8zq2io l1w215	The graph of the base commit: from `.codegraph/` when no source changed since it was
+ t8my4u	function	250-275	index_base()	py:.:index_base		9ryzmm hamw0q l1w215 l35lrt tytiy8 u6amim	8zq2io l1w215	The graph of the base commit: from `.codegraph/` when no source changed since it was
  tytiy8	function	60-70	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
  u6amim	function	241-247	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
  uf1ott	function	115-126	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
