@@ -285,10 +285,10 @@ def run(a) -> dict:
                 say("The status file holds the graph. In the repository it travels with git; local stays on this machine.")
                 storage = ask("Where should the status file live?", ["repo", "local"], "repo")
             if not scan:
-                scan = ask("Scan automatically on this machine (after commits and merges) or only on request?",
-                           ["auto", "manual"], "manual")
+                scan = ask("Scan automatically on this machine (after commits and merges; recommended) or only on request?",
+                           ["auto", "manual"], "auto")
         elif a.yes:
-            storage, scan = storage or "repo", scan or "manual"
+            storage, scan = storage or "repo", scan or "auto"
         for question, value in (("storage", storage), ("scan", scan)):
             if not value:
                 r["needs"].append(question)
@@ -296,7 +296,7 @@ def run(a) -> dict:
             r.update(storage=storage, scan=scan, status="missing", proposed_key=propose_key(repo), all_set=False)
             say("no status file yet; still to decide: " + ", ".join(r["needs"]) + " (--storage repo|local --scan auto|manual, or --yes)")
             return r
-    scan = scan or "manual"
+    scan = scan or "auto"
 
     if not found:
         say(f"building the graph ({base} @ {commit[:7]}) ...")
