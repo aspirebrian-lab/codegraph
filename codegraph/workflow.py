@@ -28,7 +28,7 @@ def text(repo: Path, base: str = "main") -> str:
     langs = [n for n, on in (("Rust", rust), ("Marteko", mko), ("Python", bool(python.files(repo)))) if on]
 
     install = ("pip install ." if own else
-               'pip install "git+https://x-access-token:${{ secrets.CODEGRAPH_TOKEN }}@' + SOURCE + '"')
+               'pip install "git+https://' + SOURCE + '"')
     steps = [f"""      - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # to compare with the commit of the last export
@@ -58,14 +58,10 @@ def text(repo: Path, base: str = "main") -> str:
               commit -m "Update .codegraph [skip ci]"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME\"""")
-    token = "" if own else """
-# codegraph is a private repository: add a secret CODEGRAPH_TOKEN, a fine-grained token that
-# can read aspirebrian-lab/codegraph (Contents: read).
-"""
     return f"""# Keeps .codegraph/ (the code graph, see `codegraph export`) current: after every push to
 # {base} it exports the graph and commits .codegraph/ when it changed.
 # Languages: {", ".join(langs) or "none found"}. Written by `codegraph export --workflow`.
-{token}
+
 name: codegraph
 
 on:

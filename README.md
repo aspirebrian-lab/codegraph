@@ -1,32 +1,168 @@
 # codegraph
 
-A local code graph of a git repository: functions, types and files, who uses what, and every
-unmerged branch as **incoming work**, with what it changes and what that could affect.
+**See your code as a graph, and see what every open branch could break before it lands.**
 
-- Runs on your machine. No server, no account, no dependencies besides Python 3.9+ and git.
-- One page per repository: hover a branch to see its changes (orange) and what they affect (pink).
-- Compact text answers for AI models, so they read the graph instead of whole files.
+codegraph maps a git repository: functions, types and files, and who uses what. Every branch
+that is not merged yet shows up as **incoming work**: what it changes (orange) and what that
+could affect (pink). Claude reads the same graph through short text answers, so it reads a few
+lines instead of whole files.
 
-## Quick start
+- Runs on your machine. No server, no account. Needs Python 3.9+ and git, nothing else.
+- Works as a Claude Code plugin (commands like `/codegraph:setup`) and as a plain `codegraph` command.
+- Rust, Python and Marteko today; more languages can plug in.
 
-Install the plugin in Claude Code, once. In the desktop app: **+** next to the prompt box,
-**Add plugins**, add the marketplace `aspirebrian-lab/codegraph` and install **codegraph**. In a
-terminal session:
+![The graph of a repository: each dot is a function, type or file, coloured by package](docs/graph-overview.png)
+
+## Contents
+
+1. [Install the plugin](#1-install-the-plugin)
+2. [Set up a repository](#2-set-up-a-repository)
+3. [Open the graph](#3-open-the-graph)
+4. [Work with Claude](#4-work-with-claude)
+5. [Keep the graph on main current: the GitHub Action (recommended)](#5-keep-the-graph-on-main-current-the-github-action-recommended)
+6. [All commands](#6-all-commands)
+7. [Reference](#7-reference)
+
+## 1. Install the plugin
+
+Once per computer.
+
+**Claude desktop app (Code tab):**
+
+1. Click **+** next to the prompt box and choose **Add plugins**.
+2. Add the marketplace `aspirebrian-lab/codegraph`.
+3. Install **codegraph**.
+
+**Claude Code in a terminal:**
 
 ```
 /plugin marketplace add aspirebrian-lab/codegraph
 /plugin install codegraph@codegraph
 ```
 
-Then, in each repository: `/codegraph:setup`. Nothing else to install: the plugin brings the
-`codegraph` command (Python 3.9+ and git are all it needs).
+That is all. The plugin brings the `codegraph` command with it, so there is nothing to `pip install`.
+Check it in any session: ask Claude to run `codegraph --version`.
 
-Setup takes over an existing status file or builds one, registers the repository, and asks at most
-four questions: where the status file lives, scan automatically or on request, whether a GitHub
-workflow keeps `.codegraph/` current (only for storage in the repository; optional), and whether to
-add the rules block to `CLAUDE.md`. Safe to run again.
+> No Python? Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/).
 
-### Commands in Claude
+## 2. Set up a repository
+
+Open a session in your repository and type:
+
+```
+/codegraph:setup
+```
+
+Claude looks at the repository, builds the graph and asks at most four questions:
+
+| Question | Choices | What to pick |
+|---|---|---|
+| **Where does the graph live?** | **repo**: the folder `.codegraph/` is committed and travels with git, so teammates and CI skip indexing. **local**: it stays on your computer, in `~/.codegraph/<name>/`; nothing is written into the repository. | **repo** for a team, **local** to try it out or for a repository you don't own |
+| **When is it scanned?** | **auto**: after commits and merges on this computer. **manual**: only when you ask (`codegraph refresh`, or **Scan now** on the start page). | **manual** to start; **auto** once you like it |
+| **Add the GitHub Action?** (only for **repo**) | **yes**: GitHub updates `.codegraph/` after every merge. **no**: only the PRs update it. | **yes**: see [section 5](#5-keep-the-graph-on-main-current-the-github-action-recommended) |
+| **Add the rules block to `CLAUDE.md`?** | Shows the diff first. | **yes**, so Claude uses the graph by itself |
+
+Then Claude offers to commit what setup wrote. Running `/codegraph:setup` again is safe: it only
+checks and fixes. A repository that already has `.codegraph/` (a teammate set it up) is taken over
+without questions.
+
+## 3. Open the graph
+
+```
+/codegraph:open
+```
+
+Claude starts the web app on your computer and gives you the address (like
+`http://127.0.0.1:8780`). Only your computer can reach it.
+
+**The start page** lists every repository you set up, with its incoming branches and what each
+one could affect. It updates by itself: a new local branch shows up within seconds, a branch or PR
+pushed by someone else within about two minutes (it runs `git fetch`), and a merged one disappears.
+
+![The start page: one card per repository, with its incoming branches](docs/start-page.png)
+
+**Click a repository** to open its graph. Then:
+
+- **Hover a branch** under *Incoming work* to see what it changes (orange) and what that could
+  affect (pink). **Click** it to keep the highlight while you look around.
+- **Search** (`/`) for a function, type or file. Hover or click a node to see who uses it and what it uses.
+- **Filter groups** at the bottom: click to hide a package, Alt-click to show only that one.
+
+![A branch kept highlighted: its changes, what they affect, and its files](docs/graph-branch.png)
+
+`/codegraph:open my-repo` opens one repository's graph directly. From a terminal:
+`codegraph --open`.
+
+## 4. Work with Claude
+
+With the `CLAUDE.md` block in place, Claude uses the graph by itself. What that looks like on a ticket:
+
+| Step | What happens | You can also type |
+|---|---|---|
+| Start a ticket | Claude gets the context from the graph: the code the ticket is about and the branches that touch it, before reading files | `/codegraph:prime ABC-123` |
+| Before a change | Claude checks what could break | ask: *"what does changing `connect` affect?"* (`codegraph impact connect`) |
+| After the PR | Claude runs `codegraph export --base HEAD` and commits `.codegraph/` into the PR (storage **repo**) | |
+| Review | Claude reads what a branch changes and affects | `codegraph branch feat/login` |
+
+You can ask in plain words too: *"where is the login handled?"*, *"who calls `Server.start`?"*.
+
+## 5. Keep the graph on main current: the GitHub Action (recommended)
+
+With storage **repo**, `.codegraph/` on your main branch is what everybody starts from: teammates,
+Claude in a fresh session, the start page. It should match main's code. There are two ways to
+update it, and **only the Action keeps it exact**.
+
+**Without the Action**, the only update is the export Claude commits into each PR. That export is
+made on the PR's branch, so it only knows that branch:
+
+```
+main ──●─────────────●───────────────●──────▶
+        \           / merge PR A      / merge PR B
+         ● PR A ───●                 /
+          \  (graph knows A only)   /
+           ● PR B ─────────────────●
+              (graph knows B only)
+```
+
+After both merges, main has the code of A **and** B, but `.codegraph/` comes from one PR or a
+line-by-line mix of both. It never saw the merged result. The same happens with:
+
+- **parallel PRs**, the case above: the more PRs at once, the further main's graph drifts;
+- **commits made without Claude**: a hotfix, an edit on github.com, a PR from a teammate who
+  doesn't use the plugin;
+- **merge conflicts** solved by hand: the graph doesn't know the resolution.
+
+**With the Action**, GitHub exports the graph again after every push to main, on main's real code,
+and commits `.codegraph/` when it changed. Main's graph is then always exact, whatever happened in
+the PRs. The exports in the PRs still help: reviewers and Claude see the branch's own graph.
+
+**Turn it on:** answer **yes** in `/codegraph:setup`, or later:
+
+```
+codegraph setup --workflow yes
+```
+
+This writes `.github/workflows/codegraph.yml`; commit and push it.
+
+What it needs and costs:
+
+- **Actions may push to main.** If main is protected, allow `github-actions[bot]` to push, or the
+  commit step fails.
+- **One small Linux job per merge.** Python only: under a minute. Rust: a few minutes for
+  rust-analyzer on a large workspace.
+- **No loops.** Its commit says `[skip ci]` and the Action ignores changes to `.codegraph/` itself.
+- **Merges never stop on `.codegraph/`.** Its `.gitattributes` keeps both sides' lines; the next
+  export writes them clean.
+
+Turn it off with `codegraph setup --workflow no`. Check by hand whether `.codegraph/` is current:
+`codegraph export --check --base HEAD` (exit 1 and the files that differ).
+
+With storage **local** there is nothing in the repository, so there is no Action: your own
+computer scans (`auto`) or you press **Scan now** (`manual`).
+
+## 6. All commands
+
+### In Claude
 
 | Command | What it does |
 |---|---|
@@ -35,7 +171,7 @@ add the rules block to `CLAUDE.md`. Safe to run again.
 | `/codegraph:prime <ticket>` | cheap context for one ticket: the ticket, the code it is about, branches that touch it |
 | `/codegraph:codegraph` | Claude uses this one by itself: it asks the graph before reading files |
 
-### The `codegraph` command (Claude runs these; you can too)
+### In a terminal (Claude runs these; you can too)
 
 | Command | What it does |
 |---|---|
@@ -48,38 +184,31 @@ add the rules block to `CLAUDE.md`. Safe to run again.
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |
 | `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
 | `codegraph refresh [repo]` | scan again (storage local: also writes the status file) |
-| `codegraph export [--check] [--workflow]` | write or check `.codegraph/`; add the GitHub workflow |
+| `codegraph export [--check] [--workflow]` | write or check `.codegraph/`; add the GitHub Action |
 | `codegraph claude-md [--write]` | the rules block for `CLAUDE.md` |
 | `codegraph add` / `remove` / `repos` | the list of repositories |
 
-Without Claude Code: `pipx install git+https://github.com/aspirebrian-lab/codegraph`, then the same
-commands.
-
-## Use
+Example:
 
 ```bash
-codegraph --open                 # the start page: every repository, index and open them
-codegraph app --open             # build one repository and open its graph
-codegraph ~/code/app --base main # another repository, another base branch
-codegraph overview               # what this repository is
 codegraph find connect           # where something is defined
 codegraph node Server.start      # what it is, who uses it, what it uses (--body for the code)
 codegraph impact compile_app     # what a change could affect
 codegraph branch feat/login      # what a branch changes and affects
-codegraph prime --key ABC < ticket.txt   # a short brief for one ticket
+codegraph ~/code/app --base main # another repository, another base branch
 ```
 
-The page is served on `127.0.0.1` only (`--port` picks the port). `codegraph <repo>` without
-`--open` still writes one self-contained `index.html` you can open or share.
+**Without Claude Code:** `pipx install git+https://github.com/aspirebrian-lab/codegraph`, then the
+same commands.
+
+## 7. Reference
+
+### How the graph is built and stored
 
 The base branch is indexed once in its own git worktree and cached in `~/.cache/codegraph`
-(`CODEGRAPH_CACHE` changes that). Branches are compared with it on every run.
-
-### Keep the graph in the repository
-
-```bash
-codegraph export        # writes .codegraph/ for the base branch; commit it
-```
+(`CODEGRAPH_CACHE` changes that). Branches are compared with it on every run. The page is served
+on `127.0.0.1` only (`--port` picks the port). `codegraph <repo>` without `--open` writes one
+self-contained `index.html` you can open or share.
 
 `.codegraph/` holds one small text file per crate or package: per source file its symbols
 (name, kind, lines, first doc line) and what they call and use, sorted, one symbol per line.
@@ -92,34 +221,7 @@ Every command reads it:
 - some changed: the languages whose tools are installed are indexed again; a language whose
   tool is missing (no `rust-analyzer`) comes from `.codegraph/`, without the changed files.
 
-Export on the base branch after a merge. Exporting again without source changes gives no diff.
-
-#### Keep it current
-
-Two ways, chosen in setup:
-
-- **By hand (default):** `codegraph export --base HEAD` in each PR and commit `.codegraph/`. The
-  `CLAUDE.md` block makes Claude do this after it makes the PR.
-- **GitHub workflow (optional):** `codegraph setup --workflow yes`, or by hand:
-
-```bash
-codegraph export --workflow   # writes .github/workflows/codegraph.yml; commit and push it
-codegraph export --check --base HEAD   # exit 1 and the files that differ when .codegraph/ is out of date
-```
-
-The workflow runs on every push to the base branch: it installs codegraph and the language tools
-it needs (rust-analyzer for Rust; for the Marteko repository itself, a debug build of `marteko`),
-exports, and commits `.codegraph/` as `github-actions[bot]` when it changed (`[skip ci]`, so no
-other workflow runs on that commit). Branches need not export: the run after the merge does it.
-
-- **Private codegraph:** add a repository secret `CODEGRAPH_TOKEN`, a fine-grained token with
-  read access to the codegraph repository's contents.
-- **Protected base branch:** allow `github-actions[bot]` to push, or the commit step fails.
-- **Cost:** one Linux job per push to the base. Python only: under a minute. Rust: the
-  rust-analyzer run, a few minutes on a large workspace; Marteko adds a `cargo build`.
-- **Merges:** `.codegraph/.gitattributes` merges these files by keeping both sides' lines, so a
-  merge never stops on them; the next export writes them clean.
-- **No pre-commit hook:** indexing a Rust workspace takes minutes, too slow before every commit.
+Exporting again without source changes gives no diff.
 
 ### Storage and scan mode
 
@@ -167,7 +269,7 @@ codegraph prime --key ABC --project "Website" < ticket.txt
 The list lives in `~/.config/codegraph/repos.json` (`CODEGRAPH_CONFIG` changes that). The first
 format, `{"ABC": "/path"}`, is still read and is rewritten on the next `add`.
 
-## Claude rules (CLAUDE.md)
+### Claude rules (CLAUDE.md)
 
 `codegraph claude-md [repo|name] [--storage repo|local] [--scan auto|manual] [--write]` adds a short
 block of rules to the repository's `CLAUDE.md`, so Claude uses codegraph by itself in the whole
@@ -177,7 +279,7 @@ between `<!-- codegraph:start -->` and `<!-- codegraph:end -->`; running it agai
 in place and leaves the rest of the file alone. Defaults: `storage` and `scan` from the repo's entry
 in `repos.json`, else storage `repo` when `.codegraph/` exists (otherwise `local`) and scan `manual`.
 
-## Languages
+### Languages
 
 | Language | How | Needs |
 |---|---|---|
@@ -207,3 +309,7 @@ Tickets: the CodeGraph project in Linear.
   repository has that name (shown dashed).
 - Functions that a branch adds are not nodes yet; the branch shows their file as changed.
 - A branch built on another branch includes that branch's changes.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
