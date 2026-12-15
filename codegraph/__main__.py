@@ -192,6 +192,8 @@ USAGE = """codegraph --open                         the start page: every reposi
 codegraph [repo] [--base B] [--open]   build the graph page for a repository
 codegraph overview | find | node | impact | branch ...   compact answers (see `codegraph find -h`)
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
+codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--key ABC] [--yes] [--json]   guide a repository in
+codegraph doctor                         check every repository in the list
 codegraph export [repo]                  write the base's graph into <repo>/.codegraph/ to commit
 codegraph add [path] [--key ASP] [--project P] | remove <name> | repos   the list of repositories
   (a registered name works wherever a path does: `codegraph node X --repo marteko`)"""
@@ -211,6 +213,10 @@ def main() -> None:
         return
     if len(sys.argv) > 1 and sys.argv[1] in ("add", "remove", "repos"):
         manage(sys.argv[1:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] in ("setup", "doctor"):
+        from . import setup
+        (setup.main if sys.argv[1] == "setup" else setup.doctor)(sys.argv[2:])
         return
     if len(sys.argv) > 1 and sys.argv[1] == "prime":
         from . import prime

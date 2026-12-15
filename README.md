@@ -7,6 +7,21 @@ unmerged branch as **incoming work**, with what it changes and what that could a
 - One page per repository: hover a branch to see its changes (orange) and what they affect (pink).
 - Compact text answers for AI models, so they read the graph instead of whole files.
 
+## Quick start
+
+Install the plugin in Claude Code, then run `/codegraph:setup` in your repository:
+
+```
+/plugin marketplace add aspirebrian-lab/codegraph
+/plugin install codegraph@codegraph
+/codegraph:setup
+```
+
+Claude installs the `codegraph` command if it is missing, takes over an existing status file or
+builds one, registers the repository, and asks at most three questions (where the status file
+lives, how it is kept current, whether to add a block to `CLAUDE.md`). It is safe to run again.
+The same without Claude: `codegraph setup`; `codegraph doctor` checks every repository.
+
 ## Install
 
 ```bash
@@ -15,14 +30,8 @@ pipx install git+https://github.com/aspirebrian-lab/codegraph
 
 Or `python3 -m pip install --user git+https://github.com/aspirebrian-lab/codegraph`.
 
-As a Claude Code plugin (adds the `codegraph` and `/prime` skills):
-
-```
-/plugin marketplace add aspirebrian-lab/codegraph
-/plugin install codegraph@codegraph
-```
-
-The plugin calls the `codegraph` command, so install that too.
+The plugin adds the `/codegraph:setup`, `codegraph` and `/prime` skills and calls the `codegraph`
+command, so install that too (setup does it for you).
 
 ## Use
 
