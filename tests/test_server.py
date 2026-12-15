@@ -27,7 +27,8 @@ class StartPage(unittest.TestCase):
         for args in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"]):
             subprocess.run([*GIT, *args], cwd=repo, check=True, capture_output=True)
         cls.env = mock.patch.dict(os.environ, {"CODEGRAPH_CONFIG": str(base / "repos.json"),
-                                               "CODEGRAPH_CACHE": str(base / "cache")})
+                                               "CODEGRAPH_CACHE": str(base / "cache"),
+                                               "CODEGRAPH_HOME": str(base / "home")})
         cls.env.start()
         repos.add(str(repo.resolve()), keys=["SHP"])
         args = argparse.Namespace(base=None, depth=2, refresh=False, no_lsp=True)
@@ -79,6 +80,7 @@ class StartPage(unittest.TestCase):
         cards = json.loads(self.ask("GET", "/api/repos")[1])
         self.assertEqual([c["name"] for c in cards], ["shop"])
         self.assertNotIn("summary", cards[0])
+        self.assertEqual((cards[0]["storage"], cards[0]["scan"]), ("local", "manual"))
         self.assertEqual(self.ask("GET", "/r/shop/")[0], 302)  # not indexed yet: back to the start
 
         status, _ = self.ask("POST", "/api/index/shop", {"X-Codegraph": "1"})
@@ -94,6 +96,7 @@ class StartPage(unittest.TestCase):
         (card,) = json.loads(self.ask("GET", "/api/repos")[1])
         self.assertEqual((card["summary"]["nodes"] > 0, card["stale"]), (True, False))
         self.assertEqual(card["summary"]["languages"], ["python"])
+        self.assertTrue((Path(os.environ["CODEGRAPH_HOME"]) / "shop" / "STATUS.md").exists())
         status, graph = self.ask("GET", "/r/shop/")
         self.assertEqual(status, 200)
         self.assertIn(b'id="home"', graph)

@@ -1,10 +1,13 @@
 """The list of repositories codegraph knows, in ~/.config/codegraph/repos.json.
 
     {"repos": [{"name": "marteko", "path": "/abs/path", "keys": ["ASP"],
-                "projects": ["Marteko language"]}]}
+                "projects": ["Marteko language"], "storage": "local", "scan": "manual"}]}
 
 `keys` are ticket prefixes (ASP-12 -> ASP). When two repositories share a prefix, as when
 one Linear team holds several projects, `projects` tells them apart.
+
+`storage` ("repo": `.codegraph/` in the repository; "local": only on this computer) and `scan`
+("auto" or "manual") are optional; see storage.py for the defaults when they are missing.
 
 The first version of the file was a plain prefix map, {"ASP": "/abs/path"}. It is still
 read; the next change writes the new format.
@@ -14,6 +17,10 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+
+
+STORAGE = ("storage", ("repo", "local"))
+SCAN = ("scan", ("auto", "manual"))
 
 
 def config_file() -> Path:
@@ -39,8 +46,12 @@ def load() -> list:
 
 
 def _clean(r: dict) -> dict:
-    return {"name": r.get("name") or Path(r["path"]).name, "path": r["path"],
-            "keys": [k.upper() for k in r.get("keys", [])], "projects": list(r.get("projects", []))}
+    entry = {"name": r.get("name") or Path(r["path"]).name, "path": r["path"],
+             "keys": [k.upper() for k in r.get("keys", [])], "projects": list(r.get("projects", []))}
+    for field, allowed in STORAGE, SCAN:
+        if r.get(field) in allowed:  # left out when missing: the default depends on the repository
+            entry[field] = r[field]
+    return entry
 
 
 def save(repos: list) -> None:
@@ -53,8 +64,16 @@ def _same(a: str, b: str) -> bool:
     return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
 
 
-def add(path: str, name: str = None, keys=(), projects=()) -> dict:
+def for_path(path: str):
+    """The entry of the repository at `path`, or None."""
+    return next((r for r in load() if _same(r["path"], str(path))), None)
+
+
+def add(path: str, name: str = None, keys=(), projects=(), storage: str = None, scan: str = None) -> dict:
     """Adds a repository, or adds keys and projects to the one already there."""
+    for (field, allowed), value in ((STORAGE, storage), (SCAN, scan)):
+        if value is not None and value not in allowed:
+            raise ValueError(f"{field} must be one of: {', '.join(allowed)}")
     repos = load()
     entry = next((r for r in repos if _same(r["path"], path)), None)
     if entry is None:
@@ -67,6 +86,10 @@ def add(path: str, name: str = None, keys=(), projects=()) -> dict:
         entry["name"] = name
     entry["keys"] += [k.upper() for k in keys if k.upper() not in entry["keys"]]
     entry["projects"] += [p for p in projects if p not in entry["projects"]]
+    if storage:
+        entry["storage"] = storage
+    if scan:
+        entry["scan"] = scan
     save(repos)
     return entry
 

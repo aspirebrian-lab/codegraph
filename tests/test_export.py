@@ -89,7 +89,7 @@ class FreshClone(unittest.TestCase):
             repo = base / "shop"
             (repo / "app").mkdir(parents=True)
             (repo / "app" / "core.py").write_text("def price(n):\n    return n * 2\n", encoding="utf-8")
-            env = dict(os.environ, PYTHONPATH=str(ROOT), CODEGRAPH_CACHE=str(base / "cache"),
+            env = dict(os.environ, PYTHONPATH=str(ROOT), CODEGRAPH_CACHE=str(base / "cache"), CODEGRAPH_HOME=str(base / "home"),
                        CODEGRAPH_CONFIG=str(base / "repos.json"))
 
             def run(*args, cwd=repo):

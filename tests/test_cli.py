@@ -62,7 +62,7 @@ class Cli(unittest.TestCase):
 
     @classmethod
     def run_cli(cls, *args):
-        env = dict(os.environ, CODEGRAPH_CACHE=str(cls.cache), PYTHONPATH=str(ROOT),
+        env = dict(os.environ, CODEGRAPH_CACHE=str(cls.cache), CODEGRAPH_HOME=str(cls.cache.parent / "home"), PYTHONPATH=str(ROOT),
                    CODEGRAPH_CONFIG=str(cls.cache.parent / "repos.json"))
         return subprocess.run([sys.executable, "-m", "codegraph", *args], cwd=cls.repo, env=env,
                               capture_output=True, text=True, encoding="utf-8")
@@ -100,7 +100,7 @@ class Cli(unittest.TestCase):
         self.assertIn("1 incoming branch", listed.stdout)
         elsewhere = dict(cwd=Path(self.tmp.name))
         found = subprocess.run([sys.executable, "-m", "codegraph", "find", "price", "--repo", "shop"],
-                               env=dict(os.environ, CODEGRAPH_CACHE=str(self.cache), PYTHONPATH=str(ROOT),
+                               env=dict(os.environ, CODEGRAPH_CACHE=str(self.cache), CODEGRAPH_HOME=str(self.cache.parent / "home"), PYTHONPATH=str(ROOT),
                                         CODEGRAPH_CONFIG=str(self.cache.parent / "repos.json")),
                                capture_output=True, text=True, encoding="utf-8", **elsewhere)
         self.assertIn("app/core.py:1", found.stdout, found.stderr)
