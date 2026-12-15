@@ -3,6 +3,32 @@ group tests
 
 @tests/__init__.py	python	m1k7hl
 
+@tests/test_claudemd.py	python	oh0owy
+ 0spc3a	function	83-87	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j
+ 1jy9p3	function	124-129	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
+ 2ae2ph	function	89-93	Plan.test_missing_file()	py:.:Plan.test_missing_file	k129d9	qyq5n2
+ 4auu4q	function	56-58	Apply.test_no_trailing_newline_and_empty()	py:.:Apply.test_no_trailing_newline_and_empty	c8lnpk	i3hgix
+ 4dowva	function	38-40	Block.test_manual_line_only_for_manual()	py:.:Block.test_manual_line_only_for_manual	onnuve	nyy51j
+ 5o4aoj	function	138-145	Cli.test_entry_fields_win()	py:.:Cli.test_entry_fields_win	y9ufyv	mi67dj qbyeah
+ 5smhxd	function	30-36	Block.test_local_manual()	py:.:Block.test_local_manual	onnuve	nyy51j
+ 80vcz0	function	60-65	Apply.test_replace_in_place_keeps_rest()	py:.:Apply.test_replace_in_place_keeps_rest	c8lnpk	i3hgix
+ bww2fx	function	118-122	Cli.test_prints_diff_and_writes_nothing()	py:.:Cli.test_prints_diff_and_writes_nothing	y9ufyv	mi67dj
+ c82ijy	function	48-50	Apply.setUp()	py:.:Apply.setUp	c8lnpk	nyy51j
+ c8lnpk	class	47-79	Apply	py:.:Apply
+ etp6sh	function	131-136	Cli.test_defaults()	py:.:Cli.test_defaults	y9ufyv	mi67dj
+ gmfp5s	function	52-54	Apply.test_appended_with_blank_line()	py:.:Apply.test_appended_with_blank_line	c8lnpk	i3hgix
+ k129d9	class	82-102	Plan	py:.:Plan
+ mi67dj	function	14-18	run_cli()	py:.:run_cli		ki306u
+ onnuve	class	21-44	Block	py:.:Block
+ pfrl2n	function	95-97	Plan.test_no_change_gives_empty_diff()	py:.:Plan.test_no_change_gives_empty_diff	k129d9	i3hgix qyq5n2
+ pzkyso	function	42-44	Block.test_bad_values()	py:.:Block.test_bad_values	onnuve	nyy51j
+ vczdij	function	22-28	Block.test_repo_auto()	py:.:Block.test_repo_auto	onnuve	nyy51j
+ vh1pwr	function	106-116	Cli.setUp()	py:.:Cli.setUp	y9ufyv	or43h3?
+ vxttoa	function	67-70	Apply.test_idempotent()	py:.:Apply.test_idempotent	c8lnpk	i3hgix
+ y1t5wj	function	72-79	Apply.test_crlf_kept()	py:.:Apply.test_crlf_kept	c8lnpk	i3hgix
+ y9ufyv	class	105-145	Cli	py:.:Cli
+ zma3ce	function	99-102	Plan.test_crlf_file_stays_crlf()	py:.:Plan.test_crlf_file_stays_crlf	k129d9	qyq5n2
+
 @tests/test_cli.py	python	r3llqa
  1xfqbd	function	94-107	Cli.test_registered_name()	py:.:Cli.test_registered_name	kwunqh	b6jafq
  1yfdyv	function	109-112	Cli.test_version()	py:.:Cli.test_version	kwunqh	b6jafq
