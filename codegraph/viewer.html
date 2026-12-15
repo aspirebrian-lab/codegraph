@@ -55,6 +55,7 @@
   .item:hover { background: #222429; }
   .item .h { color: var(--muted); white-space: nowrap; }
   .warn { background: #2a2417; border: 1px solid #4a3d1d; border-radius: 6px; padding: 8px; margin-top: 8px; }
+  .peek { border: 1px dashed #4b4f58; border-radius: 6px; padding: 8px; margin-top: 10px; }
   .depth { display: inline-flex; gap: 4px; } .depth button { padding: 2px 8px; }
   .filters { display: flex; flex-wrap: wrap; gap: 6px; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
@@ -83,7 +84,7 @@
       <div class="muted">Hover a branch to see what it changes and what that could affect. Click to keep it.</div>
       <div id="branches"></div>
     </div>
-    <div class="card" id="detail"><h2>Details</h2><div class="muted">Hover or click a node.</div></div>
+    <div class="card" id="detail"><h2>Details</h2><div class="muted">Hover a node, or click one to keep it.</div></div>
     <div class="card"><h2>Show</h2><div class="filters" id="filters"></div></div>
   </aside>
 </div>
@@ -181,7 +182,8 @@ const radius = f => 6 + Math.sqrt(members.get(f).length) * 4.2;
 const size = N.map((n, i) => n.kind === "file" ? 3.2 : 1.1 + Math.min(3, Math.sqrt(inn[i].length) * 0.35));
 
 // ---------- state ----------
-let hover = -1, picked = -1, branchHover = null, branchPicked = null, depth = 2;
+let hover = -1, picked = -1,  // picked: the pinned node, kept until another click or Escape
+    branchHover = null, branchPicked = null, depth = 2;
 let match = null;
 const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
 let view = { x: 0, y: 0, k: 1 };
@@ -197,19 +199,21 @@ function impactOf(start, maxHops) {
   for (const s of start) seen.delete(s);
   return seen;
 }
+// What to highlight: a branch (changed, hit), a node with its neighbours (focus, near), or both.
+// A pinned node stays the focus while the mouse hovers others (peek); a branch keeps its colours.
 function overlay() {
-  const b = branchHover || branchPicked;
+  const o = {}, b = branchHover || branchPicked;
   if (b) {
-    const changed = new Set(b.changed.map(id => index.get(id)).filter(i => i !== undefined));
-    const hit = new Map(Object.entries(b.impact).map(([id, h]) => [index.get(id), h]).filter(([i]) => i !== undefined));
-    return { changed, hit };
+    o.changed = new Set(b.changed.map(id => index.get(id)).filter(i => i !== undefined));
+    o.hit = new Map(Object.entries(b.impact).map(([id, h]) => [index.get(id), h]).filter(([i]) => i !== undefined));
   }
-  const f = hover >= 0 ? hover : picked;
+  const f = picked >= 0 ? picked : b ? -1 : hover;
   if (f >= 0) {
-    const near = new Set([f, ...out[f].map(x => x[0]), ...inn[f].map(x => x[0])]);
-    return { focus: f, near };
+    o.focus = f;
+    o.near = new Set([f, ...out[f].map(x => x[0]), ...inn[f].map(x => x[0])]);
   }
-  return null;
+  if (picked >= 0 && hover >= 0 && hover !== picked) o.peek = hover;
+  return o.changed || o.near ? o : null;
 }
 
 // ---------- drawing ----------
@@ -259,11 +263,12 @@ function draw() {
   const onScreen = i => { const x = sx(i), y = sy(i); return x > -20 && y > -20 && x < W + 20 && y < H + 20; };
   // edges: only around the focus, or between changed and impacted nodes
   ctx.lineWidth = 1;
-  if (o && o.focus !== undefined) {
+  if (o && o.changed) {
+    for (const [i] of o.hit) for (const [j, kind] of out[i]) if (kind !== "contains" && (o.changed.has(j) || o.hit.has(j))) line(i, j, "rgba(255,79,163,.28)");
+  }
+  if (o && o.near) {
     for (const [j, kind, res] of out[o.focus]) if (kind !== "contains" && visible(j)) line(o.focus, j, "rgba(110,170,255,.55)", res);
     for (const [j, kind, res] of inn[o.focus]) if (kind !== "contains" && visible(j)) line(j, o.focus, "rgba(255,79,163,.55)", res);
-  } else if (o && o.changed) {
-    for (const [i] of o.hit) for (const [j, kind] of out[i]) if (kind !== "contains" && (o.changed.has(j) || o.hit.has(j))) line(i, j, "rgba(255,79,163,.28)");
   }
   drawFixtures(o);
   const hopColor = h => h === 1 ? "#ff4fa3" : h === 2 ? "#c84aa0" : "#8f4a8c";
@@ -275,7 +280,9 @@ function draw() {
       if (o.changed) {
         if (o.changed.has(i)) { col = "#ff9f43"; alpha = 1; r += 1.5; }
         else if (o.hit.has(i) && o.hit.get(i) <= depth) { col = hopColor(o.hit.get(i)); alpha = 1; r += 0.6; }
-      } else if (o.near.has(i)) { alpha = 1; if (i === o.focus) { col = "#fff"; r += 2; } }
+      }
+      if (o.near && o.near.has(i)) { alpha = 1; if (i === o.focus) { col = "#fff"; r += 2; } }
+      if (i === o.peek) { alpha = 1; r += 1.5; }
     }
     if (match && !match.has(i)) alpha = Math.min(alpha, 0.08);
     if (match && match.has(i)) { alpha = 1; r += 1; }
@@ -283,11 +290,21 @@ function draw() {
     ctx.beginPath(); ctx.arc(sx(i), sy(i), r * Math.max(0.6, Math.min(2.2, view.k * 1.4)), 0, 6.283); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  // a ring around the pinned node, a dashed one around the node the mouse is on
+  const z = Math.max(0.6, Math.min(2.2, view.k * 1.4));
+  const ring = (i, dash, color) => {
+    if (i === undefined || i < 0 || !visible(i)) return;
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.arc(sx(i), sy(i), (size[i] + 2) * z + 5, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([]); ctx.lineWidth = 1;
+  };
+  ring(picked, [], "#fff");
+  if (o) ring(o.peek, [3, 3], "#cfd3da");
   // labels
   ctx.font = "11px -apple-system, sans-serif"; ctx.fillStyle = "#cfd3da";
   for (let i = 0; i < N.length; i++) {
     if (!visible(i) || !onScreen(i)) continue;
-    const important = o && (o.focus === i || (o.near && o.near.has(i) && view.k > 0.8) || (o.changed && o.changed.has(i)) || (o.hit && o.hit.get(i) === 1 && view.k > 1));
+    const important = o && (o.focus === i || o.peek === i || (o.near && o.near.has(i) && view.k > 0.8) || (o.changed && o.changed.has(i)) || (o.hit && o.hit.get(i) === 1 && view.k > 1));
     const show = important || (N[i].kind === "file" && view.k > 0.9) || (view.k > 3.2) || (match && match.has(i) && match.size < 40);
     if (show) ctx.fillText(N[i].kind === "file" ? N[i].file.split("/").slice(-2).join("/") : N[i].name, sx(i) + 5, sy(i) - 4);
   }
@@ -311,21 +328,41 @@ function nodeAt(px, py) {
 // ---------- panels ----------
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function detail(i) {
+// The side panel: the pinned node (with the hovered one below it), else a hovered branch or
+// node, else the pinned branch.
+function panel() {
+  if (picked >= 0) return detail(picked, hover !== picked ? hover : -1);
+  if (branchHover || branchPicked) return branchPanel(branchHover || branchPicked);
+  detail(hover);
+}
+function peekOf(i, p) {
+  if (p < 0) return "";
+  const n = N[p], links = [];
+  if (out[i].some(x => x[0] === p && x[1] !== "contains")) links.push(`${esc(N[i].name)} uses it`);
+  if (inn[i].some(x => x[0] === p && x[1] !== "contains")) links.push(`it uses ${esc(N[i].name)}`);
+  return `<div class="peek"><div class="muted">Mouse on</div><h2 style="margin:2px 0 6px">${esc(n.name)}</h2>
+    <div class="row"><span class="k">kind</span><span class="v">${esc(n.kind)} · ${esc(n.lang)}</span></div>
+    <div class="row"><span class="k">path</span><span class="v"><code>${esc(n.file)}${n.line ? ":" + n.line : ""}</code></span></div>
+    <div class="row"><span class="k">connections</span><span class="v">${inn[p].filter(x => x[1] !== "contains").length} in · ${out[p].filter(x => x[1] !== "contains").length} out</span></div>
+    ${links.length ? `<div class="muted" style="margin-top:4px">${links.join(" · ")}</div>` : ""}
+    ${n.doc ? `<div class="muted" style="margin-top:4px">${esc(n.doc)}</div>` : ""}</div>`;
+}
+function detail(i, peek = -1) {
   const el = $("detail");
-  if (i < 0) { el.innerHTML = '<h2>Details</h2><div class="muted">Hover or click a node.</div>'; return; }
+  if (i < 0) { el.innerHTML = '<h2>Details</h2><div class="muted">Hover a node, or click one to keep it.</div>'; return; }
   const n = N[i];
   const calls = out[i].filter(x => x[1] !== "contains"), users = inn[i].filter(x => x[1] !== "contains");
   const hit = impactOf([i], depth);
   const touching = B.filter(b => b.changed.includes(n.id) || n.id in b.impact);
   const item = (j, h) => `<div class="item" data-i="${j}"><span>${esc(N[j].name)}</span><span class="h">${h}</span></div>`;
   const sorted = [...hit].sort((a, b) => a[1] - b[1]).slice(0, 200);
-  el.innerHTML = `<h2>${esc(n.name)}</h2>
+  el.innerHTML = `<h2>${esc(n.name)}${i === picked ? ' <span class="muted" style="font-weight:400">· pinned (Esc to release)</span>' : ""}</h2>
     <div class="row"><span class="k">kind</span><span class="v">${esc(n.kind)} · ${esc(n.lang)}</span></div>
     <div class="row"><span class="k">path</span><span class="v"><code>${esc(n.file)}${n.line ? ":" + n.line : ""}</code></span></div>
     <div class="row"><span class="k">group</span><span class="v">${esc(n.group || "-")}</span></div>
     <div class="row"><span class="k">connections</span><span class="v">${calls.length + users.length} · ${users.length} in · ${calls.length} out</span></div>
     ${n.doc ? `<div class="muted" style="margin-top:6px">${esc(n.doc)}</div>` : ""}
+    ${peekOf(i, peek)}
     ${touching.length ? `<div class="warn">Touched by ${touching.map(b => `<b>${esc(b.name)}</b>` + (b.changed.includes(n.id) ? " (changed)" : ` (${b.impact[n.id]} hop${b.impact[n.id] > 1 ? "s" : ""})`)).join(", ")}</div>` : ""}
     <h2 style="margin-top:12px">What a change could affect</h2>
     <div class="depth">${[1, 2, 3].map(d => `<button data-d="${d}" class="${d === depth ? "on" : ""}">${d}</button>`).join("")}</div>
@@ -334,7 +371,7 @@ function detail(i) {
     <h2 style="margin-top:12px">Uses (${calls.length})</h2>
     <div class="list">${calls.slice(0, 200).map(([j, k, r]) => item(j, k + (r === "name" ? " · by name" : ""))).join("")}</div>`;
   el.querySelectorAll(".item").forEach(x => x.onclick = () => select(+x.dataset.i, true));
-  el.querySelectorAll("[data-d]").forEach(x => x.onclick = () => { depth = +x.dataset.d; detail(i); draw(); });
+  el.querySelectorAll("[data-d]").forEach(x => x.onclick = () => { depth = +x.dataset.d; detail(i, peek); draw(); });
 }
 function branchPanel(b) {
   const el = $("detail");
@@ -369,7 +406,7 @@ function branches() {
   el.querySelectorAll(".branch").forEach(x => {
     const b = B[+x.dataset.k];
     x.onmouseenter = () => { branchHover = b; branchPanel(b); draw(); };
-    x.onmouseleave = () => { branchHover = null; if (branchPicked) branchPanel(branchPicked); else detail(picked); draw(); };
+    x.onmouseleave = () => { branchHover = null; panel(); draw(); };
     x.onclick = () => {
       branchPicked = branchPicked === b ? null : b;
       el.querySelectorAll(".branch").forEach(y => y.classList.toggle("on", branchPicked === B[+y.dataset.k]));
@@ -410,11 +447,17 @@ function filters() {
     shownGroup.clear(); hit.forEach(g => shownGroup.add(g)); sync(); fit();
   });
 }
-function select(i, center) {
-  picked = i; branchPicked = null;
-  document.querySelectorAll(".branch").forEach(y => y.classList.remove("on"));
+function select(i, center) {  // pin node i (-1: release the pin); a pinned branch stays
+  picked = i;
   if (center && i >= 0) { const r = canvas.getBoundingClientRect(); view.k = Math.max(view.k, 2.5); view.x = r.width / 2 - fx[i] * view.k; view.y = r.height / 2 - fy[i] * view.k; }
-  detail(i); draw();
+  panel(); draw();
+}
+function release() {  // Escape or a click on empty canvas: first the pinned node, then the pinned branch
+  if (picked >= 0) return select(-1);
+  if (!branchPicked) return;
+  branchPicked = null;
+  document.querySelectorAll(".branch").forEach(y => y.classList.remove("on"));
+  panel(); draw();
 }
 
 // ---------- interaction ----------
@@ -422,7 +465,10 @@ let drag = null;
 canvas.addEventListener("mousedown", e => { drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false }; canvas.classList.add("dragging"); });
 addEventListener("mouseup", e => {
   canvas.classList.remove("dragging");
-  if (drag && !drag.moved && e.target === canvas) { const r = canvas.getBoundingClientRect(); select(nodeAt(e.clientX - r.left, e.clientY - r.top), false); }
+  if (drag && !drag.moved && e.target === canvas) {
+    const r = canvas.getBoundingClientRect(), i = nodeAt(e.clientX - r.left, e.clientY - r.top);
+    i >= 0 ? select(i, false) : release();
+  }
   drag = null;
 });
 canvas.addEventListener("mousemove", e => {
@@ -434,7 +480,7 @@ canvas.addEventListener("mousemove", e => {
   const i = nodeAt(px, py), tip = $("tip");
   if (i !== hover) {
     hover = i;
-    if (!branchHover && !branchPicked) detail(i >= 0 ? i : picked);
+    if (picked >= 0 || (!branchHover && !branchPicked)) panel();
     draw();
   }
   if (i >= 0) {
@@ -443,7 +489,7 @@ canvas.addEventListener("mousemove", e => {
     tip.textContent = `${n.name} · ${n.kind} · ${n.file}${n.line ? ":" + n.line : ""} · ${inn[i].filter(x => x[1] !== "contains").length} in · ${out[i].filter(x => x[1] !== "contains").length} out`;
   } else tip.style.display = "none";
 });
-canvas.addEventListener("mouseleave", () => { hover = -1; $("tip").style.display = "none"; draw(); });
+canvas.addEventListener("mouseleave", () => { hover = -1; $("tip").style.display = "none"; if (picked >= 0) panel(); draw(); });
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
   const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
@@ -456,7 +502,7 @@ $("search").addEventListener("input", e => {
   draw();
 });
 $("search").addEventListener("keydown", e => { if (e.key === "Enter" && match && match.size) select([...match][0], true); });
-addEventListener("keydown", e => { if (e.key === "/" && !["INPUT"].includes(document.activeElement.tagName)) { e.preventDefault(); $("search").focus(); } if (e.key === "Escape") { select(-1); $("search").value = ""; match = null; draw(); } });
+addEventListener("keydown", e => { if (e.key === "/" && !["INPUT"].includes(document.activeElement.tagName)) { e.preventDefault(); $("search").focus(); } if (e.key === "Escape") { release(); $("search").value = ""; match = null; draw(); } });
 $("fit").onclick = fit;
 addEventListener("resize", resize);
 
