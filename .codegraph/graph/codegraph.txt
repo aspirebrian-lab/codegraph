@@ -4,30 +4,31 @@ group codegraph
 @codegraph/__init__.py	python	0y9oxx
 
 @codegraph/__main__.py	python	ph5kmi	gzi2lb
- 1327s0	function	417-437	refresh_command()	py:.:refresh_command		6ie2n7 6vqnyt		codegraph refresh [repo|name]: scan, then write the graph to the repository's storage.
- 2ebmtk	function	184-198	describe()	py:.:describe		677xti 6ie2n7 d3fyjc kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
- 2wdztw	function	146-181	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w 5whu3e 6ie2n7 d3fyjc dffd4n mi5uie uf1ott	4uqvs5	codegraph add | remove | repos
- 3t1mka	function	135-143	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
- 677xti	function	130-132	cache_of()	py:.:cache_of
- 6gknhh	function	323-365	export_command()	py:.:export_command		1znlha 3t1mka 4bzzdf 7rcudz? hth5u6 ivmbe5 k4ad17 kralr5 mi5uie ntkkfs oq7g4o t8my4u uf1ott w2zv7g	8zq2io	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
- 6vqnyt	function	402-414	refresh()	py:.:refresh		3t1mka 5w5s3h fxmzyf hth5u6 il6ffm mi5uie ntkkfs		Scans the base (build) and writes the graph and STATUS.md to the repository's storage.
- 9q8kjg	function	77-81	adapter()	py:.:adapter
- g41kik	function	111-113	_python()	py:.:_python		9q8kjg m502q5 uahky6	l35lrt
- g9j10n	function	101-107	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
- gzi2lb	function	215-264	main()	py:.:main		0ix2wq 1327s0 2wdztw 6gknhh g7cbum ihzssn il6ffm ki306u	00vmh2 3t1mka cqrkhu of6psu
- hamw0q	function	307-320	use_shipped()	py:.:use_shipped		c93y99	l1w215	Replaces what the adapter found for `lang` with the exported graph, except in the
- hth5u6	function	368-379	stable_commit()	py:.:stable_commit		u6amim		Committing the export moves the base, but no source changed: keep the commit the stored
- il6ffm	function	440-483	build()	py:.:build		2q55bm 3t1mka 7rcudz? ck156t? ivmbe5 l35lrt ntkkfs t8my4u	6vqnyt	Indexes the base (or reuses the cache), compares the branches, and writes the page.
- ivmbe5	function	382-399	summarize()	py:.:summarize		2q55bm l35lrt	l1w215	What a scan found, for summary.json and STATUS.md: counts, branches, notes.
+ 1327s0	function	432-452	refresh_command()	py:.:refresh_command		6ie2n7 6vqnyt		codegraph refresh [repo|name]: scan, then write the graph to the repository's storage.
+ 2ebmtk	function	199-213	describe()	py:.:describe		677xti 6ie2n7 d3fyjc kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
+ 2wdztw	function	161-196	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w 5whu3e 6ie2n7 d3fyjc dffd4n mi5uie uf1ott	4uqvs5	codegraph add | remove | repos
+ 3t1mka	function	150-158	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
+ 677xti	function	145-147	cache_of()	py:.:cache_of
+ 6gknhh	function	338-380	export_command()	py:.:export_command		1znlha 3t1mka 4bzzdf 7rcudz? hth5u6 ivmbe5 k4ad17 kralr5 mi5uie ntkkfs oq7g4o t8my4u uf1ott w2zv7g	8zq2io	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
+ 6vqnyt	function	417-429	refresh()	py:.:refresh		3t1mka 5w5s3h fxmzyf hth5u6 il6ffm mi5uie ntkkfs		Scans the base (build) and writes the graph and STATUS.md to the repository's storage.
+ 9q8kjg	function	92-96	adapter()	py:.:adapter
+ fa8t51	function	65-73	_behind()	py:.:_behind		oq7g4o		True when `remote` has commits that `local` lacks and `local` has none of its own.
+ g41kik	function	126-128	_python()	py:.:_python		9q8kjg m502q5 uahky6	l35lrt
+ g9j10n	function	116-122	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
+ gzi2lb	function	230-279	main()	py:.:main		0ix2wq 1327s0 2wdztw 6gknhh g7cbum ihzssn il6ffm ki306u	00vmh2 3t1mka cqrkhu of6psu
+ hamw0q	function	322-335	use_shipped()	py:.:use_shipped		c93y99	l1w215	Replaces what the adapter found for `lang` with the exported graph, except in the
+ hth5u6	function	383-394	stable_commit()	py:.:stable_commit		u6amim		Committing the export moves the base, but no source changed: keep the commit the stored
+ il6ffm	function	455-498	build()	py:.:build		2q55bm 3t1mka 7rcudz? ck156t? ivmbe5 l35lrt ntkkfs t8my4u	6vqnyt	Indexes the base (or reuses the cache), compares the branches, and writes the page.
+ ivmbe5	function	397-414	summarize()	py:.:summarize		2q55bm l35lrt	l1w215	What a scan found, for summary.json and STATUS.md: counts, branches, notes.
  l35lrt	function	32-37	log()	py:.:log
  oq7g4o	function	40-42	git()	py:.:git
- t8my4u	function	276-304	index_base()	py:.:index_base		6ie2n7 fxmzyf hamw0q l1w215 l35lrt mi5uie tytiy8 u6amim z065xm	6vqnyt 8zq2io l1w215	The graph of the base commit: from `.codegraph/` when no source changed since it was
- tytiy8	function	61-71	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
- u6amim	function	267-273	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
- uf1ott	function	116-127	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
- uj8t5p	function	85-97	_rust()	py:.:_rust		9q8kjg l35lrt ta9xff		Each adapter returns True when it indexed with its full tools, so the graph in
- x1noif	function	45-58	default_base()	py:.:default_base		oq7g4o
- yml7nh	function	78-80	adapter.wrap()	py:.:adapter.wrap	9q8kjg
+ t8my4u	function	291-319	index_base()	py:.:index_base		6ie2n7 fxmzyf hamw0q l1w215 l35lrt mi5uie tytiy8 u6amim z065xm	6vqnyt 8zq2io l1w215	The graph of the base commit: from `.codegraph/` when no source changed since it was
+ tytiy8	function	76-86	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
+ u6amim	function	282-288	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
+ uf1ott	function	131-142	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
+ uj8t5p	function	100-112	_rust()	py:.:_rust		9q8kjg l35lrt ta9xff		Each adapter returns True when it indexed with its full tools, so the graph in
+ x1noif	function	45-62	default_base()	py:.:default_base		fa8t51 oq7g4o
+ yml7nh	function	93-95	adapter.wrap()	py:.:adapter.wrap	9q8kjg
 
 @codegraph/branches.py	python	2xdm6i
  2a12zw	function	17-19	git()	py:.:git

@@ -3,6 +3,16 @@ group tests
 
 @tests/__init__.py	python	m1k7hl
 
+@tests/test_base.py	python	bf1crs
+ 0pxfy0	function	12-13	git()	py:.:git
+ 6aypqg	function	32-38	DefaultBase.merge_elsewhere()	py:.:DefaultBase.merge_elsewhere	h6q2un	0pxfy0		Someone merges a PR on GitHub; this clone only fetches.
+ h6q2un	class	16-52	DefaultBase	py:.:DefaultBase
+ j0l1s5	function	17-27	DefaultBase.setUp()	py:.:DefaultBase.setUp	h6q2un	0pxfy0
+ jlsbmv	function	40-41	DefaultBase.test_current_main()	py:.:DefaultBase.test_current_main	h6q2un	x1noif
+ xzqqo1	function	47-52	DefaultBase.test_main_with_own_commits_stays()	py:.:DefaultBase.test_main_with_own_commits_stays	h6q2un	0pxfy0 6aypqg x1noif
+ y3ugmn	function	43-45	DefaultBase.test_main_behind_origin()	py:.:DefaultBase.test_main_behind_origin	h6q2un	6aypqg x1noif
+ zikqex	function	29-30	DefaultBase.tearDown()	py:.:DefaultBase.tearDown	h6q2un
+
 @tests/test_claudemd.py	python	oh0owy
  0spc3a	function	83-87	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j
  1jy9p3	function	124-129	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
