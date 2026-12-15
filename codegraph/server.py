@@ -6,6 +6,8 @@
     POST /api/index/<n>  index a repository in the background
     /api/job/<name>      its progress
 
+While it runs, a watcher keeps the incoming work live (see Watcher).
+
 Only 127.0.0.1 is used. Requests must name that host (no DNS rebinding), and POST requests
 must carry an X-Codegraph header, which a page on another site cannot send.
 """
@@ -13,8 +15,10 @@ from __future__ import annotations
 
 import http.server
 import json
+import os
 import subprocess
 import threading
+import time
 import webbrowser
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -53,6 +57,65 @@ class Jobs:
 
     def get(self, name: str):
         return self.jobs.get(name)
+
+
+class Watcher:
+    """Keeps every card's incoming work live while the page is served. Every LOOK seconds a
+    cheap local check (base commit, branch heads); every FETCH seconds a `git fetch`, so
+    branches pushed elsewhere (open pull requests) show up (not with --offline). Changed
+    branches are laid over the last graph: seconds, and only the cache changes, so this runs
+    in every scan mode. A moved base is scanned again by itself only with scan auto; with
+    scan manual the card says "base moved" and waits for "Scan now"."""
+
+    LOOK, FETCH = 10, 120
+
+    def __init__(self, state: dict):
+        self.state = state
+        self.fetched = {}
+        self.stop = threading.Event()
+
+    def run(self) -> None:
+        cli._progress.quiet = True  # this thread's own: the server's log stays clean
+        while True:
+            self.tick()
+            if self.stop.wait(self.LOOK):
+                return
+
+    def tick(self, now=None) -> None:
+        now = time.monotonic() if now is None else now
+        for name, path in entries(self.state["extra"]).items():
+            try:
+                self.check(name, path, now)
+            except (Exception, SystemExit):  # noqa: BLE001 - one broken repository never stops the rest
+                pass
+
+    def check(self, name: str, path: str, now: float) -> None:
+        root = cli.root_of(path)
+        args = self.state["args"]
+        if not getattr(args, "offline", False) and now - self.fetched.get(name, float("-inf")) >= self.FETCH:
+            self.fetched[name] = now
+            subprocess.run(["git", "fetch", "--prune", "--quiet"], cwd=root, capture_output=True, timeout=60,
+                           env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+        job = self.state["jobs"].get(name)
+        if job and job["state"] == "running" or _busy(root):
+            return
+        try:
+            summary = json.loads((cli.cache_of(root) / "summary.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return  # never indexed: the card offers it
+        head = cli.git(root, "rev-parse", cli.default_base(root))
+        if head != summary["commit"] and storage.scan_of(repos.for_path(str(root))) == "auto":
+            self.state["jobs"].start(name, str(root), args.depth, args.no_lsp)
+        elif cli.refs_of(root) != summary.get("refs"):
+            cli.update_branches(str(root), args.depth)
+
+
+def _busy(root) -> bool:
+    """Mid-merge or mid-rebase: the branches are in flux, look again later."""
+    for marker in ("MERGE_HEAD", "rebase-merge", "rebase-apply"):
+        if Path(root, cli.git(root, "rev-parse", "--git-path", marker).strip()).exists():
+            return True
+    return False
 
 
 def entries(extra: dict) -> dict:
@@ -170,6 +233,8 @@ def start(repo_arg, args, port: int = 0, open_browser: bool = True, ready=None, 
             cli.build(str(root), args.base, args.depth, args.refresh, args.no_lsp)
             first = f"/r/{quote(name)}/"
     state = {"extra": extra, "args": args, "jobs": Jobs(), "port": 0}
+    watcher = Watcher(state)
+    threading.Thread(target=watcher.run, daemon=True).start()
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), make_handler(state)) as server:
         state["port"] = server.server_address[1]
         url = f"http://127.0.0.1:{state['port']}{first}"
@@ -182,6 +247,8 @@ def start(repo_arg, args, port: int = 0, open_browser: bool = True, ready=None, 
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            watcher.stop.set()
 
 
 def _in_git(here: str) -> bool:

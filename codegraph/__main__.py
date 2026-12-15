@@ -267,6 +267,7 @@ def main() -> None:
     p.add_argument("--out", help="where to write index.html (default: the cache folder)")
     p.add_argument("--open", action="store_true", help="serve the page on 127.0.0.1 and open it in the browser")
     p.add_argument("--port", type=int, default=0, help="port for --open (default: any free one)")
+    p.add_argument("--offline", action="store_true", help="with --open: never `git fetch` to see new pushed branches")
     from . import __version__
     p.add_argument("--version", action="version", version=f"codegraph {__version__}")
     args = p.parse_args()
@@ -483,24 +484,65 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
     graph.repo, graph.base, graph.commit = repo.name, base, commit
 
     log("branches: comparing with " + base)
+    refs = refs_of(repo)
     incoming = branches.overlay(graph, str(repo), base, depth)
-    data = graph.to_json()
-    data["branches"] = incoming
-    data["built"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-    page = (HERE / "viewer.html").read_text(encoding="utf-8")
-    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
-    page = page.replace("__TITLE__", repo.name).replace("__DATA__", payload)
-    out = Path(out) if out else cache / "index.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page, encoding="utf-8")
-    summary = summarize(repo, graph, base, depth, incoming, data["built"])
+    built = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    out = write_page(repo, graph, incoming, built, built, out or cache / "index.html")
+    summary = summarize(repo, graph, base, depth, incoming, built)
     edges = summary["connections"]
     log(f"{len(graph.nodes)} nodes, {edges} connections, {len(incoming)} branches")
     # What the reader should know: a missing tool, a skipped language, a file that failed.
     summary["notes"] = old_notes + [n for n in _progress.notes if re.search(r"not found|skipped|failed|error|left out", n, re.I)]
+    summary["updated"], summary["refs"] = built, refs
     _progress.notes = None
     (cache / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     return out, summary
+
+
+def write_page(repo: Path, graph: Graph, incoming: list, built: str, updated: str, out) -> Path:
+    """The self-contained graph page: the base graph with the branches laid over it."""
+    data = graph.to_json()
+    data["branches"] = incoming
+    data["built"], data["updated"] = built, updated
+    page = (HERE / "viewer.html").read_text(encoding="utf-8")
+    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    page = page.replace("__TITLE__", repo.name).replace("__DATA__", payload)
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8")
+    return out
+
+
+def refs_of(repo) -> str:
+    """Every branch head, local and fetched: when this changes, the incoming work may have."""
+    return git(repo, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/remotes")
+
+
+def update_branches(repo_arg: str, depth: int = 3) -> bool:
+    """Lays the branches of now over the graph that was last built, without indexing: seconds,
+    and only the cache changes (never the repository). Branches merged since drop out, new ones
+    appear. Each branch counts its own changes (`base...branch`); when the base has moved on
+    since the graph was built, lines in files the base changed since may land a little off
+    (the card says "base moved"). Returns False when there is no graph to lay them over."""
+    repo, cache = root_of(repo_arg), cache_of(root_of(repo_arg))
+    try:
+        summary = json.loads((cache / "summary.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    stored = cache / f"graph-{summary['commit'][:12]}.json"
+    if not stored.exists():
+        return False
+    graph = Graph.load(str(stored))
+    base = summary["base"]
+    graph.repo, graph.base, graph.commit = repo.name, base, summary["commit"]
+    refs = refs_of(repo)
+    incoming = branches.overlay(graph, str(repo), base, depth)
+    updated = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    write_page(repo, graph, incoming, summary["built"], updated, cache / "index.html")
+    fresh = summarize(repo, graph, base, depth, incoming, summary["built"])
+    summary.update(branches=fresh["branches"], updated=updated, refs=refs)
+    (cache / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    return True
 
 
 if __name__ == "__main__":
