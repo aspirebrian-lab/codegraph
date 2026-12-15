@@ -41,7 +41,7 @@ codegraph [repo] [--base main] [--depth 3] [--refresh] [--no-lsp] [--open]
 
 ## `.codegraph/` in the repository
 
-`codegraph export` writes the base's graph as small sorted text files into `.codegraph/` to commit. With it, a fresh clone needs no indexing and no language tools; the build log says `from .codegraph/`. Suggest `codegraph export` (on the base branch, then commit) when the log says a tool is missing or that changed files were left out.
+`codegraph export` writes the base's graph as small sorted text files into `.codegraph/` to commit. With it, a fresh clone needs no indexing and no language tools; the build log says `from .codegraph/`. Suggest `codegraph export` (on the base branch, then commit) when the log says a tool is missing or that changed files were left out, and `codegraph export --workflow` so GitHub keeps it current after every merge. `codegraph export --check --base HEAD` tells whether it is current.
 
 ## Languages (adapters)
 

@@ -63,6 +63,27 @@ Every command reads it:
 
 Export on the base branch after a merge. Exporting again without source changes gives no diff.
 
+#### Keep it current
+
+```bash
+codegraph export --workflow   # writes .github/workflows/codegraph.yml; commit and push it
+codegraph export --check --base HEAD   # exit 1 and the files that differ when .codegraph/ is out of date
+```
+
+The workflow runs on every push to the base branch: it installs codegraph and the language tools
+it needs (rust-analyzer for Rust; for the Marteko repository itself, a debug build of `marteko`),
+exports, and commits `.codegraph/` as `github-actions[bot]` when it changed (`[skip ci]`, so no
+other workflow runs on that commit). Branches need not export: the run after the merge does it.
+
+- **Private codegraph:** add a repository secret `CODEGRAPH_TOKEN`, a fine-grained token with
+  read access to the codegraph repository's contents.
+- **Protected base branch:** allow `github-actions[bot]` to push, or the commit step fails.
+- **Cost:** one Linux job per push to the base. Python only: under a minute. Rust: the
+  rust-analyzer run, a few minutes on a large workspace; Marteko adds a `cargo build`.
+- **Merges:** `.codegraph/.gitattributes` merges these files by keeping both sides' lines, so a
+  merge never stops on them; the next export writes them clean.
+- **No pre-commit hook:** indexing a Rust workspace takes minutes, too slow before every commit.
+
 ### Your repositories
 
 ```bash

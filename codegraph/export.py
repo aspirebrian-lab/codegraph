@@ -26,6 +26,9 @@ from pathlib import Path
 from .graph import Graph, Node
 
 FORMAT = 1
+# Merges never stop on these files: both sides' lines are kept (a reader takes the first of a
+# symbol), and the next export after the merge writes them clean. GitHub folds them in reviews.
+ATTRIBUTES = "* merge=union linguist-generated=true\n"
 FOLDER = ".codegraph"
 DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 
@@ -85,6 +88,64 @@ def group_file(group: str) -> str:
 
 def write(graph: Graph, repo: Path) -> dict:
     """Writes `.codegraph/` into the repository; returns what it wrote."""
+    files = render(graph)
+    folder = repo / FOLDER / "graph"
+    folder.mkdir(parents=True, exist_ok=True)
+    for rel, text in files.items():
+        _write_if_changed(repo / FOLDER / rel, text)
+    for old in folder.glob("*.txt"):
+        if "graph/" + old.name not in files:
+            old.unlink()
+    size = sum(p.stat().st_size for p in (repo / FOLDER).rglob("*") if p.is_file())
+    return {"files": len(files), "bytes": size, "nodes": len(graph.nodes)}
+
+
+def check(graph: Graph, repo: Path) -> list:
+    """What differs between `.codegraph/` and the graph: a list of lines, empty when current.
+    Names the source files whose symbols or links differ."""
+    want, problems = render(graph), []
+    have = {}
+    if (repo / FOLDER).exists():
+        have = {p.relative_to(repo / FOLDER).as_posix(): p.read_bytes().decode("utf-8").replace("\r\n", "\n")
+                for p in (repo / FOLDER).rglob("*") if p.is_file()}
+    if not have:
+        return [f"no {FOLDER}/ yet: run `codegraph export`"]
+    try:
+        old_meta = json.loads(have.get("meta.json", "{}") or "{}")
+    except ValueError:
+        old_meta = {}
+    new_meta = json.loads(want["meta.json"])
+    for field in ("format", "commit", "languages"):
+        if old_meta.get(field) != new_meta.get(field):
+            problems.append(f"meta.json: {field} {old_meta.get(field)!r} should be {new_meta.get(field)!r}")
+    for rel in sorted(set(want) | set(have)):
+        if rel == "meta.json" or want.get(rel) == have.get(rel):
+            continue
+        a, b = _blocks(have.get(rel, "")), _blocks(want.get(rel, ""))
+        for path in sorted(set(a) | set(b)):
+            if a.get(path) != b.get(path):
+                what = "missing" if path not in a else "gone" if path not in b else "changed"
+                problems.append(f"{path}: {what}")
+        if a == b:
+            problems.append(f"{rel}: header differs")
+    return problems
+
+
+def _blocks(text: str) -> dict:
+    """source path -> its lines in a group file."""
+    blocks, path = {}, None
+    for line in text.split("\n"):
+        if line.startswith("@"):
+            path = line[1:].split("\t", 1)[0]
+            blocks[path] = [line]
+        elif path is not None and line:
+            blocks[path].append(line)
+    return blocks
+
+
+def render(graph: Graph) -> dict:
+    """The files of `.codegraph/`, relative path -> text."""
+    out = {}
     keys = keys_for(graph.nodes)
     parent, calls, uses = defaultdict(list), defaultdict(list), defaultdict(list)
     for src, dst, kind, how in graph.edges:
@@ -108,9 +169,6 @@ def write(graph: Graph, repo: Path) -> dict:
             keys[n.id], n.kind, f"{n.line}-{n.end}", _clean(n.name), _short_id(n), inside,
             " ".join(sorted(calls[n.id])), " ".join(sorted(uses[n.id])), _clean(n.doc)]).rstrip("\t"))
 
-    folder = repo / FOLDER / "graph"
-    folder.mkdir(parents=True, exist_ok=True)
-    written = set()
     for group, by_file in groups.items():
         lines = [f"codegraph graph {FORMAT}", f"group {group}"]
         for path in sorted(by_file):
@@ -123,20 +181,15 @@ def write(graph: Graph, repo: Path) -> dict:
                 some = next(n for n in graph.nodes.values() if n.file == path)
                 lines += ["", "\t".join(["@" + path, some.lang])]
             lines += [" " + line for line in sorted(by_file[path])]
-        name = group_file(group)
-        written.add(name)
-        _write_if_changed(folder / name, "\n".join(lines) + "\n")
-    for old in folder.glob("*.txt"):
-        if old.name not in written:
-            old.unlink()
+        out["graph/" + group_file(group)] = "\n".join(lines) + "\n"
 
     from . import __version__
-    meta = {"format": FORMAT, "commit": graph.commit, "base": graph.base,
+    meta = {"format": FORMAT, "commit": graph.commit,
             "languages": sorted({n.lang for n in graph.nodes.values() if n.lang}),
             "codegraph": __version__}
-    _write_if_changed(repo / FOLDER / "meta.json", json.dumps(meta, indent=2) + "\n")
-    size = sum(p.stat().st_size for p in (repo / FOLDER).rglob("*") if p.is_file())
-    return {"files": len(written) + 1, "bytes": size, "nodes": len(graph.nodes)}
+    out["meta.json"] = json.dumps(meta, indent=2) + "\n"
+    out[".gitattributes"] = ATTRIBUTES
+    return out
 
 
 def _write_if_changed(path: Path, text: str) -> None:
@@ -150,7 +203,10 @@ def read(repo: Path):
     meta_file = repo / FOLDER / "meta.json"
     if not meta_file.exists():
         return None, None
-    meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    try:
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    except ValueError:  # e.g. both sides of a merge kept: index again
+        return None, None
     if meta.get("format") != FORMAT:
         return None, meta
     g = Graph("", meta.get("base", ""), meta.get("commit", ""))
