@@ -92,6 +92,14 @@ group tests
  rre0ed	class	10-28	MartekoWithoutServer	py:.:MartekoWithoutServer
  s2emng	function	16-20	MartekoWithoutServer.test_declarations()	py:.:MartekoWithoutServer.test_declarations	rre0ed
 
+@tests/test_plugin.py	python	r7vbkk
+ 0tos8y	function	36-44	Skills.test_every_skill_has_a_name_and_description()	py:.:Skills.test_every_skill_has_a_name_and_description	8xz970
+ 3n6fqr	class	15-32	Launcher	py:.:Launcher
+ 8xz970	class	35-51	Skills	py:.:Skills
+ amock5	function	26-32	Launcher.test_bin_codegraph_is_executable_with_lf_line_ends()	py:.:Launcher.test_bin_codegraph_is_executable_with_lf_line_ends	3n6fqr
+ ls46cu	function	17-24	Launcher.test_bin_codegraph_runs_from_any_folder()	py:.:Launcher.test_bin_codegraph_runs_from_any_folder	3n6fqr
+ x6mrqi	function	46-51	Skills.test_plugin_and_marketplace_name_the_same_plugin()	py:.:Skills.test_plugin_and_marketplace_name_the_same_plugin	8xz970
+
 @tests/test_python.py	python	lezd7w
  1y47e2	function	83-86	PythonAdapter.test_self_and_annotation()	py:.:PythonAdapter.test_self_and_annotation	aemyza	q3n7ua
  3ibrxg	function	59-68	PythonAdapter.setUpClass()	py:.:PythonAdapter.setUpClass	aemyza	l1w215 m502q5
