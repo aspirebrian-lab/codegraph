@@ -11,7 +11,7 @@ Needs the `codegraph` command (`pipx install git+https://github.com/aspirebrian-
 
 ## For you (the model): ask the graph, then read only what you need
 
-Each answer is compact text, one fact per line, capped by `--limit` (default 15). Run from inside the repo, or pass `--repo <path>`.
+Each answer is compact text, one fact per line, capped by `--limit` (default 15). Run from inside the repo, or pass `--repo <path or name>`; `codegraph repos` lists the registered names.
 
 | Need | Command | Typical size |
 |---|---|---|

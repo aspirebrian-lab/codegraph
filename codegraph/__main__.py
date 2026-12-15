@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import branches, marteko, python, query, rust
+from . import branches, marteko, python, query, repos, rust
 from .graph import Graph
 
 HERE = Path(__file__).parent
@@ -94,20 +94,87 @@ def _python(graph, wt, cache, args):
     python.build(graph, wt, log=log)
 
 
+def root_of(repo_arg: str) -> Path:
+    """The top folder of a repository, from a path inside it or a name from `codegraph repos`."""
+    where = Path(repo_arg)
+    if not where.exists():
+        entry = repos.named(repo_arg)
+        if entry is None:
+            sys.exit(f"`{repo_arg}` is no folder and no registered repository (see `codegraph repos`)")
+        where = Path(entry["path"])
+    try:
+        return Path(git(where.resolve(), "rev-parse", "--show-toplevel"))
+    except (subprocess.CalledProcessError, OSError):
+        sys.exit(f"{where} is not inside a git repository")
+
+
+def cache_of(repo: Path) -> Path:
+    key = hashlib.sha1(str(repo).encode()).hexdigest()[:8]
+    return Path(os.environ.get("CODEGRAPH_CACHE", Path.home() / ".cache" / "codegraph")) / f"{repo.name}-{key}"
+
+
 def locate(repo_arg: str, base_arg=None):
-    """(repo root, cache folder, base name, base commit) for a path inside a repository."""
-    repo = Path(git(Path(repo_arg).resolve(), "rev-parse", "--show-toplevel"))
+    """(repo root, cache folder, base name, base commit) for a path inside a repository,
+    or for a registered name."""
+    repo = root_of(repo_arg)
     base = base_arg or default_base(repo)
     commit = git(repo, "rev-parse", base)
-    key = hashlib.sha1(str(repo).encode()).hexdigest()[:8]
-    cache = Path(os.environ.get("CODEGRAPH_CACHE", Path.home() / ".cache" / "codegraph")) / f"{repo.name}-{key}"
+    cache = cache_of(repo)
     cache.mkdir(parents=True, exist_ok=True)
     return repo, cache, base, commit
 
 
+def manage(argv) -> None:
+    """codegraph add | remove | repos"""
+    p = argparse.ArgumentParser(prog=f"codegraph {argv[0]}")
+    if argv[0] == "add":
+        p.add_argument("path", nargs="?", default=".")
+        p.add_argument("--name", help="short name to use with --repo (default: the folder name)")
+        p.add_argument("--key", action="append", default=[], help="ticket prefix, e.g. ASP (repeatable)")
+        p.add_argument("--project", action="append", default=[],
+                       help="tracker project whose tickets live here, when a prefix is shared (repeatable)")
+    elif argv[0] == "remove":
+        p.add_argument("name")
+    a = p.parse_args(argv[1:])
+    try:
+        if argv[0] == "add":
+            e = repos.add(str(root_of(a.path)), a.name, a.key, a.project)
+            print(f"added {e['name']}: {e['path']}" + (f" · keys {', '.join(e['keys'])}" if e["keys"] else "")
+                  + (f" · projects {', '.join(e['projects'])}" if e["projects"] else ""))
+        elif argv[0] == "remove":
+            e = repos.remove(a.name)
+            print(f"removed {e['name']} (the repository and its cache stay)")
+        else:
+            listed = repos.load()
+            if not listed:
+                print("no repositories yet: `codegraph add <path> [--key ABC]`")
+            for e in listed:
+                print(describe(e))
+    except ValueError as err:
+        sys.exit(str(err))
+
+
+def describe(e: dict) -> str:
+    """One line: name, path, keys, base, last indexed commit, incoming branches."""
+    head = f"{e['name']}  {e['path']}"
+    if e["keys"]:
+        head += "  keys " + ",".join(e["keys"]) + (f" ({'; '.join(e['projects'])})" if e["projects"] else "")
+    try:
+        repo = root_of(e["path"])
+    except (subprocess.CalledProcessError, SystemExit, OSError):
+        return head + "  · missing"
+    base = default_base(repo)
+    stored = sorted(cache_of(repo).glob("graph-*.json"), key=lambda f: f.stat().st_mtime)
+    indexed = stored[-1].stem[6:13] if stored else "not indexed"
+    incoming = len(branches.branches(str(repo), base)) if base != "HEAD" else 0
+    return f"{head}  · base {base} · indexed {indexed} · {incoming} incoming branch(es)"
+
+
 USAGE = """codegraph [repo] [--base B] [--open]   build the graph page for a repository
 codegraph overview | find | node | impact | branch ...   compact answers (see `codegraph find -h`)
-codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket"""
+codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
+codegraph add [path] [--key ASP] [--project P] | remove <name> | repos   the list of repositories
+  (a registered name works wherever a path does: `codegraph node X --repo marteko`)"""
 
 
 def main() -> None:
@@ -118,6 +185,9 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) > 1 and sys.argv[1] in query.COMMANDS:
         query.run(sys.argv[1:], locate)
+        return
+    if len(sys.argv) > 1 and sys.argv[1] in ("add", "remove", "repos"):
+        manage(sys.argv[1:])
         return
     if len(sys.argv) > 1 and sys.argv[1] == "prime":
         from . import prime
