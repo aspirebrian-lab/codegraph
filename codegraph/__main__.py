@@ -77,7 +77,8 @@ def worktree(repo: Path, cache: Path, commit: str) -> Path:
     """A clean checkout of the base commit, reused between runs."""
     wt = cache / "base"
     if wt.exists() and (wt / ".git").exists():
-        git(wt, "checkout", "-q", "--detach", commit)
+        if git(wt, "rev-parse", "HEAD") != commit:  # else another scan may be reading it
+            git(wt, "checkout", "-q", "--detach", commit)
     else:
         if wt.exists():
             shutil.rmtree(wt)

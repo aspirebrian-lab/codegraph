@@ -95,13 +95,20 @@ def _run(cmd, repo: Path, out: Path, lang: str, log):
     return text
 
 
+def _index_file(cache: Path, lang: str) -> Path:
+    """Its own file per process: the start page and a terminal can scan at the same time."""
+    return cache / f"{lang}-{os.getpid()}.scip"
+
+
 def _read(out: Path, lang: str, log):
-    """The documents of an index, or None when it is damaged."""
+    """The documents of an index, or None when it is damaged. The file is removed."""
     try:
         return scip.read(str(out))
     except (IndexError, ValueError) as err:
         log(f"  {lang}: the index is damaged ({type(err).__name__}); skipped")
         return None
+    finally:
+        out.unlink()
 
 
 # ---- symbols ------------------------------------------------------------------------------
@@ -525,7 +532,7 @@ def csharp(graph: Graph, repo: Path, cache: Path, log=print) -> bool:
     if not projects:
         log("  csharp: no .sln, .slnx or .csproj; files only")
         return True
-    out = cache / "csharp.scip"
+    out = _index_file(cache, "csharp")
     log(f"  csharp: scip-dotnet {' '.join(projects[:3])} ...")
     text = _run([tool, "index", *projects, "--output", str(out), "--working-directory", str(repo)],
                 repo, out, "csharp", log)
@@ -557,7 +564,7 @@ def typescript(graph: Graph, repo: Path, cache: Path, log=print) -> bool:
     if not tool:
         log(f"  typescript: scip-typescript not found ({INSTALL['scip-typescript']}); links by name")
         return False
-    out = cache / "typescript.scip"
+    out = _index_file(cache, "typescript")
     log("  typescript: scip-typescript ...")
     if _run([tool, "index", "--no-progress-bar", "--cwd", str(repo), "--output", str(out),
              *typescript_projects(repo)], repo, out, "typescript", log) is None:
@@ -578,7 +585,7 @@ def python_links(graph: Graph, repo: Path, cache: Path, log=print) -> bool:
     if not tool:
         log(f"  python: fewer exact links without scip-python ({INSTALL['scip-python']})")
         return False
-    out, env = cache / "python.scip", cache / "python-env.json"
+    out, env = _index_file(cache, "python"), cache / "python-env.json"
     env.write_text("[]", encoding="utf-8")  # do not look at the packages installed on this machine
     if _run([tool, "index", "--quiet", "--cwd", str(repo), "--project-name", "repo", "--project-version", "0",
              "--environment", str(env), "--output", str(out)], repo, out, "python", log) is None:
