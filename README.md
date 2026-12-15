@@ -1,0 +1,65 @@
+# codegraph
+
+A local code graph of a git repository: functions, types and files, who uses what, and every
+unmerged branch as **incoming work**, with what it changes and what that could affect.
+
+- Runs on your machine. No server, no account, no dependencies besides Python 3.9+ and git.
+- One page per repository: hover a branch to see its changes (orange) and what they affect (pink).
+- Compact text answers for AI models, so they read the graph instead of whole files.
+
+## Install
+
+```bash
+pipx install git+https://github.com/aspirebrian-lab/codegraph
+```
+
+Or `python3 -m pip install --user git+https://github.com/aspirebrian-lab/codegraph`.
+
+As a Claude Code plugin (adds the `codegraph` and `/prime` skills):
+
+```
+/plugin marketplace add aspirebrian-lab/codegraph
+/plugin install codegraph@codegraph
+```
+
+The plugin calls the `codegraph` command, so install that too.
+
+## Use
+
+```bash
+codegraph --open                 # in a repository: build the page and open it
+codegraph ~/code/app --base main # another repository, another base branch
+codegraph overview               # what this repository is
+codegraph find connect           # where something is defined
+codegraph node Server.start      # what it is, who uses it, what it uses (--body for the code)
+codegraph impact compile_app     # what a change could affect
+codegraph branch feat/login      # what a branch changes and affects
+codegraph prime --key ABC < ticket.txt   # a short brief for one ticket
+```
+
+The base branch is indexed once in its own git worktree and cached in `~/.cache/codegraph`
+(`CODEGRAPH_CACHE` changes that). Branches are compared with it on every run.
+
+For `prime --key`, map ticket prefixes to repositories in `~/.config/codegraph/repos.json`:
+
+```json
+{ "ABC": "/Users/me/code/app" }
+```
+
+## Languages
+
+| Language | How | Needs |
+|---|---|---|
+| Rust | `rust-analyzer scip` | `rustup component add rust-analyzer` |
+| Marteko `.mko` | the layout, and `marteko lsp` for uses | `marteko` on PATH, or `CODEGRAPH_MARTEKO` |
+
+A language with a SCIP indexer (TypeScript, Python, Java, C#, Go ...) can reuse
+`rust.from_scip`. A language with only a language server can follow `marteko.py`.
+Register a new one in `codegraph/__main__.py` with `@adapter(name, detect)`.
+
+## Limits
+
+- Code behind `#[cfg(...)]` for another OS is not indexed on this machine.
+- No links between languages.
+- Functions that a branch adds are not nodes yet; the branch shows their file as changed.
+- A branch built on another branch includes that branch's changes.

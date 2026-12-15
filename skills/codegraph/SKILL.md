@@ -1,0 +1,59 @@
+---
+name: codegraph
+description: Local code graph of a git repository (functions, types, files, who uses what) with every unmerged branch shown as incoming work and what it could affect. Use it BEFORE reading many files to understand code: to find where a symbol lives, who calls it, what a change or a branch could break, or to get an overview of an unfamiliar repo. Also when the user asks for a code graph, a map of the code, "wat raakt deze branch", impact analysis, or names codegraph. Works offline; Rust and Marteko today, more languages through adapters.
+---
+
+# codegraph
+
+Indexes the **base branch** (`origin/HEAD`, else `main`/`master`) in its own git worktree, so line numbers match `git diff base...branch`. Branches are laid over it.
+
+Needs the `codegraph` command (`pipx install git+https://github.com/aspirebrian-lab/codegraph`). If it is missing, tell the user that line.
+
+## For you (the model): ask the graph, then read only what you need
+
+Each answer is compact text, one fact per line, capped by `--limit` (default 15). Run from inside the repo, or pass `--repo <path>`.
+
+| Need | Command | Typical size |
+|---|---|---|
+| What is this repo, its parts, its branches | `codegraph overview` | ~25 lines |
+| Where is X defined | `codegraph find <fragment> [--kind function]` | 1 line per match |
+| What X is, who uses it, what it uses | `codegraph node <name or path:line>` | ~30 lines |
+| …and its source (from the base) | `codegraph node <name> --body` | + body |
+| What breaks if X changes | `codegraph impact <name> [--depth 2]` | grouped per file |
+| What a branch changes and affects | `codegraph branch <name or fragment>` | per file + hops |
+
+Rules that keep tokens low:
+- Start with `find` or `node`, not with reading whole files. Use `--body` instead of opening a file when you only need one function.
+- An ambiguous name returns `path:line` handles: pass one back as the target.
+- Before editing a symbol, run `impact` on it; before reviewing or merging a branch, run `branch`.
+- If a command says there is no graph yet, build it once (below, ~1 min); it is cached per base commit.
+- The graph describes the base branch. For code that only exists on the current branch, read the file.
+
+## For the user: the interactive page
+
+```bash
+codegraph [repo] [--base main] [--depth 3] [--refresh] [--no-lsp] [--open]
+```
+
+- Builds or reuses the graph, prints the path of a self-contained `index.html` (in `~/.cache/codegraph/<repo>-<hash>/`). Progress on stderr.
+- `--open` serves the page on `127.0.0.1` and opens the browser: browsers refuse large `file://` pages. In Claude's Browser pane, serve the folder on `127.0.0.1` and open that address.
+- Page: clusters per file coloured per crate/app; legend chips toggle groups (Alt-click = only that one) and can be filtered; **Incoming work** cards: hover = changed (orange) and affected up to 1–3 hops (pink), click keeps it; hover a node for details, impact and the branches that touch it; `/` searches, Escape clears.
+
+## Languages (adapters)
+
+All adapters fill one model (`graph.py` in the codegraph package): nodes with a body range, edges `calls`/`uses`/`contains`, each marked `exact` or `name`.
+
+| Language | How | Needs |
+|---|---|---|
+| Rust | `rust-analyzer scip` → SCIP (`rust.py`, `scip.py`) | `rustup component add rust-analyzer` |
+| Marteko `.mko` | declarations from the layout; uses via `marteko lsp` go-to-definition (`marteko.py`, `lsp.py`) | `marteko` on PATH, `CODEGRAPH_MARTEKO`, or `target/*/marteko` in the repo |
+
+Add a language: with a SCIP indexer (TypeScript, Python, Java, C#, Go …) call `rust.from_scip(graph, path, lang=...)`; with only a language server, copy `marteko.py` and use `lsp.Client.definition`. Register it in the package's `__main__.py` with `@adapter(name, detect)`.
+
+## Limits to mention when they matter
+
+- Code behind `#[cfg(...)]` for another OS is not indexed on this machine (e.g. Linux-only code on a Mac).
+- No edges between languages (Marteko that becomes Rust).
+- Functions that a branch adds are not nodes yet; the branch shows their file as changed.
+- A branch built on another branch includes that branch's changes (diff against the base).
+- Marteko's language server has no "find references" yet, so Marteko indexing asks definition per name.

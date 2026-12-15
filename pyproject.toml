@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codegraph"
+version = "0.1.0"
+description = "A local code graph of a git repository, with every unmerged branch as incoming work and what it could affect."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+codegraph = "codegraph.__main__:main"
+
+[tool.setuptools]
+packages = ["codegraph"]
+
+[tool.setuptools.package-data]
+codegraph = ["viewer.html"]

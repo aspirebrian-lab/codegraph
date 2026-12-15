@@ -1,0 +1,11 @@
+{
+  "name": "codegraph",
+  "owner": { "name": "aspirebrian-lab" },
+  "plugins": [
+    {
+      "name": "codegraph",
+      "source": "./",
+      "description": "A local code graph of a repository, with unmerged branches as incoming work."
+    }
+  ]
+}

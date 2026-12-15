@@ -1,0 +1,7 @@
+{
+  "name": "codegraph",
+  "version": "0.1.0",
+  "description": "A local code graph of a repository, with unmerged branches as incoming work. Skills: codegraph (ask the graph before reading files) and prime (cheap context for one ticket).",
+  "author": { "name": "aspirebrian-lab" },
+  "repository": "https://github.com/aspirebrian-lab/codegraph"
+}
