@@ -1,0 +1,14 @@
+codegraph graph 1
+group (root)
+
+@.gitattributes	files	jvl8pv
+
+@.gitignore	files	cjglec
+
+@CLAUDE.md	files	v9fl8o
+
+@LICENSE	files	ohdh1i
+
+@README.md	files	1kk2zo
+
+@pyproject.toml	files	w0g4dg

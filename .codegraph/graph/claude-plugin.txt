@@ -1,0 +1,6 @@
+codegraph graph 1
+group .claude-plugin
+
+@.claude-plugin/marketplace.json	files	7o7609
+
+@.claude-plugin/plugin.json	files	wphee0

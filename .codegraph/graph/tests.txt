@@ -3,6 +3,12 @@ group tests
 
 @tests/__init__.py	python	m1k7hl
 
+@tests/fixtures/marteko/shop/Marteko.toml	files	almg5e
+
+@tests/fixtures/rust/Cargo.toml	files	nkuxnc
+
+@tests/fixtures/rust/lib.rs	files	p4zskg
+
 @tests/test_base.py	python	bf1crs
  0pxfy0	function	12-13	git()	py:.:git
  6aypqg	function	32-38	DefaultBase.merge_elsewhere()	py:.:DefaultBase.merge_elsewhere	h6q2un	0pxfy0		Someone merges a PR on GitHub; this clone only fetches.
@@ -14,7 +20,7 @@ group tests
  zikqex	function	29-30	DefaultBase.tearDown()	py:.:DefaultBase.tearDown	h6q2un
 
 @tests/test_claudemd.py	python	oh0owy
- 0spc3a	function	83-87	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j
+ 0spc3a	function	83-87	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j	v9fl8o?
  1jy9p3	function	124-129	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
  2ae2ph	function	89-93	Plan.test_missing_file()	py:.:Plan.test_missing_file	k129d9	qyq5n2
  4auu4q	function	56-58	Apply.test_no_trailing_newline_and_empty()	py:.:Apply.test_no_trailing_newline_and_empty	c8lnpk	i3hgix
@@ -33,7 +39,7 @@ group tests
  pfrl2n	function	95-97	Plan.test_no_change_gives_empty_diff()	py:.:Plan.test_no_change_gives_empty_diff	k129d9	i3hgix qyq5n2
  pzkyso	function	42-44	Block.test_bad_values()	py:.:Block.test_bad_values	onnuve	nyy51j
  vczdij	function	22-28	Block.test_repo_auto()	py:.:Block.test_repo_auto	onnuve	nyy51j
- vh1pwr	function	106-116	Cli.setUp()	py:.:Cli.setUp	y9ufyv	or43h3?
+ vh1pwr	function	106-116	Cli.setUp()	py:.:Cli.setUp	y9ufyv	or43h3?	v9fl8o?
  vxttoa	function	67-70	Apply.test_idempotent()	py:.:Apply.test_idempotent	c8lnpk	i3hgix
  y1t5wj	function	72-79	Apply.test_crlf_kept()	py:.:Apply.test_crlf_kept	c8lnpk	i3hgix
  y9ufyv	class	105-145	Cli	py:.:Cli
@@ -65,6 +71,43 @@ group tests
  r48qf4	class	83-116	FreshClone	py:.:FreshClone				Export, commit, clone: the clone builds from `.codegraph/` without indexing.
  vkl6co	function	30-33	WriteAndRead.setUp()	py:.:WriteAndRead.setUp	oh1ut1
 
+@tests/test_files.py	python	ud33cs
+ 0gr2ii	function	134-141	JavaScript.test_calls_by_name_across_files()	py:.:JavaScript.test_calls_by_name_across_files	f0cdw5	75l6hd
+ 0khajy	function	166-171	Scanner.test_braces_in_the_parameters_are_not_the_body()	py:.:Scanner.test_braces_in_the_parameters_are_not_the_body	dk4t3v	uk5zox
+ 1kkkd1	function	117-118	JavaScript.tearDown()	py:.:JavaScript.tearDown	f0cdw5
+ 2fkmlg	function	194-197	Loads.test_a_very_long_python_expression()	py:.:Loads.test_a_very_long_python_expression	k9uql2	du316h k2m5rq
+ 2hwruw	function	209-224	Branch.test_a_branch_that_only_changes_non_python_files()	py:.:Branch.test_a_branch_that_only_changes_non_python_files	i0b53t	2q55bm 5ihw1f du316h k2m5rq
+ 36vp8y	class	265-274	OlderStatusFile	py:.:OlderStatusFile
+ 4woyzl	class	277-291	Coverage	py:.:Coverage
+ 5ihw1f	function	57-58	git()	py:.:git
+ 75l6hd	function	120-121	JavaScript.node()	py:.:JavaScript.node	f0cdw5
+ 7o32gt	function	180-184	Scanner.test_a_long_line_stays_fast()	py:.:Scanner.test_a_long_line_stays_fast	dk4t3v	45derp zi8ut5
+ 8954po	function	157-159	Scanner.test_two_arrows_in_one_const_and_a_division()	py:.:Scanner.test_two_arrows_in_one_const_and_a_division	dk4t3v	yl1wc7
+ aq69cu	function	278-283	Coverage.test_what_covers_each_language()	py:.:Coverage.test_what_covers_each_language	4woyzl	du316h en4qyf
+ b0dkyr	function	101-109	Fallback.test_every_tracked_text_file_is_a_file_node()	py:.:Fallback.test_every_tracked_text_file_is_a_file_node	njdb68	du316h k2m5rq
+ bfq1gx	function	149-155	Scanner.test_templates_in_templates()	py:.:Scanner.test_templates_in_templates	dk4t3v	yl1wc7
+ bg7efp	function	266-274	OlderStatusFile.test_a_status_file_from_before_is_out_of_date()	py:.:OlderStatusFile.test_a_status_file_from_before_is_out_of_date	36vp8y	5ihw1f 71d1n8 9ryzmm du316h k2m5rq k4ad17
+ dk4t3v	class	144-190	Scanner	py:.:Scanner
+ du316h	function	61-88	make_repo()	py:.:make_repo		5ihw1f	1kk2zo?
+ dy36su	function	199-205	Loads.test_a_string_naming_one_file_links_to_it()	py:.:Loads.test_a_string_naming_one_file_links_to_it	k9uql2	du316h k2m5rq
+ f0cdw5	class	112-141	JavaScript	py:.:JavaScript
+ hoy210	function	255-262	Export.test_round_trip()	py:.:Export.test_round_trip	vz1lzt	9ryzmm du316h k2m5rq k4ad17
+ hveq0e	function	186-190	Scanner.test_a_bundle_is_a_file_only()	py:.:Scanner.test_a_bundle_is_a_file_only	dk4t3v	du316h k2m5rq
+ i0b53t	class	208-242	Branch	py:.:Branch
+ i2ax1d	function	123-132	JavaScript.test_functions_in_a_script_block_with_their_lines()	py:.:JavaScript.test_functions_in_a_script_block_with_their_lines	f0cdw5	75l6hd
+ jnyw96	function	173-178	Scanner.test_typescript_return_types_and_overloads()	py:.:Scanner.test_typescript_return_types_and_overloads	dk4t3v	45derp uk5zox zi8ut5
+ k2m5rq	function	91-97	build()	py:.:build		dipudm ja5w48 l1w215 m502q5 oincwk	l1w215
+ k9uql2	class	193-205	Loads	py:.:Loads
+ mbjafq	function	227-242	Branch.test_odd_names_and_new_files()	py:.:Branch.test_odd_names_and_new_files	i0b53t	2q55bm 5ihw1f du316h k2m5rq
+ mvc8nv	function	113-115	JavaScript.setUp()	py:.:JavaScript.setUp	f0cdw5	du316h k2m5rq
+ njdb68	class	100-109	Fallback	py:.:Fallback
+ obmcct	class	245-251	MissingTool	py:.:MissingTool
+ skovwv	function	285-291	Coverage.test_setup_and_doctor_say_it()	py:.:Coverage.test_setup_and_doctor_say_it	4woyzl	du316h gvc60z yo3aej
+ t630xi	function	246-251	MissingTool.test_a_file_from_the_status_file_keeps_its_language()	py:.:MissingTool.test_a_file_from_the_status_file_keeps_its_language	obmcct	cb6m20? hamw0q l1w215	m4251r
+ uk5zox	function	162-164	Scanner.spans()	py:.:Scanner.spans	dk4t3v	45derp zi8ut5
+ vz1lzt	class	254-262	Export	py:.:Export
+ yl1wc7	function	145-147	Scanner.names()	py:.:Scanner.names	dk4t3v	45derp zi8ut5
+
 @tests/test_keep_current.py	python	p5dt2y
  0igdkf	function	57-79	Check.test_missing_then_fresh_then_stale()	py:.:Check.test_missing_then_fresh_then_stale	k8pok3	0u3f68? xquqr5?
  0u3f68	function	51-53	Repo.cg()	py:.:Repo.cg	32k1q1
@@ -79,7 +122,7 @@ group tests
  k4yg4s	function	36-37	Repo.tearDown()	py:.:Repo.tearDown	32k1q1	h2tu3u
  k8pok3	class	56-79	Check	py:.:Check			32k1q1
  rzv754	class	82-102	Notes	py:.:Notes			32k1q1
- ti5pxt	function	83-102	Notes.test_a_language_from_the_export_is_only_a_note_when_files_were_left_out()	py:.:Notes.test_a_language_from_the_export_is_only_a_note_when_files_were_left_out	rzv754	0u3f68? xquqr5?
+ ti5pxt	function	83-102	Notes.test_a_language_from_the_export_is_only_a_note_when_files_were_left_out()	py:.:Notes.test_a_language_from_the_export_is_only_a_note_when_files_were_left_out	rzv754	0u3f68? xquqr5?	7lckax?
  x9n8yf	class	105-123	Merge	py:.:Merge			32k1q1
  xquqr5	function	47-49	Repo.commit()	py:.:Repo.commit	32k1q1	h2tu3u
 
@@ -87,23 +130,24 @@ group tests
  0zoa7j	function	69-77	Live.test_a_new_branch_appears_without_indexing()	py:.:Live.test_a_new_branch_appears_without_indexing	xmbdfq	1w8520 677xti 7v561y soxald	ph5kmi
  3uxlp8	function	18-19	git()	py:.:git
  5izu03	function	46-49	Live.tearDown()	py:.:Live.tearDown	xmbdfq		ph5kmi
- 6bhwhf	function	126-131	Live.test_nothing_happens_mid_merge()	py:.:Live.test_nothing_happens_mid_merge	xmbdfq	3uxlp8 7v561y 85shyd soxald u1ga4w?
+ 6bhwhf	function	141-146	Live.test_nothing_happens_mid_merge()	py:.:Live.test_nothing_happens_mid_merge	xmbdfq	3uxlp8 7v561y 85shyd soxald u1ga4w?
  7v561y	function	51-52	Live.summary()	py:.:Live.summary	xmbdfq	677xti
  85shyd	function	61-67	Live.watcher()	py:.:Live.watcher	xmbdfq	dffd4n r2bztq
  casd3b	function	94-99	Live.test_watcher_lays_new_branches_over_the_graph_in_manual_mode()	py:.:Live.test_watcher_lays_new_branches_over_the_graph_in_manual_mode	xmbdfq	7v561y 85shyd soxald u1ga4w?
- kvwun5	function	112-124	Live.test_a_branch_pushed_elsewhere_arrives_by_fetch()	py:.:Live.test_a_branch_pushed_elsewhere_arrives_by_fetch	xmbdfq	3uxlp8 7v561y 85shyd soxald u1ga4w?
+ kvwun5	function	127-139	Live.test_a_branch_pushed_elsewhere_arrives_by_fetch()	py:.:Live.test_a_branch_pushed_elsewhere_arrives_by_fetch	xmbdfq	3uxlp8 7v561y 85shyd soxald u1ga4w?
  soxald	function	54-59	Live.branch()	py:.:Live.branch	xmbdfq	3uxlp8
  tb6v52	function	101-110	Live.test_moved_base_is_scanned_by_itself_only_with_scan_auto()	py:.:Live.test_moved_base_is_scanned_by_itself_only_with_scan_auto	xmbdfq	3uxlp8 85shyd u1ga4w?
  urv66a	function	23-44	Live.setUp()	py:.:Live.setUp	xmbdfq	3uxlp8 dffd4n il6ffm or43h3?	ph5kmi
  w63ehp	function	79-92	Live.test_a_merged_branch_goes_and_a_new_one_still_lands_on_the_old_graph()	py:.:Live.test_a_merged_branch_goes_and_a_new_one_still_lands_on_the_old_graph	xmbdfq	1w8520 3uxlp8 7v561y soxald
- xmbdfq	class	22-131	Live	py:.:Live
+ xmbdfq	class	22-146	Live	py:.:Live
+ xt2kb5	function	112-125	Live.test_a_graph_of_an_older_codegraph_still_gets_new_branches()	py:.:Live.test_a_graph_of_an_older_codegraph_still_gets_new_branches	xmbdfq	04h7y5 2ebmtk 677xti 7v561y 85shyd soxald u1ga4w?
 
 @tests/test_marteko.py	python	4lq99p
  g3b4tp	function	22-23	MartekoWithoutServer.test_paths_use_slashes()	py:.:MartekoWithoutServer.test_paths_use_slashes	rre0ed
  kp3ut1	function	25-28	MartekoWithoutServer.test_uses_by_name()	py:.:MartekoWithoutServer.test_uses_by_name	rre0ed
  pa3je5	class	31-34	FileUris	py:.:FileUris
  q5q54g	function	12-14	MartekoWithoutServer.setUpClass()	py:.:MartekoWithoutServer.setUpClass	rre0ed	l1w215 py54x6
- qcdr7f	function	32-34	FileUris.test_round_trip()	py:.:FileUris.test_round_trip	pa3je5	ae6kfe
+ qcdr7f	function	32-34	FileUris.test_round_trip()	py:.:FileUris.test_round_trip	pa3je5	ae6kfe	7lckax?
  rre0ed	class	10-28	MartekoWithoutServer	py:.:MartekoWithoutServer
  s2emng	function	16-20	MartekoWithoutServer.test_declarations()	py:.:MartekoWithoutServer.test_declarations	rre0ed
 
@@ -113,7 +157,7 @@ group tests
  8xz970	class	35-51	Skills	py:.:Skills
  amock5	function	26-32	Launcher.test_bin_codegraph_is_executable_with_lf_line_ends()	py:.:Launcher.test_bin_codegraph_is_executable_with_lf_line_ends	3n6fqr
  ls46cu	function	17-24	Launcher.test_bin_codegraph_runs_from_any_folder()	py:.:Launcher.test_bin_codegraph_runs_from_any_folder	3n6fqr
- x6mrqi	function	46-51	Skills.test_plugin_and_marketplace_name_the_same_plugin()	py:.:Skills.test_plugin_and_marketplace_name_the_same_plugin	8xz970
+ x6mrqi	function	46-51	Skills.test_plugin_and_marketplace_name_the_same_plugin()	py:.:Skills.test_plugin_and_marketplace_name_the_same_plugin	8xz970		1kk2zo? 7o7609? wphee0?
 
 @tests/test_python.py	python	lezd7w
  1y47e2	function	83-86	PythonAdapter.test_self_and_annotation()	py:.:PythonAdapter.test_self_and_annotation	aemyza	q3n7ua
@@ -155,25 +199,25 @@ group tests
  zj15no	function	21-51	StartPage.setUpClass()	py:.:StartPage.setUpClass	2wkb6q	dffd4n or43h3?
 
 @tests/test_setup.py	python	1rwd68	5k9je0
- 0g9b7g	function	115-120	Workflow.test_no_keeps_it_off_and_the_block_says_export_keeps_it_current()	py:.:Workflow.test_no_keeps_it_off_and_the_block_says_export_keeps_it_current	zadlb8	2v3689?
+ 0g9b7g	function	115-120	Workflow.test_no_keeps_it_off_and_the_block_says_export_keeps_it_current()	py:.:Workflow.test_no_keeps_it_off_and_the_block_says_export_keeps_it_current	zadlb8	2v3689?	hdd68y? v9fl8o?
  18z3gu	function	95-102	Setup.test_takeover_reports_stale_files()	py:.:Setup.test_takeover_reports_stale_files	yvjoqd	2v3689? vugo11
  1nwizg	function	57-62	Setup.test_without_answers_it_asks_for_them_and_changes_nothing()	py:.:Setup.test_without_answers_it_asks_for_them_and_changes_nothing	yvjoqd	2v3689?
- 2mikpk	function	134-139	Workflow.test_local_storage_has_no_workflow()	py:.:Workflow.test_local_storage_has_no_workflow	zadlb8	2v3689?
+ 2mikpk	function	134-139	Workflow.test_local_storage_has_no_workflow()	py:.:Workflow.test_local_storage_has_no_workflow	zadlb8	2v3689?	hdd68y?
  2v3689	function	52-53	SetupCase.json()	py:.:SetupCase.json	71lbvl	7lo7a0
  71lbvl	class	26-53	SetupCase	py:.:SetupCase
  7lo7a0	function	46-50	SetupCase.setup()	py:.:SetupCase.setup	71lbvl	of6psu
  9xlmzq	function	22-23	tree()	py:.:tree
  a5lbf6	function	165-169	Doctor.test_current_repo_with_workflow()	py:.:Doctor.test_current_repo_with_workflow	rceu1h	2v3689? oe3eom
- bnnm7t	function	122-132	Workflow.test_turn_on_later_then_off_again()	py:.:Workflow.test_turn_on_later_then_off_again	zadlb8	2v3689? 7lo7a0?
- fkgcq5	function	149-163	Doctor.test_finds_missing_tool_stale_status_and_workflow_off()	py:.:Doctor.test_finds_missing_tool_stale_status_and_workflow_off	rceu1h	2v3689? oe3eom vugo11	cfvka9
+ bnnm7t	function	122-132	Workflow.test_turn_on_later_then_off_again()	py:.:Workflow.test_turn_on_later_then_off_again	zadlb8	2v3689? 7lo7a0?	hdd68y? v9fl8o?
+ fkgcq5	function	149-163	Doctor.test_finds_missing_tool_stale_status_and_workflow_off()	py:.:Doctor.test_finds_missing_tool_stale_status_and_workflow_off	rceu1h	2v3689? oe3eom vugo11	cfvka9 nkuxnc?
  hj3eih	function	27-44	SetupCase.setUp()	py:.:SetupCase.setUp	71lbvl	or43h3? vugo11
  jhmc6x	function	85-93	Setup.test_takes_over_an_existing_status_file_without_questions()	py:.:Setup.test_takes_over_an_existing_status_file_without_questions	yvjoqd	04h7y5 2v3689? vugo11
  oe3eom	function	143-147	Doctor.doctor()	py:.:Doctor.doctor	rceu1h	cqrkhu
  oezfp4	function	77-83	Setup.test_new_repo_local_then_all_set()	py:.:Setup.test_new_repo_local_then_all_set	yvjoqd	2v3689? 7lo7a0? 9xlmzq
  rceu1h	class	142-169	Doctor	py:.:Doctor			71lbvl
- shrg48	function	64-74	Setup.test_new_repo_in_the_repository_then_all_set()	py:.:Setup.test_new_repo_in_the_repository_then_all_set	yvjoqd	04h7y5 2v3689? 7lo7a0? 9xlmzq
+ shrg48	function	64-74	Setup.test_new_repo_in_the_repository_then_all_set()	py:.:Setup.test_new_repo_in_the_repository_then_all_set	yvjoqd	04h7y5 2v3689? 7lo7a0? 9xlmzq	hdd68y?
  vugo11	function	18-19	git()	py:.:git
- xoh8ww	function	108-113	Workflow.test_repo_storage_and_auto_scan_do_not_add_the_workflow_by_themselves()	py:.:Workflow.test_repo_storage_and_auto_scan_do_not_add_the_workflow_by_themselves	zadlb8	2v3689?
+ xoh8ww	function	108-113	Workflow.test_repo_storage_and_auto_scan_do_not_add_the_workflow_by_themselves()	py:.:Workflow.test_repo_storage_and_auto_scan_do_not_add_the_workflow_by_themselves	zadlb8	2v3689?	hdd68y?
  yvjoqd	class	56-102	Setup	py:.:Setup			71lbvl
  zadlb8	class	105-139	Workflow	py:.:Workflow			71lbvl	Storing .codegraph/ in the repository does not mean automating it: the workflow is its own choice.
 
@@ -203,4 +247,4 @@ group tests
 
 @tests/test_version.py	python	149d8z
  9s7v1x	class	11-16	OneVersion	py:.:OneVersion
- tn7ea4	function	12-16	OneVersion.test_package_plugin_and_pyproject_agree()	py:.:OneVersion.test_package_plugin_and_pyproject_agree	9s7v1x		0y9oxx
+ tn7ea4	function	12-16	OneVersion.test_package_plugin_and_pyproject_agree()	py:.:OneVersion.test_package_plugin_and_pyproject_agree	9s7v1x		0y9oxx w0g4dg? wphee0?
