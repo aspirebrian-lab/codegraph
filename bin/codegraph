@@ -1,0 +1,17 @@
+#!/bin/sh
+# The codegraph command, shipped with the Claude Code plugin: Claude Code puts this folder on
+# the PATH of its shell, so `codegraph ...` works without installing anything else.
+# Runs the package next to this folder with the first Python 3 it finds.
+here=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
+for py in python3 python; do
+    if command -v "$py" >/dev/null 2>&1 && "$py" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
+        exec "$py" -m codegraph "$@"
+    fi
+done
+if command -v py >/dev/null 2>&1; then
+    exec py -3 -m codegraph "$@"
+fi
+echo "codegraph needs Python 3.9 or newer: https://www.python.org/downloads/" >&2
+exit 127

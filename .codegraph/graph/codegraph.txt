@@ -186,32 +186,32 @@ group codegraph
  zazfbo	function	107-108	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	fpm9f3?
 
 @codegraph/setup.py	python	cfvka9
- 01b2u2	function	46-47	languages()	py:.:languages		gn46ku
- 1tdrix	function	394-421	claude_md()	py:.:claude_md		5k9je0 cjtov4	zi9ixf	Offers the block as a diff; writes only on yes. Returns present|offered|written|skipped|unavailable.
- 5k9je0	function	36-41	_optional()	py:.:_optional				The module `codegraph.<name>` (written by another ticket), or None.
- 71d1n8	function	122-128	freshness()	py:.:freshness		gn46ku		('current', 0) or ('stale', N): the source files changed since the status file was made.
- cjtov4	function	206-215	ask()	py:.:ask
- cndvgr	function	68-70	propose_key.prefix()	py:.:propose_key.prefix	pktqyc
- cqrkhu	function	185-191	doctor()	py:.:doctor		04h7y5 gvc60z
- eg46wn	function	131-138	claude_md_state()	py:.:claude_md_state		5k9je0
- f9jmyv	function	50-63	tools()	py:.:tools		quxomo		[{name, ok, hint}]: git, Python, the codegraph command, and the tools the languages need.
- gakyvi	function	86-88	_persists()	py:.:_persists		fvt5q9		Does repos.json keep `storage` and `scan` (ASP-60)?
- gn46ku	function	31-33	_cli()	py:.:_cli			ph5kmi
- gvc60z	function	163-182	doctor_block()	py:.:doctor_block		gn46ku yo3aej
- hh5jba	class	196-203	Say	py:.:Say				Human lines on stdout, nothing when --json.
- ii2i9l	function	82-83	_entry_for()	py:.:_entry_for		04h7y5 13ws7q
- kz0udh	function	363-386	workflow_choice()	py:.:workflow_choice		1znlha cjtov4		The GitHub workflow is its own choice: storing `.codegraph/` in the repository does not
- lc9fcc	function	109-119	find_status()	py:.:find_status		quwq9v		(where, meta): the status file that is already there. The repository first.
- m2q8zr	function	218-230	build_status()	py:.:build_status		5k9je0 677xti 6gknhh gn46ku il6ffm ntkkfs oq7g4o x1noif		Indexes the base and writes the status file: .codegraph/ or the local folder.
- n7w9o8	function	91-97	local_dir()	py:.:local_dir		5k9je0
- of6psu	function	424-439	main()	py:.:main		w7fdjh
- pktqyc	function	66-79	propose_key()	py:.:propose_key		gn46ku		The ticket prefix from branch names like `aspirebrian/asp-12-title`: ASP.
- quwq9v	function	100-106	read_meta()	py:.:read_meta		n7w9o8	8zq2io	meta.json of the status file in `where` ('repo' or 'local'), or None.
- sovjpi	function	389-391	_pending()	py:.:_pending
- ssp4zi	function	201-203	Say.__call__()	py:.:Say.__call__	hh5jba
- w7fdjh	function	233-360	run()	py:.:run		04h7y5 13ws7q 1tdrix 5k9je0 71d1n8 cjtov4 dffd4n gakyvi gn46ku hh5jba ii2i9l kz0udh m2q8zr n7w9o8 oq7g4o pktqyc qbyeah quwq9v sovjpi uf1ott x1noif yo3aej	8zq2io
- yo3aej	function	141-158	inspect()	py:.:inspect		01b2u2 71d1n8 eg46wn f9jmyv gn46ku lc9fcc oq7g4o x1noif	zi9ixf	Everything `doctor` and `setup` need to know about a repository, changing nothing.
- z9j3b2	function	198-199	Say.__init__()	py:.:Say.__init__	hh5jba
+ 01b2u2	function	47-48	languages()	py:.:languages		gn46ku
+ 1tdrix	function	395-422	claude_md()	py:.:claude_md		5k9je0 cjtov4	zi9ixf	Offers the block as a diff; writes only on yes. Returns present|offered|written|skipped|unavailable.
+ 5k9je0	function	37-42	_optional()	py:.:_optional				The module `codegraph.<name>` (written by another ticket), or None.
+ 71d1n8	function	123-129	freshness()	py:.:freshness		gn46ku		('current', 0) or ('stale', N): the source files changed since the status file was made.
+ cjtov4	function	207-216	ask()	py:.:ask
+ cndvgr	function	69-71	propose_key.prefix()	py:.:propose_key.prefix	pktqyc
+ cqrkhu	function	186-192	doctor()	py:.:doctor		04h7y5 gvc60z
+ eg46wn	function	132-139	claude_md_state()	py:.:claude_md_state		5k9je0
+ f9jmyv	function	51-64	tools()	py:.:tools		quxomo		[{name, ok, hint}]: git, Python, the codegraph command, and the tools the languages need.
+ gakyvi	function	87-89	_persists()	py:.:_persists		fvt5q9		Does repos.json keep `storage` and `scan` (ASP-60)?
+ gn46ku	function	32-34	_cli()	py:.:_cli			ph5kmi
+ gvc60z	function	164-183	doctor_block()	py:.:doctor_block		gn46ku yo3aej
+ hh5jba	class	197-204	Say	py:.:Say				Human lines on stdout, nothing when --json.
+ ii2i9l	function	83-84	_entry_for()	py:.:_entry_for		04h7y5 13ws7q
+ kz0udh	function	364-387	workflow_choice()	py:.:workflow_choice		1znlha cjtov4		The GitHub workflow is its own choice: storing `.codegraph/` in the repository does not
+ lc9fcc	function	110-120	find_status()	py:.:find_status		quwq9v		(where, meta): the status file that is already there. The repository first.
+ m2q8zr	function	219-231	build_status()	py:.:build_status		5k9je0 677xti 6gknhh gn46ku il6ffm ntkkfs oq7g4o x1noif		Indexes the base and writes the status file: .codegraph/ or the local folder.
+ n7w9o8	function	92-98	local_dir()	py:.:local_dir		5k9je0
+ of6psu	function	425-440	main()	py:.:main		w7fdjh
+ pktqyc	function	67-80	propose_key()	py:.:propose_key		gn46ku		The ticket prefix from branch names like `aspirebrian/asp-12-title`: ASP.
+ quwq9v	function	101-107	read_meta()	py:.:read_meta		n7w9o8	8zq2io	meta.json of the status file in `where` ('repo' or 'local'), or None.
+ sovjpi	function	390-392	_pending()	py:.:_pending
+ ssp4zi	function	202-204	Say.__call__()	py:.:Say.__call__	hh5jba
+ w7fdjh	function	234-361	run()	py:.:run		04h7y5 13ws7q 1tdrix 5k9je0 71d1n8 cjtov4 dffd4n gakyvi gn46ku hh5jba ii2i9l kz0udh m2q8zr n7w9o8 oq7g4o pktqyc qbyeah quwq9v sovjpi uf1ott x1noif yo3aej	8zq2io
+ yo3aej	function	142-159	inspect()	py:.:inspect		01b2u2 71d1n8 eg46wn f9jmyv gn46ku lc9fcc oq7g4o x1noif	zi9ixf	Everything `doctor` and `setup` need to know about a repository, changing nothing.
+ z9j3b2	function	199-200	Say.__init__()	py:.:Say.__init__	hh5jba
 
 @codegraph/storage.py	python	4uqvs5
  5w5s3h	function	63-70	write()	py:.:write		6ie2n7 fxmzyf kralr5 w2zv7g ypyu4w		Writes the graph files and STATUS.md to the storage folder; returns what it wrote

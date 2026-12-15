@@ -1,10 +1,10 @@
 ---
 name: prime
-description: Load the minimum context for one ticket in a fresh or cleared chat, cheaply - the Linear ticket, the repo and branch state, the code the ticket is about (via codegraph) and open branches that touch it. Use when the user types /prime with a ticket id (ABC-123) or a short task description, or says "prime", "load context for ABC-123", "start ticket ..".
+description: Load the minimum context for one ticket in a fresh or cleared chat, cheaply - the Linear ticket, the repo and branch state, the code the ticket is about (via codegraph) and open branches that touch it. Use when the user types /codegraph:prime (or /prime) with a ticket id (ABC-123) or a short task description, or says "prime", "load context for ABC-123", "start ticket ..".
 argument-hint: <ticket id or task text>
 ---
 
-# /prime
+# /codegraph:prime
 
 Goal: after `/clear`, get enough context to work on one ticket for ~1–2k tokens, instead of reading the repo.
 

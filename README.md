@@ -9,31 +9,51 @@ unmerged branch as **incoming work**, with what it changes and what that could a
 
 ## Quick start
 
-Install the plugin in Claude Code, then run `/codegraph:setup` in your repository:
+Install the plugin in Claude Code, once. In the desktop app: **+** next to the prompt box,
+**Add plugins**, add the marketplace `aspirebrian-lab/codegraph` and install **codegraph**. In a
+terminal session:
 
 ```
 /plugin marketplace add aspirebrian-lab/codegraph
 /plugin install codegraph@codegraph
-/codegraph:setup
 ```
 
-Claude installs the `codegraph` command if it is missing, takes over an existing status file or
-builds one, registers the repository, and asks at most four questions: where the status file
-lives, scan automatically or on request, whether a GitHub workflow keeps `.codegraph/` current
-(only for storage in the repository; it is optional), and whether to add a block to `CLAUDE.md`.
-It is safe to run again; `codegraph setup --workflow yes|no` turns the workflow on or off later.
-The same without Claude: `codegraph setup`; `codegraph doctor` checks every repository.
+Then, in each repository: `/codegraph:setup`. Nothing else to install: the plugin brings the
+`codegraph` command (Python 3.9+ and git are all it needs).
 
-## Install
+Setup takes over an existing status file or builds one, registers the repository, and asks at most
+four questions: where the status file lives, scan automatically or on request, whether a GitHub
+workflow keeps `.codegraph/` current (only for storage in the repository; optional), and whether to
+add the rules block to `CLAUDE.md`. Safe to run again.
 
-```bash
-pipx install git+https://github.com/aspirebrian-lab/codegraph
-```
+### Commands in Claude
 
-Or `python3 -m pip install --user git+https://github.com/aspirebrian-lab/codegraph`.
+| Command | What it does |
+|---|---|
+| `/codegraph:setup [repo]` | add a repository, or check one; asks at most four questions |
+| `/codegraph:open [repo]` | open the web app: all repositories, or one repository's graph |
+| `/codegraph:prime <ticket>` | cheap context for one ticket: the ticket, the code it is about, branches that touch it |
+| `/codegraph:codegraph` | Claude uses this one by itself: it asks the graph before reading files |
 
-The plugin adds the `/codegraph:setup`, `codegraph` and `/prime` skills and calls the `codegraph`
-command, so install that too (setup does it for you).
+### The `codegraph` command (Claude runs these; you can too)
+
+| Command | What it does |
+|---|---|
+| `codegraph --open` / `codegraph <repo> --open` | the web app (start page / one graph) |
+| `codegraph overview` | what this repository is: parts, languages, branches |
+| `codegraph find <name>` | where something is defined |
+| `codegraph node <name> [--body]` | what it is, who uses it, what it uses |
+| `codegraph impact <name>` | what could break if it changes |
+| `codegraph branch <name>` | what a branch changes and affects |
+| `codegraph prime` | the ticket brief behind `/codegraph:prime` |
+| `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
+| `codegraph refresh [repo]` | scan again (storage local: also writes the status file) |
+| `codegraph export [--check] [--workflow]` | write or check `.codegraph/`; add the GitHub workflow |
+| `codegraph claude-md [--write]` | the rules block for `CLAUDE.md` |
+| `codegraph add` / `remove` / `repos` | the list of repositories |
+
+Without Claude Code: `pipx install git+https://github.com/aspirebrian-lab/codegraph`, then the same
+commands.
 
 ## Use
 

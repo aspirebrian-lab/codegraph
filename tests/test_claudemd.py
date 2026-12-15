@@ -24,7 +24,7 @@ class Block(unittest.TestCase):
         self.assertTrue(b.startswith(START) and b.endswith(END))
         self.assertLessEqual(len(b.splitlines()), 15)
         self.assertIn("codegraph export --base HEAD", b)
-        self.assertIn("/prime ASP-123", b)
+        self.assertIn("/codegraph:prime ASP-123", b)
         self.assertNotIn("codegraph refresh", b)
 
     def test_local_manual(self):

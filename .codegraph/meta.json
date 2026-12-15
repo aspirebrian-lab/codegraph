@@ -1,9 +1,9 @@
 {
   "format": 1,
-  "commit": "8aab99f02f94cd93718251ef4ffe499fc995fa55",
+  "commit": "2e919636ccc00eeae581179164c6e4fc6af9b3da",
   "languages": [
     "marteko",
     "python"
   ],
-  "codegraph": "0.1.0"
+  "codegraph": "0.2.0"
 }

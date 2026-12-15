@@ -23,7 +23,8 @@ from pathlib import Path
 
 from . import export, marteko, repos
 
-INSTALL = "pipx install git+https://github.com/aspirebrian-lab/codegraph"
+INSTALL = ("comes with the Claude Code plugin (/plugin install codegraph@codegraph); "
+           "without Claude Code: pipx install git+https://github.com/aspirebrian-lab/codegraph")
 WORKFLOW = Path(".github") / "workflows" / "codegraph.yml"
 SOURCE_SUFFIXES = (".py", ".rs", ".mko")
 

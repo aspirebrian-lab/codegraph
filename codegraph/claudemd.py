@@ -39,7 +39,7 @@ def block(storage: str, scan: str, name: str, key: Optional[str] = None, workflo
     lines = [
         START,
         f"## Codegraph ({name})",
-        f"1. Taking a ticket, once its goal is clear: get context from codegraph first (`/prime {ticket}`, "
+        f"1. Taking a ticket, once its goal is clear: get context from codegraph first (`/codegraph:prime {ticket}`, "
         "`codegraph find|node|impact`) when it is not in this conversation or your memory yet, or when it is "
         f"older than the graph's last scan (see `{status}` or `codegraph overview`). "
         "Read files only after that, and only those the graph points to.",
