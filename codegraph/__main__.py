@@ -297,7 +297,15 @@ def export_command(argv) -> None:
     p.add_argument("--base")
     p.add_argument("--refresh", action="store_true", help="index again, even if cached")
     p.add_argument("--no-lsp", action="store_true")
+    p.add_argument("--check", action="store_true",
+                   help="write nothing; fail when .codegraph/ does not match the code, and say where")
+    p.add_argument("--workflow", action="store_true",
+                   help="write .github/workflows/codegraph.yml, which keeps .codegraph/ current on GitHub")
     a = p.parse_args(argv)
+    if a.workflow:
+        from . import workflow
+        print(workflow.write(root_of(a.repo)))
+        return
     repo, cache, base, commit = locate(a.repo, a.base)
     stored = cache / f"graph-{commit[:12]}.json"
     if stored.exists() and not a.refresh:
@@ -313,6 +321,15 @@ def export_command(argv) -> None:
         old = json.loads(meta_file.read_text(encoding="utf-8")).get("commit", "")
         if old and changed_since(repo, old, commit) == []:
             graph.commit = old
+    if a.check:
+        problems = export.check(graph, repo)
+        for line in problems[:40]:
+            print(line)
+        if len(problems) > 40:
+            print(f"... {len(problems) - 40} more")
+        print(f"{export.FOLDER}/ is " + ("out of date: run `codegraph export`" if problems else "current")
+              + f" (base {base} @ {commit[:7]})")
+        sys.exit(1 if problems else 0)
     done = export.write(graph, repo)
     print(f"{repo / export.FOLDER}: {done['files']} files, {done['bytes'] // 1024} KB, "
           f"{done['nodes']} nodes, base {base} @ {commit[:7]}")
