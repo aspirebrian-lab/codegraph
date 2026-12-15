@@ -52,14 +52,26 @@ For `prime --key`, map ticket prefixes to repositories in `~/.config/codegraph/r
 |---|---|---|
 | Rust | `rust-analyzer scip` | `rustup component add rust-analyzer` |
 | Marteko `.mko` | the layout, and `marteko lsp` for uses | `marteko` on PATH, or `CODEGRAPH_MARTEKO` |
+| Python | Python's own `ast`: imports, `self`, annotations | nothing |
 
 A language with a SCIP indexer (TypeScript, Python, Java, C#, Go ...) can reuse
 `rust.from_scip`. A language with only a language server can follow `marteko.py`.
 Register a new one in `codegraph/__main__.py` with `@adapter(name, detect)`.
 
+## Develop
+
+```bash
+python3 -m unittest            # the tests, no dependencies
+python3 -m codegraph --open    # codegraph on its own code
+```
+
+Tickets: the CodeGraph project in Linear.
+
 ## Limits
 
 - Code behind `#[cfg(...)]` for another OS is not indexed on this machine.
 - No links between languages.
+- Python: a call on a value whose class is not known is only linked when one method in the
+  repository has that name (shown dashed).
 - Functions that a branch adds are not nodes yet; the branch shows their file as changed.
 - A branch built on another branch includes that branch's changes.
