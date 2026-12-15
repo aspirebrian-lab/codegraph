@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, marteko, python, query, repos, rust
+from . import branches, export, marteko, python, query, repos, rust
 from .graph import Graph
 
 HERE = Path(__file__).parent
@@ -43,7 +43,12 @@ def git(repo, *args) -> str:
 
 def default_base(repo: Path) -> str:
     try:
-        return git(repo, "symbolic-ref", "--short", "refs/remotes/origin/HEAD").split("/", 1)[1]
+        name = git(repo, "symbolic-ref", "--short", "refs/remotes/origin/HEAD").split("/", 1)[1]
+        # The remote's default branch may not exist here yet (a fresh clone of another branch).
+        if subprocess.run(["git", "rev-parse", "--verify", "-q", name], cwd=repo,
+                          capture_output=True).returncode != 0:
+            return "origin/" + name
+        return name
     except subprocess.CalledProcessError:
         for name in ("main", "master"):
             if subprocess.run(["git", "rev-parse", "--verify", "-q", name], cwd=repo,
@@ -77,15 +82,18 @@ def adapter(name, detect):
 
 @adapter("rust", lambda wt: (wt / "Cargo.toml").exists())
 def _rust(graph, wt, cache, args):
+    """Each adapter returns True when it indexed with its full tools, so the graph in
+    `.codegraph/` can stand in for the ones that could not."""
     if not shutil.which("rust-analyzer"):
         log("  rust: rust-analyzer not found (rustup component add rust-analyzer); skipped")
-        return
+        return False
     env = dict(os.environ, CARGO_TARGET_DIR=str(cache / "target"))
     out = cache / "rust.scip"
     log("  rust: rust-analyzer scip ...")
     subprocess.run(["rust-analyzer", "scip", ".", "--output", str(out)], cwd=wt, env=env,
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     rust.from_scip(graph, str(out))
+    return True
 
 
 @adapter("marteko", lambda wt: bool(marteko.files(wt)))
@@ -95,11 +103,13 @@ def _marteko(graph, wt, cache, args):
         if server:
             os.environ["CODEGRAPH_MARTEKO"] = server[0]
     marteko.build(graph, wt, use_lsp=not args.no_lsp, log=log)
+    return not args.no_lsp and bool(os.environ.get("CODEGRAPH_MARTEKO"))
 
 
 @adapter("python", lambda wt: bool(python.files(wt)))
 def _python(graph, wt, cache, args):
     python.build(graph, wt, log=log)
+    return True
 
 
 def root_of(repo_arg: str) -> Path:
@@ -182,6 +192,7 @@ USAGE = """codegraph --open                         the start page: every reposi
 codegraph [repo] [--base B] [--open]   build the graph page for a repository
 codegraph overview | find | node | impact | branch ...   compact answers (see `codegraph find -h`)
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
+codegraph export [repo]                  write the base's graph into <repo>/.codegraph/ to commit
 codegraph add [path] [--key ASP] [--project P] | remove <name> | repos   the list of repositories
   (a registered name works wherever a path does: `codegraph node X --repo marteko`)"""
 
@@ -194,6 +205,9 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) > 1 and sys.argv[1] in query.COMMANDS:
         query.run(sys.argv[1:], locate)
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "export":
+        export_command(sys.argv[2:])
         return
     if len(sys.argv) > 1 and sys.argv[1] in ("add", "remove", "repos"):
         manage(sys.argv[1:])
@@ -224,6 +238,88 @@ def main() -> None:
     print(out)
 
 
+def changed_since(repo: Path, old: str, new: str):
+    """Source files that differ between two commits, `.codegraph/` left out; None if unknown."""
+    try:
+        out = git(repo, "diff", "--name-only", old, new, "--", ".", f":(exclude){export.FOLDER}")
+    except subprocess.CalledProcessError:
+        return None
+    return [line for line in out.splitlines() if line]
+
+
+def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: bool = False) -> Graph:
+    """The graph of the base commit: from `.codegraph/` when no source changed since it was
+    exported, else from the language tools, and from `.codegraph/` for a language whose tool
+    is missing (without the files changed since)."""
+    wt = worktree(repo, cache, commit)
+    shipped, meta = export.read(wt)
+    changed = changed_since(repo, meta["commit"], commit) if shipped is not None else None
+    if shipped is not None and changed == [] and not refresh:
+        log(f"base {base} @ {commit[:7]}: from {export.FOLDER}/ (exported at {meta['commit'][:7]})")
+        shipped.repo, shipped.base, shipped.commit = repo.name, base, commit
+        return shipped
+
+    log(f"base {base} @ {commit[:7]}: indexing in a worktree")
+    graph = Graph(repo.name, base, commit)
+    short = set()
+    for name, detect, fn in ADAPTERS:
+        if detect(wt) and not fn(graph, wt, cache, args):
+            short.add(name)
+    if shipped is not None:
+        for lang in sorted(short & {n.lang for n in shipped.nodes.values()}):
+            use_shipped(graph, shipped, lang, changed)
+            files = {n.file for n in shipped.nodes.values() if n.lang == lang}
+            left = "" if changed is None else f", {len(files & set(changed))} changed file(s) left out"
+            log(f"  {lang}: from {export.FOLDER}/ (exported at {meta['commit'][:7]}){left}")
+    return graph
+
+
+def use_shipped(graph: Graph, shipped: Graph, lang: str, changed) -> None:
+    """Replaces what the adapter found for `lang` with the exported graph, except in the
+    files changed since the export, which keep what the adapter found."""
+    changed = set(changed or ())
+    gone = {i for i, n in graph.nodes.items() if n.lang == lang and n.file not in changed}
+    for i in gone:
+        del graph.nodes[i]
+    for i, n in shipped.nodes.items():
+        if n.lang == lang and n.file not in changed:
+            graph.nodes.setdefault(i, n)
+    graph.edges = {e for e in graph.edges if e[0] in graph.nodes and e[1] in graph.nodes}
+    for src, dst, kind, how in shipped.edges:
+        if shipped.nodes[src].lang == lang:
+            graph.link(src, dst, kind, how)
+
+
+def export_command(argv) -> None:
+    """codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/."""
+    p = argparse.ArgumentParser(prog="codegraph export", description=export_command.__doc__)
+    p.add_argument("repo", nargs="?", default=".")
+    p.add_argument("--base")
+    p.add_argument("--refresh", action="store_true", help="index again, even if cached")
+    p.add_argument("--no-lsp", action="store_true")
+    a = p.parse_args(argv)
+    repo, cache, base, commit = locate(a.repo, a.base)
+    stored = cache / f"graph-{commit[:12]}.json"
+    if stored.exists() and not a.refresh:
+        graph = Graph.load(str(stored))
+    else:
+        graph = index_base(repo, cache, base, commit, argparse.Namespace(repo=str(repo), no_lsp=a.no_lsp), a.refresh)
+        graph.save(str(stored))
+    graph.repo, graph.base, graph.commit = repo.name, base, commit
+    # Committing the export moves the base, but no source changed: keep the commit it names,
+    # so exporting again gives no diff.
+    meta_file = repo / export.FOLDER / "meta.json"
+    if meta_file.exists():
+        old = json.loads(meta_file.read_text(encoding="utf-8")).get("commit", "")
+        if old and changed_since(repo, old, commit) == []:
+            graph.commit = old
+    done = export.write(graph, repo)
+    print(f"{repo / export.FOLDER}: {done['files']} files, {done['bytes'] // 1024} KB, "
+          f"{done['nodes']} nodes, base {base} @ {commit[:7]}")
+    status = git(repo, "status", "--porcelain", "--", export.FOLDER)
+    print("changed: commit it so other computers can skip indexing" if status else "no change")
+
+
 def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
           no_lsp: bool = False, out=None):
     """Indexes the base (or reuses the cache), compares the branches, and writes the page.
@@ -243,12 +339,7 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
         except (OSError, ValueError):
             pass
     else:
-        log(f"base {base} @ {commit[:7]}: indexing in a worktree")
-        wt = worktree(repo, cache, commit)
-        graph = Graph(repo.name, base, commit)
-        for name, detect, fn in ADAPTERS:
-            if detect(wt):
-                fn(graph, wt, cache, args)
+        graph = index_base(repo, cache, base, commit, args, refresh)
         for old in cache.glob("graph-*.json"):
             old.unlink()
         graph.save(str(stored))
@@ -273,7 +364,7 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
         "languages": sorted({n.lang for n in graph.nodes.values() if n.lang}),
         "branches": [],
         # What the reader should know: a missing tool, a skipped language, a file that failed.
-        "notes": old_notes + [n for n in _progress.notes if re.search(r"not found|skipped|failed|error", n, re.I)],
+        "notes": old_notes + [n for n in _progress.notes if re.search(r"not found|skipped|failed|error|left out", n, re.I)],
     }
     _progress.notes = None
     for b in incoming:

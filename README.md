@@ -44,6 +44,25 @@ The page is served on `127.0.0.1` only (`--port` picks the port). `codegraph <re
 The base branch is indexed once in its own git worktree and cached in `~/.cache/codegraph`
 (`CODEGRAPH_CACHE` changes that). Branches are compared with it on every run.
 
+### Keep the graph in the repository
+
+```bash
+codegraph export        # writes .codegraph/ for the base branch; commit it
+```
+
+`.codegraph/` holds one small text file per crate or package: per source file its symbols
+(name, kind, lines, first doc line) and what they call and use, sorted, one symbol per line.
+No code bodies and no paths outside the repository. Marteko's own repository: 25 files, 729 KB.
+
+Every command reads it:
+
+- no source file changed since the export: the graph comes from `.codegraph/`, no indexing,
+  no language tools needed;
+- some changed: the languages whose tools are installed are indexed again; a language whose
+  tool is missing (no `rust-analyzer`) comes from `.codegraph/`, without the changed files.
+
+Export on the base branch after a merge. Exporting again without source changes gives no diff.
+
 ### Your repositories
 
 ```bash
@@ -90,6 +109,7 @@ Tickets: the CodeGraph project in Linear.
 
 - Code behind `#[cfg(...)]` for another OS is not indexed on this machine.
 - No links between languages.
+- Without its tool, a language's files changed since the last export are left out of the graph.
 - Python: a call on a value whose class is not known is only linked when one method in the
   repository has that name (shown dashed).
 - Functions that a branch adds are not nodes yet; the branch shows their file as changed.
