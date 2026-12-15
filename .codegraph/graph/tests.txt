@@ -83,6 +83,21 @@ group tests
  x9n8yf	class	105-123	Merge	py:.:Merge			32k1q1
  xquqr5	function	47-49	Repo.commit()	py:.:Repo.commit	32k1q1	h2tu3u
 
+@tests/test_live.py	python	wtjxyh
+ 0zoa7j	function	69-77	Live.test_a_new_branch_appears_without_indexing()	py:.:Live.test_a_new_branch_appears_without_indexing	xmbdfq	1w8520 677xti 7v561y soxald	ph5kmi
+ 3uxlp8	function	18-19	git()	py:.:git
+ 5izu03	function	46-49	Live.tearDown()	py:.:Live.tearDown	xmbdfq		ph5kmi
+ 6bhwhf	function	126-131	Live.test_nothing_happens_mid_merge()	py:.:Live.test_nothing_happens_mid_merge	xmbdfq	3uxlp8 7v561y 85shyd soxald u1ga4w?
+ 7v561y	function	51-52	Live.summary()	py:.:Live.summary	xmbdfq	677xti
+ 85shyd	function	61-67	Live.watcher()	py:.:Live.watcher	xmbdfq	dffd4n r2bztq
+ casd3b	function	94-99	Live.test_watcher_lays_new_branches_over_the_graph_in_manual_mode()	py:.:Live.test_watcher_lays_new_branches_over_the_graph_in_manual_mode	xmbdfq	7v561y 85shyd soxald u1ga4w?
+ kvwun5	function	112-124	Live.test_a_branch_pushed_elsewhere_arrives_by_fetch()	py:.:Live.test_a_branch_pushed_elsewhere_arrives_by_fetch	xmbdfq	3uxlp8 7v561y 85shyd soxald u1ga4w?
+ soxald	function	54-59	Live.branch()	py:.:Live.branch	xmbdfq	3uxlp8
+ tb6v52	function	101-110	Live.test_moved_base_is_scanned_by_itself_only_with_scan_auto()	py:.:Live.test_moved_base_is_scanned_by_itself_only_with_scan_auto	xmbdfq	3uxlp8 85shyd u1ga4w?
+ urv66a	function	23-44	Live.setUp()	py:.:Live.setUp	xmbdfq	3uxlp8 dffd4n il6ffm or43h3?	ph5kmi
+ w63ehp	function	79-92	Live.test_a_merged_branch_goes_and_a_new_one_still_lands_on_the_old_graph()	py:.:Live.test_a_merged_branch_goes_and_a_new_one_still_lands_on_the_old_graph	xmbdfq	1w8520 3uxlp8 7v561y soxald
+ xmbdfq	class	22-131	Live	py:.:Live
+
 @tests/test_marteko.py	python	4lq99p
  g3b4tp	function	22-23	MartekoWithoutServer.test_paths_use_slashes()	py:.:MartekoWithoutServer.test_paths_use_slashes	rre0ed
  kp3ut1	function	25-28	MartekoWithoutServer.test_uses_by_name()	py:.:MartekoWithoutServer.test_uses_by_name	rre0ed
