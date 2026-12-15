@@ -1,6 +1,6 @@
 ---
 name: codegraph
-description: Local code graph of a git repository (functions, types, files, who uses what) with every unmerged branch shown as incoming work and what it could affect. Use it BEFORE reading many files to understand code: to find where a symbol lives, who calls it, what a change or a branch could break, or to get an overview of an unfamiliar repo. Also when the user asks for a code graph, a map of the code, "wat raakt deze branch", impact analysis, or names codegraph. Works offline; Rust and Marteko today, more languages through adapters.
+description: Local code graph of a git repository (functions, types, files, who uses what) with every unmerged branch shown as incoming work and what it could affect. Use it BEFORE reading many files to understand code: to find where a symbol lives, who calls it, what a change or a branch could break, or to get an overview of an unfamiliar repo. Also when the user asks for a code graph, a map of the code, "wat raakt deze branch", impact analysis, or names codegraph. Works offline; Rust, Python and Marteko today, more languages through adapters.
 ---
 
 # codegraph
@@ -46,6 +46,7 @@ All adapters fill one model (`graph.py` in the codegraph package): nodes with a 
 | Language | How | Needs |
 |---|---|---|
 | Rust | `rust-analyzer scip` → SCIP (`rust.py`, `scip.py`) | `rustup component add rust-analyzer` |
+| Python | Python's own `ast` (`python.py`): imports, `self`, annotations; other calls by unique name | nothing |
 | Marteko `.mko` | declarations from the layout; uses via `marteko lsp` go-to-definition (`marteko.py`, `lsp.py`) | `marteko` on PATH, `CODEGRAPH_MARTEKO`, or `target/*/marteko` in the repo |
 
 Add a language: with a SCIP indexer (TypeScript, Python, Java, C#, Go …) call `rust.from_scip(graph, path, lang=...)`; with only a language server, copy `marteko.py` and use `lsp.Client.definition`. Register it in the package's `__main__.py` with `@adapter(name, detect)`.

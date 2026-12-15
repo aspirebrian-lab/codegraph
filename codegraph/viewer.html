@@ -169,7 +169,7 @@ let hover = -1, picked = -1, branchHover = null, branchPicked = null, depth = 2;
 let match = null;
 const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
 let view = { x: 0, y: 0, k: 1 };
-const visible = i => shownLang.has(N[i].lang) && shownGroup.has(N[i].group || "(root)") && !(hideTests && /(^|\/)tests?(\/|\.rs$|_tests\.rs$)|_test\.|\btests?\b/.test(N[i].file));
+const visible = i => shownLang.has(N[i].lang) && shownGroup.has(N[i].group || "(root)") && !(hideTests && /(^|\/)tests?(\/|\.rs$|_tests\.rs$)|_test\.|(^|\/)test_[^\/]*\.py$|\btests?\b/.test(N[i].file));
 
 function impactOf(start, maxHops) {
   const seen = new Map(start.map(s => [s, 0])), q = [...start];
