@@ -64,23 +64,37 @@ def changed_lines(repo: str, base: str, ref: str) -> dict:
     return files
 
 
-def impact(edges, start: set, depth: int = 3) -> dict:
-    """{node: hops} for everything that uses `start`, up to `depth` hops."""
-    users = defaultdict(set)
-    for src, dst, kind, _ in edges:
+def impact(edges, start: set, depth: int = 3, branch: bool = False) -> dict:
+    """{node: hops} for everything that uses `start`, up to `depth` hops.
+
+    With `branch`, `start` is what a branch changed. A changed file then only reaches the code
+    that names it (`"viewer.html"`, found by name): import links into a Python file are exact
+    and stay out, else every importer would light up for any edit in it."""
+    users, namers = defaultdict(set), defaultdict(set)
+    for src, dst, kind, how in edges:
         if kind != "contains":
             users[dst].add(src)
+            if how == "name":
+                namers[dst].add(src)
     seen = {n: 0 for n in start}
     todo = deque(start)
     while todo:
         n = todo.popleft()
         if seen[n] >= depth:
             continue
-        for u in users[n]:
+        for u in (namers if branch and seen[n] == 0 and n.startswith("file:") else users)[n]:
             if u not in seen:
                 seen[u] = seen[n] + 1
                 todo.append(u)
     return {n: h for n, h in seen.items() if h > 0}
+
+
+def shown(changed, graph) -> list:
+    """The changed nodes to count and list: symbols, and files where no symbol changed
+    (a style sheet, or only the HTML around the scripts)."""
+    symbols = {c for c in changed if not c.startswith("file:")}
+    inside = {graph.nodes[c].file for c in symbols if c in graph.nodes}
+    return sorted(symbols | {c for c in changed if c.startswith("file:") and c[5:] not in inside})
 
 
 def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
@@ -100,23 +114,12 @@ def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
                     continue
                 if any(n.line <= l <= n.end for l in lines):
                     changed.add(n.id)
-        # Only the most specific node per change: drop a node whose child also changed.
-        symbols = {c for c in changed if not c.startswith("file:")}
-        hit = impact(graph.edges, symbols, depth)
-        # Code that names a changed file (`"viewer.html"`, found by name) is affected too. Import
-        # links into a Python file are exact and stay out, else every importer would light up.
-        touched = changed - symbols
-        loaders = {s for s, d, kind, how in graph.edges
-                   if d in touched and how == "name" and kind != "contains" and s not in changed}
-        if loaders and depth >= 1:
-            further = impact(graph.edges, loaders, depth - 1)
-            for n, h in [*((n, 1) for n in loaders), *((n, h + 1) for n, h in further.items())]:
-                if n not in changed and h < hit.get(n, depth + 1):
-                    hit[n] = h
+        hit = impact(graph.edges, changed, depth, branch=True)
         b.update({
             "files": [{"path": p, "status": s, "lines": len(l), "added": a,
                        "known": "file:" + p in graph.nodes} for p, (l, a, s) in sorted(files.items())],
             "changed": sorted(changed),
+            "shown": shown(changed, graph),
             "impact": hit,
         })
         result.append(b)

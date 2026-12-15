@@ -150,7 +150,7 @@ def _statement_end(code: str, i: int) -> int:
             if depth == 0:
                 return j
             depth -= 1
-        elif depth == 0 and ch in ";\n":
+        elif depth == 0 and ch in ",;\n":
             return j
     return len(code)
 

@@ -184,6 +184,7 @@ class Branch(unittest.TestCase):
         self.assertEqual(b["impact"].get("py:app/page.py:write_page"), 1)  # loads viewer.html
         self.assertEqual(b["impact"].get("file:app/ui.js"), 1)              # names theme.css
         self.assertNotIn("py:app/page.py:other", b["impact"])
+        self.assertEqual(b["shown"], ["file:app/theme.css", "file:app/viewer.html"])  # what the cards count
 
 
 class Export(unittest.TestCase):

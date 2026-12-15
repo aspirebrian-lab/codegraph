@@ -382,7 +382,7 @@ function detail(i, peek = -1) {
 }
 function branchPanel(b) {
   const el = $("detail");
-  const ch = b.changed.map(id => index.get(id)).filter(i => i !== undefined && N[i].kind !== "file");
+  const ch = b.shown.map(id => index.get(id)).filter(i => i !== undefined);
   const hit = Object.entries(b.impact).map(([id, h]) => [index.get(id), h]).filter(([i, h]) => i !== undefined && h <= depth).sort((a, c) => a[1] - c[1]);
   const files = new Set(hit.map(([i]) => N[i].file));
   const item = (j, h) => `<div class="item" data-i="${j}"><span>${esc(N[j].name)}</span><span class="h">${h}</span></div>`;
@@ -407,7 +407,7 @@ function branches() {
   if (!B.length) { el.innerHTML = '<div class="muted" style="margin-top:8px">No branches ahead of ' + esc(DATA.base) + '.</div>'; return; }
   el.innerHTML = B.map((b, k) => `<div class="branch" data-k="${k}">
       <div class="name">${esc(b.name)}</div><div class="muted">${esc(b.subject)}</div>
-      <div class="nums"><span><span class="dot" style="background:var(--changed)"></span>${b.changed.filter(id => !id.startsWith("file:")).length} changed</span>
+      <div class="nums"><span><span class="dot" style="background:var(--changed)"></span>${b.shown.length} changed</span>
       <span><span class="dot" style="background:var(--hop1)"></span>${Object.keys(b.impact).length} affected</span>
       <span class="muted">${b.ahead} commit${b.ahead > 1 ? "s" : ""}</span></div></div>`).join("");
   el.querySelectorAll(".branch").forEach(x => {

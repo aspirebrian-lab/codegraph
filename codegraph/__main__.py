@@ -422,7 +422,7 @@ def summarize(repo: Path, graph: Graph, base: str, depth: int, incoming=None, bu
         "notes": [],
     }
     for b in incoming:
-        n = sum(1 for c in b["changed"] if not c.startswith("file:"))
+        n = len(b["shown"])
         log(f"  {b['name']}: {n} changed, {len(b['impact'])} affected")
         summary["branches"].append({"name": b["name"], "changed": n, "affected": len(b["impact"])})
     return summary

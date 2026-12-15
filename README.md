@@ -9,7 +9,7 @@ lines instead of whole files.
 
 - Runs on your machine. No server, no account. Needs Python 3.9+ and git, nothing else.
 - Works as a Claude Code plugin (commands like `/codegraph:setup`) and as a plain `codegraph` command.
-- Rust, Python and Marteko today; more languages can plug in.
+- Every file counts: Rust, Python, Marteko and JavaScript/TypeScript in detail, any other file as a whole.
 
 ![The graph of a repository: each dot is a function, type or file, coloured by package](docs/graph-overview.png)
 
@@ -286,6 +286,11 @@ in `repos.json`, else storage `repo` when `.codegraph/` exists (otherwise `local
 | Rust | `rust-analyzer scip` | `rustup component add rust-analyzer` |
 | Marteko `.mko` | the layout, and `marteko lsp` for uses | `marteko` on PATH, or `CODEGRAPH_MARTEKO` |
 | Python | Python's own `ast`: imports, `self`, annotations | nothing |
+| JavaScript, TypeScript | by name: functions, classes and calls, also in `<script>` blocks of HTML | nothing |
+| every other text file | a file node: a branch that changes it shows it | nothing |
+
+Code that names a file of the repository (`"viewer.html"`) links to it, found by name: change the
+file and that code shows as affected. `codegraph doctor` says what covers each language.
 
 A language with a SCIP indexer (TypeScript, Python, Java, C#, Go ...) can reuse
 `rust.from_scip`. A language with only a language server can follow `marteko.py`.
