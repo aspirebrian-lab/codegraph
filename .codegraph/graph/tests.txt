@@ -71,10 +71,10 @@ group tests
  13hmgx	function	18-34	Repo.setUp()	py:.:Repo.setUp	32k1q1	d0x3jt h2tu3u xquqr5
  32k1q1	class	17-53	Repo	py:.:Repo
  4nizw6	function	106-123	Merge.test_two_branches_that_both_export_merge_without_a_stop()	py:.:Merge.test_two_branches_that_both_export_merge_without_a_stop	x9n8yf	0u3f68? xquqr5?
- 6yl66m	function	140-143	Workflow.test_for_codegraph_itself()	py:.:Workflow.test_for_codegraph_itself	9kjyhl	jkunmc
- 9kjyhl	class	126-143	Workflow	py:.:Workflow
+ 6yl66m	function	141-144	Workflow.test_for_codegraph_itself()	py:.:Workflow.test_for_codegraph_itself	9kjyhl	jkunmc
+ 9kjyhl	class	126-144	Workflow	py:.:Workflow
  d0x3jt	function	39-42	Repo.write()	py:.:Repo.write	32k1q1
- ghip11	function	127-138	Workflow.test_for_a_python_repository()	py:.:Workflow.test_for_a_python_repository	9kjyhl	jkunmc
+ ghip11	function	127-139	Workflow.test_for_a_python_repository()	py:.:Workflow.test_for_a_python_repository	9kjyhl	jkunmc
  h2tu3u	function	44-45	Repo.git()	py:.:Repo.git	32k1q1
  k4yg4s	function	36-37	Repo.tearDown()	py:.:Repo.tearDown	32k1q1	h2tu3u
  k8pok3	class	56-79	Check	py:.:Check			32k1q1
