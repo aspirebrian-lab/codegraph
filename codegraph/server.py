@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import http.server
 import json
-import os
 import subprocess
 import threading
 import time
@@ -24,8 +23,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 from . import __main__ as cli
-from . import repos, storage
-from .graph import cached
+from . import live, repos, storage
 
 HERE = Path(__file__).parent
 
@@ -47,7 +45,8 @@ class Jobs:
         def run():
             cli._progress.lines = job["lines"]
             try:
-                cli.refresh(path, depth=depth, no_lsp=no_lsp, force=True)
+                with live.alone(cli.cache_of(cli.root_of(path))):
+                    cli.refresh(path, depth=depth, no_lsp=no_lsp, force=True)
                 job["state"] = "done"
             except BaseException as err:  # noqa: BLE001 - shown on the card, the server goes on
                 job["lines"].append(f"failed: {err}")
@@ -95,30 +94,15 @@ class Watcher:
         args = self.state["args"]
         if not getattr(args, "offline", False) and now - self.fetched.get(name, float("-inf")) >= self.FETCH:
             self.fetched[name] = now
-            subprocess.run(["git", "fetch", "--prune", "--quiet"], cwd=root, capture_output=True, timeout=60,
-                           env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+            live.fetch(root)
         job = self.state["jobs"].get(name)
-        if job and job["state"] == "running" or _busy(root):
+        if job and job["state"] == "running":
             return
-        try:
-            summary = json.loads((cli.cache_of(root) / "summary.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return  # never indexed: the card offers it
-        head = cli.git(root, "rev-parse", cli.default_base(root))
-        # A graph an older codegraph made holds less: with scan auto it is built again.
-        old = head != summary["commit"] or not cached(cli.cache_of(root), summary["commit"]).exists()
-        if old and storage.scan_of(repos.for_path(str(root))) == "auto":
+        what = live.moved(root)
+        if what == "base":
             self.state["jobs"].start(name, str(root), args.depth, args.no_lsp)
-        elif cli.refs_of(root) != summary.get("refs"):
+        elif what == "branches":
             cli.update_branches(str(root), args.depth)
-
-
-def _busy(root) -> bool:
-    """Mid-merge or mid-rebase: the branches are in flux, look again later."""
-    for marker in ("MERGE_HEAD", "rebase-merge", "rebase-apply"):
-        if Path(root, cli.git(root, "rev-parse", "--git-path", marker).strip()).exists():
-            return True
-    return False
 
 
 def entries(extra: dict) -> dict:

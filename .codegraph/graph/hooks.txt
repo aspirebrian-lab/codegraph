@@ -1,0 +1,6 @@
+codegraph graph 1
+group hooks
+
+@hooks/hook.py	python	whav8x	c4sfsk
+
+@hooks/hooks.json	files	m0aqfl

@@ -4,8 +4,8 @@ group codegraph
 @codegraph/__init__.py	python	0y9oxx
 
 @codegraph/__main__.py	python	ph5kmi	0wp289 7q6c4f 9q8kjg a6h3oq fa5ezu gzi2lb uahky6 wcr8mi	l1w215
- 1327s0	function	466-487	refresh_command()	py:.:refresh_command		6ie2n7 6vqnyt		codegraph refresh [repo|name]: scan, then write the graph to the repository's storage.
- 1w8520	function	551-577	update_branches()	py:.:update_branches		0wp289 2q55bm 677xti an2lxw b9yr0w ivmbe5 ntkkfs uf1ott	l1w215	Lays the branches of now over the graph that was last built, without indexing: seconds,
+ 1327s0	function	466-499	refresh_command()	py:.:refresh_command		08hbq6 677xti 6ie2n7 6vqnyt bgtngf c3sy0i uf1ott v9hqmu		codegraph refresh [repo|name]: fetch, scan what changed, then write the graph to the
+ 1w8520	function	593-619	update_branches()	py:.:update_branches		0wp289 2q55bm 677xti an2lxw b9yr0w ivmbe5 ntkkfs uf1ott	l1w215	Lays the branches of now over the graph that was last built, without indexing: seconds,
  2ebmtk	function	224-238	describe()	py:.:describe		677xti 6ie2n7 d3fyjc kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
  2wdztw	function	186-221	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w 5whu3e 6ie2n7 d3fyjc dffd4n mi5uie uf1ott	4uqvs5	codegraph add | remove | repos
  3t1mka	function	175-183	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
@@ -13,8 +13,8 @@ group codegraph
  6gknhh	function	368-410	export_command()	py:.:export_command		0wp289 1znlha 3t1mka 4bzzdf 7rcudz hth5u6 ivmbe5 k4ad17 kralr5 mi5uie ntkkfs oq7g4o t8my4u uf1ott w2zv7g	8zq2io l1w215	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
  6vqnyt	function	447-463	refresh()	py:.:refresh		0wp289 3t1mka 5w5s3h 6ie2n7 fxmzyf hth5u6 il6ffm mi5uie ntkkfs	l1w215	Scans the base (build). With storage "local" it writes the graph and STATUS.md to
  9q8kjg	function	93-97	adapter()	py:.:adapter		yml7nh
- an2lxw	function	546-548	refs_of()	py:.:refs_of		oq7g4o		Every branch head, local and fetched: when this changes, the incoming work may have.
- b9yr0w	function	532-543	write_page()	py:.:write_page		ck156t	39b7xp? l1w215	The self-contained graph page: the base graph with the branches laid over it.
+ an2lxw	function	588-590	refs_of()	py:.:refs_of		oq7g4o		Every branch head, local and fetched: when this changes, the incoming work may have.
+ b9yr0w	function	574-585	write_page()	py:.:write_page		ck156t	39b7xp? l1w215	The self-contained graph page: the base graph with the branches laid over it.
  fa8t51	function	65-73	_behind()	py:.:_behind		oq7g4o		True when `remote` has commits that `local` lacks and `local` has none of its own.
  g41kik	function	129-131	_python()	py:.:_python		9q8kjg fpr4ig m502q5 uahky6	l35lrt
  g9j10n	function	119-125	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
@@ -22,18 +22,20 @@ group codegraph
  h1yjcv	function	151-153	_files()	py:.:_files		9q8kjg dipudm	l35lrt
  hamw0q	function	351-365	use_shipped()	py:.:use_shipped		c93y99	l1w215 m4251r	Replaces what the adapter found for `lang` with the exported graph, except in the
  hth5u6	function	413-424	stable_commit()	py:.:stable_commit		u6amim		Committing the export moves the base, but no source changed: keep the commit the stored
- il6ffm	function	490-529	build()	py:.:build		0wp289 2q55bm 3t1mka 7rcudz an2lxw b9yr0w ivmbe5 l35lrt ntkkfs t8my4u	6vqnyt l1w215	Indexes the base (or reuses the cache), compares the branches, and writes the page.
+ il6ffm	function	532-571	build()	py:.:build		0wp289 2q55bm 3t1mka 7rcudz an2lxw b9yr0w ivmbe5 l35lrt ntkkfs t8my4u	6vqnyt l1w215	Indexes the base (or reuses the cache), compares the branches, and writes the page.
  ivmbe5	function	427-444	summarize()	py:.:summarize		2q55bm l35lrt	l1w215	What a scan found, for summary.json and STATUS.md: counts, branches, notes.
  jeg7xl	function	140-141	_typescript()	py:.:_typescript		7nu5s5 9q8kjg wcr8mi	l35lrt
  l35lrt	function	32-37	log()	py:.:log
  oq7g4o	function	40-42	git()	py:.:git
  qde7ug	function	145-147	_javascript()	py:.:_javascript		7q6c4f 9q8kjg oincwk	l35lrt
+ s4lfb5	function	502-511	head_of()	py:.:head_of		oq7g4o x1noif		(name, commit, cache folder) of the checked-out branch when it has commits the base
  shfygb	function	135-136	_csharp()	py:.:_csharp		0dcmi2 9q8kjg	a6h3oq l35lrt
  t8my4u	function	317-348	index_base()	py:.:index_base		6ie2n7 fxmzyf hamw0q ja5w48 l1w215 l35lrt mi5uie tytiy8 u6amim z065xm	6vqnyt 8zq2io l1w215 l35lrt m4251r	The graph of the base commit: from `.codegraph/` when no source changed since it was
  tytiy8	function	76-87	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
  u6amim	function	308-314	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
  uf1ott	function	156-167	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
  uj8t5p	function	101-115	_rust()	py:.:_rust		9q8kjg l35lrt nrstuy ta9xff		Each adapter returns True when it indexed with its full tools, so the graph in
+ v9hqmu	function	514-529	index_head()	py:.:index_head		0wp289 677xti 7rcudz s4lfb5 t8my4u		Indexes the checked-out branch, unless its last commit already is (force: also then).
  x1noif	function	45-62	default_base()	py:.:default_base		fa8t51 oq7g4o
  yml7nh	function	94-96	adapter.wrap()	py:.:adapter.wrap	9q8kjg
 
@@ -96,6 +98,15 @@ group codegraph
  vndcuk	function	44-79	body()	js:.:body		x0g3kp?
  x0g3kp	function	41-41	esc()	js:.:esc
 
+@codegraph/hook.py	python	7ft2w6
+ 4t94wu	function	25-30	lands()	py:.:lands				A shell command that lands work, or a ticket that was set to done.
+ c4sfsk	function	87-96	main()	py:.:main		4t94wu hgdpek olxcha
+ hgdpek	function	56-73	about()	py:.:about		04h7y5 13ws7q idk771 j9frwh		The repositories of an event: the one around the session's folder, those the command
+ idk771	function	49-53	_folder()	py:.:_folder
+ j9frwh	function	33-46	main_root()	py:.:main_root		v84122		The repository around a folder; for a linked worktree its main repository. Or None.
+ olxcha	function	76-84	start()	py:.:start				A process of its own, that goes on when the session ends. It runs in the plugin's folder:
+ v84122	function	35-38	main_root.ask()	py:.:main_root.ask	j9frwh
+
 @codegraph/indexers.py	python	1t04w7		4gvfhx l1w215
  02ozmv	function	284-286	_Source.pos()	py:.:_Source.pos	34swxe
  0dcmi2	function	526-553	csharp()	py:.:csharp		b9qzqc bb2fal e2nkzq jj1zvq k28bcu ngdjvr njhoq5 nrstuy	l1w215
@@ -147,6 +158,15 @@ group codegraph
  sx4l6d	function	148-158	_statement_end()	py:.:_statement_end				For `x => expr`: the end of the expression, at `;` or a line end outside brackets.
  zi8ut5	function	210-238	declarations()	py:.:declarations		1vjgpr 8fh1si 9ti5cd or43h3? siseku zy8awm		[(name, kind, start, end, name_at)] with start/end as offsets in `code`.
  zy8awm	function	161-190	_body()	py:.:_body				Where the body starts (its `{`) of a function whose parameters open at `paren`, past a
+
+@codegraph/live.py	python	a2kftw	0wp289
+ 08hbq6	function	67-97	catch_up()	py:.:catch_up		1w8520 677xti 6vqnyt bgtngf c3sy0i cuja3e fhcpkq t063pl v9hqmu	ph5kmi	Fetches and does only what is needed. Prints nothing; the last run is in auto.log in
+ bgtngf	function	101-115	alone()	py:.:alone		qcxagh		One scan per repository at a time, across processes. The system holds the lock, so it is
+ c3sy0i	function	27-31	fetch()	py:.:fetch				`git fetch`, so work pushed or merged elsewhere shows up. Never asks, never fails.
+ cuja3e	function	38-55	moved()	py:.:moved		0wp289 677xti an2lxw fhcpkq oq7g4o t063pl x1noif		What a scan of now would change: "base" (index again; only with scan auto), "branches"
+ fhcpkq	function	58-64	_busy()	py:.:_busy		oq7g4o		Mid-merge or mid-rebase: the branches are in flux, look again later.
+ qcxagh	function	118-127	_lock()	py:.:_lock
+ t063pl	function	34-35	scans()	py:.:scans		d3fyjc mi5uie
 
 @codegraph/loads.py	python	gofbw7		l1w215
  4g4i37	function	44-69	python_strings()	py:.:python_strings		uahky6	l1w215	{node id: set of strings}: per function or class its own strings, else the file's.
@@ -206,7 +226,7 @@ group codegraph
  z5gbs1	function	230-231	_Resolver.module()	py:.:_Resolver.module	c52pel	wg8k7e	pybq0f
 
 @codegraph/query.py	python	00vmh2	0wp289	l1w215
- 0ix2wq	function	197-228	run()	py:.:run		0ss9p5 0wp289 2vn33r h8fydy hsanyg lyatbc ntkkfs om050o	l1w215
+ 0ix2wq	function	197-237	run()	py:.:run		0ss9p5 0wp289 2vn33r h8fydy hsanyg lyatbc ntkkfs om050o s4lfb5	l1w215
  0p5mj6	function	65-75	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
  0ss9p5	function	89-105	Q.overview()	py:.:Q.overview	om050o	kulv8n
  2vn33r	function	107-114	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
@@ -249,31 +269,30 @@ group codegraph
  rcqmrb	function	9-17	_varint()	py:.:_varint
  yxhf7j	function	67-84	_symbol_info()	py:.:_symbol_info		o3n5qy
 
-@codegraph/server.py	python	ksmbah	0wp289
- 0hr8pf	function	47-54	Jobs.start.run()	py:.:Jobs.start.run	or43h3	6vqnyt	ph5kmi
- 47v4np	function	59-60	Jobs.get()	py:.:Jobs.get	j9kqzv
- 5wz6tf	function	176-177	make_handler.Handler._repos()	py:.:make_handler.Handler._repos	q1ihvb	gqgjgz
- 6sxlqa	function	78-83	Watcher.run()	py:.:Watcher.run	r2bztq	rqs2ae	ph5kmi
- 8s7hng	function	165-171	make_handler.Handler._send()	py:.:make_handler.Handler._send	q1ihvb
- crllyw	function	158-159	make_handler.Handler.log_message()	py:.:make_handler.Handler.log_message	q1ihvb
- g7za69	function	73-76	Watcher.__init__()	py:.:Watcher.__init__	r2bztq
- gqgjgz	function	124-130	entries()	py:.:entries		04h7y5 13ws7q		name -> path: the registered repositories, plus the one given or this folder.
- grvvrk	function	179-208	make_handler.Handler.do_GET()	py:.:make_handler.Handler.do_GET	q1ihvb	04h7y5 5wz6tf 677xti 8s7hng fpm9f3? jtvjhv uf1ott x40idn zazfbo	pv48tq?
- huocon	function	156-223	make_handler()	py:.:make_handler			q1ihvb
- ihzssn	function	226-254	start()	py:.:start		04h7y5 13ws7q huocon il6ffm j9kqzv l35lrt or43h3? r2bztq tdoroy uf1ott	6sxlqa	Serves until Ctrl+C. With a repository: builds it first and opens its graph.
- j9kqzv	class	33-60	Jobs	py:.:Jobs				At most one build per repository at a time, with its log lines.
- jtvjhv	function	161-163	make_handler.Handler._host_ok()	py:.:make_handler.Handler._host_ok	q1ihvb
- or43h3	function	40-57	Jobs.start()	py:.:Jobs.start	j9kqzv	0hr8pf
- pkn0xv	function	116-121	_busy()	py:.:_busy		oq7g4o		Mid-merge or mid-rebase: the branches are in flux, look again later.
- q1ihvb	class	157-221	make_handler.Handler	py:.:make_handler.Handler	huocon
- r2bztq	class	63-113	Watcher	py:.:Watcher				Keeps every card's incoming work live while the page is served. Every LOOK seconds a
- r590is	function	210-221	make_handler.Handler.do_POST()	py:.:make_handler.Handler.do_POST	q1ihvb	5wz6tf 8s7hng fpm9f3? jtvjhv or43h3? zazfbo
- rqs2ae	function	85-91	Watcher.tick()	py:.:Watcher.tick	r2bztq	gqgjgz u1ga4w
- tdoroy	function	257-258	_in_git()	py:.:_in_git
- u1ga4w	function	93-113	Watcher.check()	py:.:Watcher.check	r2bztq	0wp289 1w8520 677xti an2lxw d3fyjc mi5uie oq7g4o or43h3? pkn0xv uf1ott x1noif
- x40idn	function	133-153	card()	py:.:card		677xti 6ie2n7 d3fyjc mi5uie oq7g4o uf1ott x1noif
- xtarti	function	36-38	Jobs.__init__()	py:.:Jobs.__init__	j9kqzv
- zazfbo	function	173-174	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	8s7hng fpm9f3?
+@codegraph/server.py	python	ksmbah
+ 0hr8pf	function	45-53	Jobs.start.run()	py:.:Jobs.start.run	or43h3	677xti 6vqnyt bgtngf uf1ott	ph5kmi
+ 47v4np	function	58-59	Jobs.get()	py:.:Jobs.get	j9kqzv
+ 5wz6tf	function	160-161	make_handler.Handler._repos()	py:.:make_handler.Handler._repos	q1ihvb	gqgjgz
+ 6sxlqa	function	77-82	Watcher.run()	py:.:Watcher.run	r2bztq	rqs2ae	ph5kmi
+ 8s7hng	function	149-155	make_handler.Handler._send()	py:.:make_handler.Handler._send	q1ihvb
+ crllyw	function	142-143	make_handler.Handler.log_message()	py:.:make_handler.Handler.log_message	q1ihvb
+ g7za69	function	72-75	Watcher.__init__()	py:.:Watcher.__init__	r2bztq
+ gqgjgz	function	108-114	entries()	py:.:entries		04h7y5 13ws7q		name -> path: the registered repositories, plus the one given or this folder.
+ grvvrk	function	163-192	make_handler.Handler.do_GET()	py:.:make_handler.Handler.do_GET	q1ihvb	04h7y5 5wz6tf 677xti 8s7hng fpm9f3? jtvjhv uf1ott x40idn zazfbo	pv48tq?
+ huocon	function	140-207	make_handler()	py:.:make_handler			q1ihvb
+ ihzssn	function	210-238	start()	py:.:start		04h7y5 13ws7q huocon il6ffm j9kqzv l35lrt or43h3? r2bztq tdoroy uf1ott	6sxlqa	Serves until Ctrl+C. With a repository: builds it first and opens its graph.
+ j9kqzv	class	31-59	Jobs	py:.:Jobs				At most one build per repository at a time, with its log lines.
+ jtvjhv	function	145-147	make_handler.Handler._host_ok()	py:.:make_handler.Handler._host_ok	q1ihvb
+ or43h3	function	38-56	Jobs.start()	py:.:Jobs.start	j9kqzv	0hr8pf
+ q1ihvb	class	141-205	make_handler.Handler	py:.:make_handler.Handler	huocon
+ r2bztq	class	62-105	Watcher	py:.:Watcher				Keeps every card's incoming work live while the page is served. Every LOOK seconds a
+ r590is	function	194-205	make_handler.Handler.do_POST()	py:.:make_handler.Handler.do_POST	q1ihvb	5wz6tf 8s7hng fpm9f3? jtvjhv or43h3? zazfbo
+ rqs2ae	function	84-90	Watcher.tick()	py:.:Watcher.tick	r2bztq	gqgjgz u1ga4w
+ tdoroy	function	241-242	_in_git()	py:.:_in_git
+ u1ga4w	function	92-105	Watcher.check()	py:.:Watcher.check	r2bztq	1w8520 c3sy0i cuja3e or43h3? uf1ott
+ x40idn	function	117-137	card()	py:.:card		677xti 6ie2n7 d3fyjc mi5uie oq7g4o uf1ott x1noif
+ xtarti	function	34-36	Jobs.__init__()	py:.:Jobs.__init__	j9kqzv
+ zazfbo	function	157-158	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	8s7hng fpm9f3?
 
 @codegraph/setup.py	python	cfvka9	0wp289	hdd68y?
  01b2u2	function	48-49	languages()	py:.:languages		gn46ku
