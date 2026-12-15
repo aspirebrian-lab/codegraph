@@ -269,7 +269,8 @@ def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: b
         for lang in sorted(short & {n.lang for n in shipped.nodes.values()}):
             use_shipped(graph, shipped, lang, changed)
             files = {n.file for n in shipped.nodes.values() if n.lang == lang}
-            left = "" if changed is None else f", {len(files & set(changed))} changed file(s) left out"
+            gone = len(files & set(changed or ()))
+            left = f", {gone} changed file(s) left out" if gone else ""  # only a real loss is a note
             log(f"  {lang}: from {export.FOLDER}/ (exported at {meta['commit'][:7]}){left}")
     return graph
 

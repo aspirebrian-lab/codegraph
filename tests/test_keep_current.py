@@ -1,4 +1,5 @@
 """ASP-51: `export --check`, the workflow, and merges that never stop on `.codegraph/`."""
+import json
 import os
 import subprocess
 import sys
@@ -76,6 +77,29 @@ class Check(Repo):
         self.assertEqual(stale.returncode, 1)
         self.assertIn("app/shop.py: missing", stale.stdout)
         self.assertIn("out of date", stale.stdout)
+
+
+class Notes(Repo):
+    def test_a_language_from_the_export_is_only_a_note_when_files_were_left_out(self):
+        self.write("shop/types.mko", "type Pen\n    Text name\n")
+        self.commit("a Marteko file")
+        self.cg("export", "--base", "HEAD")
+        self.commit("export")
+        self.write("app/extra.py", "def extra():\n    return 1\n")
+        self.commit("python only")
+        env = {k: v for k, v in self.env.items() if k != "CODEGRAPH_MARTEKO"}  # no Marteko server
+        built = subprocess.run([sys.executable, "-m", "codegraph", "--base", "HEAD"], cwd=self.repo, env=env,
+                               capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("marteko: from .codegraph/", built.stderr)
+        self.assertNotIn("left out", built.stderr)
+        summary = json.loads((Path(built.stdout.strip()).parent / "summary.json").read_text(encoding="utf-8"))
+        self.assertEqual([n for n in summary["notes"] if "left out" in n], [])
+
+        self.write("shop/types.mko", "type Pen\n    Text name\n    Number price\n")
+        self.commit("change the Marteko file")
+        again = subprocess.run([sys.executable, "-m", "codegraph", "--base", "HEAD"], cwd=self.repo, env=env,
+                               capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("1 changed file(s) left out", again.stderr)
 
 
 class Merge(Repo):
