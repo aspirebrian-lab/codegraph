@@ -7,5 +7,5 @@
 - Incoming branches: 0
 - Notes: none
 - Storage: repo (`.codegraph/` in the repository, committed)
-- Scan: auto
-Scanned: 2026-12-16 00:52
+- Scan: manual
+Scanned: 2026-12-15 23:57
