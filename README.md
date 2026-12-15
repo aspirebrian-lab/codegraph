@@ -112,8 +112,6 @@ it needs (rust-analyzer for Rust; for the Marteko repository itself, a debug bui
 exports, and commits `.codegraph/` as `github-actions[bot]` when it changed (`[skip ci]`, so no
 other workflow runs on that commit). Branches need not export: the run after the merge does it.
 
-- **Private codegraph:** add a repository secret `CODEGRAPH_TOKEN`, a fine-grained token with
-  read access to the codegraph repository's contents.
 - **Protected base branch:** allow `github-actions[bot]` to push, or the commit step fails.
 - **Cost:** one Linux job per push to the base. Python only: under a minute. Rust: the
   rust-analyzer run, a few minutes on a large workspace; Marteko adds a `cargo build`.
@@ -207,3 +205,7 @@ Tickets: the CodeGraph project in Linear.
   repository has that name (shown dashed).
 - Functions that a branch adds are not nodes yet; the branch shows their file as changed.
 - A branch built on another branch includes that branch's changes.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

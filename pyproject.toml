@@ -8,6 +8,7 @@ version = "0.2.0"
 description = "A local code graph of a git repository, with every unmerged branch as incoming work and what it could affect."
 readme = "README.md"
 requires-python = ">=3.9"
+license = { text = "MIT" }
 dependencies = []
 
 [project.scripts]
