@@ -49,6 +49,9 @@ function body(c) {
   else if (c.stale) h += `<span class="tag stale">base moved</span>`;
   else if (!c.registered) h += `<span class="tag">this folder</span>`;
   h += `</div><div class="path">${esc(c.path)}</div>`;
+  if (c.storage) h += `<div class="muted">storage <code>${esc(c.storage)}</code>`
+     + (c.storage === "repo" ? " (in the repository)" : " (this computer only)")
+     + ` · scan <code>${esc(c.scan)}</code></div>`;
   if (s) {
     h += `<div class="muted">base <code>${esc(s.base)}</code> @ <code>${esc(s.commit.slice(0, 7))}</code>`
        + ` · ${esc(s.languages.join(", ") || "no language")} · indexed ${esc(s.built)}</div>`;
@@ -64,9 +67,10 @@ function body(c) {
   }
   if (s && s.notes) for (const n of s.notes) h += `<div class="note">${esc(n)}</div>`;
   const running = job && job.state === "running";
-  if (!c.missing && (!s || c.stale || running || (s.notes && s.notes.length) || (job && job.state === "failed"))) {
+  const manual = c.scan === "manual";
+  if (!c.missing && (manual || !s || c.stale || running || (s.notes && s.notes.length) || (job && job.state === "failed"))) {
     h += `<button data-index="${esc(c.name)}" ${running ? "disabled" : ""}>`
-       + (running ? "Indexing…" : s ? "Index again" : "Index") + "</button>";
+       + (running ? (manual ? "Scanning…" : "Indexing…") : manual ? "Scan now" : s ? "Index again" : "Index") + "</button>";
   }
   if (job && job.lines && job.lines.length && job.state !== "done") {
     h += `<pre class="${job.state === "failed" ? "failed" : ""}">${esc(job.lines.slice(-6).join("\n"))}</pre>`;
@@ -106,7 +110,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("button[data-index]");
   if (!b) return;
   e.preventDefault();
-  b.disabled = true; b.textContent = "Indexing…";
+  b.disabled = true; b.textContent = b.textContent === "Scan now" ? "Scanning…" : "Indexing…";
   await fetch(`/api/index/${encodeURIComponent(b.dataset.index)}`, {method: "POST", headers: {"X-Codegraph": "1"}});
   watch(b.dataset.index);
 });

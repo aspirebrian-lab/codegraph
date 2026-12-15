@@ -20,7 +20,7 @@ class Repo(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         base = Path(self.tmp.name)
         self.repo = base / "shop"
-        self.env = dict(os.environ, PYTHONPATH=str(ROOT), CODEGRAPH_CACHE=str(base / "cache"),
+        self.env = dict(os.environ, PYTHONPATH=str(ROOT), CODEGRAPH_CACHE=str(base / "cache"), CODEGRAPH_HOME=str(base / "home"),
                         CODEGRAPH_CONFIG=str(base / "repos.json"))
         self.write("app/core.py", '''
             def price(n):

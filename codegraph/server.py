@@ -20,7 +20,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 from . import __main__ as cli
-from . import repos
+from . import repos, storage
 
 HERE = Path(__file__).parent
 
@@ -42,7 +42,7 @@ class Jobs:
         def run():
             cli._progress.lines = job["lines"]
             try:
-                cli.build(path, depth=depth, no_lsp=no_lsp, refresh=True)
+                cli.refresh(path, depth=depth, no_lsp=no_lsp, force=True)
                 job["state"] = "done"
             except BaseException as err:  # noqa: BLE001 - shown on the card, the server goes on
                 job["lines"].append(f"failed: {err}")
@@ -77,6 +77,9 @@ def card(name: str, path: str, registered: bool, job) -> dict:
     except subprocess.CalledProcessError:
         c["head"] = ""
     c["base"] = base
+    entry = repos.for_path(str(root))
+    c["storage"] = storage.storage_of(root, entry)
+    c["scan"] = storage.scan_of(entry)
     summary = cli.cache_of(root) / "summary.json"
     if summary.exists() and (cli.cache_of(root) / "index.html").exists():
         c["summary"] = json.loads(summary.read_text(encoding="utf-8"))

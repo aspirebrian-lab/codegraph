@@ -2,6 +2,7 @@
 
     .codegraph/meta.json          format, base commit, languages, codegraph version
     .codegraph/graph/<group>.txt  one file per crate, package or folder
+    .codegraph/STATUS.md          what was scanned and when (see storage.py); not graph data
 
 A group file lists its source files, sorted; under each file one line per symbol, sorted,
 with tab-separated fields:
@@ -30,6 +31,7 @@ FORMAT = 1
 # symbol), and the next export after the merge writes them clean. GitHub folds them in reviews.
 ATTRIBUTES = "* merge=union linguist-generated=true\n"
 FOLDER = ".codegraph"
+STATUS = "STATUS.md"
 DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 
@@ -88,28 +90,38 @@ def group_file(group: str) -> str:
 
 def write(graph: Graph, repo: Path) -> dict:
     """Writes `.codegraph/` into the repository; returns what it wrote."""
+    return write_to(graph, repo / FOLDER)
+
+
+def write_to(graph: Graph, root: Path) -> dict:
+    """Writes the graph files into any folder (`.codegraph/`, or a local storage folder)."""
     files = render(graph)
-    folder = repo / FOLDER / "graph"
+    folder = root / "graph"
     folder.mkdir(parents=True, exist_ok=True)
     for rel, text in files.items():
-        _write_if_changed(repo / FOLDER / rel, text)
+        _write_if_changed(root / rel, text)
     for old in folder.glob("*.txt"):
         if "graph/" + old.name not in files:
             old.unlink()
-    size = sum(p.stat().st_size for p in (repo / FOLDER).rglob("*") if p.is_file())
+    size = sum(p.stat().st_size for p in root.rglob("*") if p.is_file())
     return {"files": len(files), "bytes": size, "nodes": len(graph.nodes)}
 
 
 def check(graph: Graph, repo: Path) -> list:
     """What differs between `.codegraph/` and the graph: a list of lines, empty when current.
     Names the source files whose symbols or links differ."""
+    return check_in(graph, repo / FOLDER)
+
+
+def check_in(graph: Graph, root: Path) -> list:
+    """`check` for any folder. STATUS.md is not graph data and never makes it stale."""
     want, problems = render(graph), []
     have = {}
-    if (repo / FOLDER).exists():
-        have = {p.relative_to(repo / FOLDER).as_posix(): p.read_bytes().decode("utf-8").replace("\r\n", "\n")
-                for p in (repo / FOLDER).rglob("*") if p.is_file()}
+    if root.exists():
+        have = {p.relative_to(root).as_posix(): p.read_bytes().decode("utf-8").replace("\r\n", "\n")
+                for p in root.rglob("*") if p.is_file() and p.name != STATUS}
     if not have:
-        return [f"no {FOLDER}/ yet: run `codegraph export`"]
+        return [f"no {root.name}/ yet: run `codegraph export`"]
     try:
         old_meta = json.loads(have.get("meta.json", "{}") or "{}")
     except ValueError:
@@ -200,7 +212,12 @@ def _write_if_changed(path: Path, text: str) -> None:
 
 def read(repo: Path):
     """(graph, meta) from `.codegraph/`, or (None, None) when there is none or it is too new."""
-    meta_file = repo / FOLDER / "meta.json"
+    return read_from(repo / FOLDER)
+
+
+def read_from(root: Path):
+    """`read` for any folder."""
+    meta_file = root / "meta.json"
     if not meta_file.exists():
         return None, None
     try:
@@ -211,7 +228,7 @@ def read(repo: Path):
         return None, meta
     g = Graph("", meta.get("base", ""), meta.get("commit", ""))
     by_key, pending = {}, []
-    for gf in sorted((repo / FOLDER / "graph").glob("*.txt")):
+    for gf in sorted((root / "graph").glob("*.txt")):
         group, path, lang, fid = "", "", "", None
         for raw in gf.read_bytes().decode("utf-8").replace("\r\n", "\n").split("\n"):
             if raw.startswith("group "):
