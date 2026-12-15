@@ -154,10 +154,11 @@ def make_handler(state: dict):
     return Handler
 
 
-def start(repo_arg, args, port: int = 0, open_browser: bool = True, ready=None) -> None:
-    """Serves until Ctrl+C. With a repository: builds it first and opens its graph."""
+def start(repo_arg, args, port: int = 0, open_browser: bool = True, ready=None, here: str = ".") -> None:
+    """Serves until Ctrl+C. With a repository: builds it first and opens its graph.
+    Without one, the repository around `here` is listed too."""
     extra, first = {}, "/"
-    root = cli.root_of(repo_arg) if repo_arg else (cli.root_of(".") if _in_git() else None)
+    root = cli.root_of(repo_arg) if repo_arg else (cli.root_of(here) if _in_git(here) else None)
     if root is not None:
         known = next((r["name"] for r in repos.load() if repos._same(r["path"], str(root))), None)
         name = known or root.name
@@ -180,5 +181,5 @@ def start(repo_arg, args, port: int = 0, open_browser: bool = True, ready=None) 
             pass
 
 
-def _in_git() -> bool:
-    return subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True).returncode == 0
+def _in_git(here: str) -> bool:
+    return subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=here, capture_output=True).returncode == 0

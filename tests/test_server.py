@@ -31,21 +31,23 @@ class StartPage(unittest.TestCase):
         cls.env.start()
         repos.add(str(repo.resolve()), keys=["SHP"])
         args = argparse.Namespace(base=None, depth=2, refresh=False, no_lsp=True)
-        started = threading.Event()
+        started, failed = threading.Event(), []
 
         def ready(srv, url):
             cls.srv, cls.port = srv, srv.server_address[1]
             started.set()
 
-        cls.thread = threading.Thread(target=server.start, args=(None, args),
-                                      kwargs={"open_browser": False, "ready": ready}, daemon=True)
-        cwd = os.getcwd()
-        os.chdir(base)  # not inside a repository: only the registered one is listed
-        try:
-            cls.thread.start()
-            started.wait(10)
-        finally:
-            os.chdir(cwd)
+        def run():
+            try:  # `here` is no repository: only the registered one is listed
+                server.start(None, args, open_browser=False, ready=ready, here=str(base))
+            except BaseException as err:  # noqa: BLE001
+                failed.append(err)
+                started.set()
+
+        threading.Thread(target=run, daemon=True).start()
+        if not started.wait(120) or failed:
+            cls.env.stop()
+            raise RuntimeError(f"the server did not start: {failed}")
 
     @classmethod
     def tearDownClass(cls):
