@@ -40,11 +40,26 @@ codegraph prime --key ABC < ticket.txt   # a short brief for one ticket
 The base branch is indexed once in its own git worktree and cached in `~/.cache/codegraph`
 (`CODEGRAPH_CACHE` changes that). Branches are compared with it on every run.
 
-For `prime --key`, map ticket prefixes to repositories in `~/.config/codegraph/repos.json`:
+### Your repositories
 
-```json
-{ "ABC": "/Users/me/code/app" }
+```bash
+codegraph add ~/code/app --key ABC   # register it, with the ticket prefix of its tickets
+codegraph repos                      # name, path, keys, base, last indexed commit, incoming branches
+codegraph node Server.start --repo app   # a registered name works wherever a path does
+codegraph remove app
 ```
+
+`prime --key ABC` picks the repository from this list. When two repositories share a prefix
+(one tracker team, several projects), give each its project and pass the ticket's project:
+
+```bash
+codegraph add ~/code/app --key ABC --project "App"
+codegraph add ~/code/site --key ABC --project "Website"
+codegraph prime --key ABC --project "Website" < ticket.txt
+```
+
+The list lives in `~/.config/codegraph/repos.json` (`CODEGRAPH_CONFIG` changes that). The first
+format, `{"ABC": "/path"}`, is still read and is rewritten on the next `add`.
 
 ## Languages
 

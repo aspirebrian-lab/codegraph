@@ -2,7 +2,7 @@
 """Compact context brief for one ticket: git state, the code the ticket is about, and
 the branches that touch it. Reads the ticket text on stdin.
 
-    echo "<title and description>" | codegraph prime [--repo PATH] [--key ASP] [--branch NAME]
+    echo "<title and description>" | codegraph prime [--repo PATH|NAME] [--key ASP] [--project P] [--branch NAME]
 
 Uses the codegraph cache (builds it once if missing, ~20 s). Output stays small:
 one fact per line, a handful of symbols, no file bodies.
@@ -10,7 +10,6 @@ one fact per line, a handful of symbols, no file bodies.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import subprocess
 import sys
@@ -18,11 +17,9 @@ from collections import Counter
 from pathlib import Path
 
 from . import branches as br
+from . import repos
 from .graph import Graph
 from .query import Q
-
-# Ticket prefixes and their repositories, e.g. {"ASP": "/path/to/repo"}.
-REPOS = Path.home() / ".config" / "codegraph" / "repos.json"
 
 STOP = set("""a an the and or of to in on for with without by from at as is are be been it its this that
 these those when then than but not no yes so if do does did done can could should would will must may
@@ -63,17 +60,20 @@ def main(argv=None) -> None:
     from .__main__ import locate
 
     p = argparse.ArgumentParser(prog="codegraph prime")
-    p.add_argument("--repo")
-    p.add_argument("--key", help="ticket prefix, e.g. ASP, to pick the repo from repos.json")
+    p.add_argument("--repo", help="path or registered name")
+    p.add_argument("--key", help="ticket prefix, e.g. ASP, to pick the repo from `codegraph repos`")
+    p.add_argument("--project", help="the ticket's project, when several repositories share the prefix")
     p.add_argument("--branch", help="branch name the ticket suggests")
     p.add_argument("--symbols", type=int, default=8)
     a = p.parse_args(argv)
     text = sys.stdin.read()
 
     repo = a.repo
-    mapping = REPOS
-    if not repo and a.key and mapping.exists():
-        repo = json.loads(mapping.read_text(encoding="utf-8")).get(a.key.upper())
+    if not repo and a.key:
+        try:
+            repo = repos.by_key(a.key, a.project)
+        except ValueError as err:
+            sys.exit(str(err))
     repo = repo or "."
     root, cache, base, commit = locate(repo)
 

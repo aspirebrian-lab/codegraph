@@ -10,12 +10,14 @@ Goal: after `/clear`, get enough context to work on one ticket for ~1–2k token
 
 ## Steps
 
-1. **Ticket.** If the argument looks like a ticket id (`ABC-123`), fetch it with the Linear `get_issue` tool: fields `title`, `description`, `status`, `gitBranchName`, `labels`, and `relations` (`includeRelations: true`). Load the Linear tool with ToolSearch first if needed. If the argument is free text, that text is the ticket.
-2. **Brief.** Pipe the title and description into the script. Pass `--key` with the ticket prefix (the repo is looked up in `~/.config/codegraph/repos.json`), or `--repo` when the user is in a repo or names one, and `--branch` with the ticket's `gitBranchName`:
+1. **Ticket.** If the argument looks like a ticket id (`ABC-123`), fetch it with the Linear `get_issue` tool: fields `title`, `description`, `status`, `gitBranchName`, `project`, `labels`, and `relations` (`includeRelations: true`). Load the Linear tool with ToolSearch first if needed. If the argument is free text, that text is the ticket.
+2. **Brief.** Pipe the title and description into the script. Pass `--key` with the ticket prefix and `--project` with the ticket's project (the repo is picked from `codegraph repos`), or `--repo` with a path or registered name when the user is in a repo or names one, and `--branch` with the ticket's `gitBranchName`:
 
    ```bash
-   printf '%s\n\n%s' "<title>" "<description>" | codegraph prime --key ASP --branch "<gitBranchName>"
+   printf '%s\n\n%s' "<title>" "<description>" | codegraph prime --key ASP --project "<project>" --branch "<gitBranchName>"
    ```
+
+   If it says the prefix has no repository, or that several share it, tell the user the `codegraph add` line it suggests; do not guess a repo.
 
    It prints: repo and branch state, uncommitted files, recent commits, the matching symbols with `path:line`, who uses them and what they use, and open branches that touch the same files. It builds the code graph once if it is missing (~20 s).
 3. **Do not read whole files yet.** Pull more only when needed: `codegraph node <name> --body`, `impact <name>`, `branch <name>` (see the codegraph skill).
@@ -28,6 +30,6 @@ Goal: after `/clear`, get enough context to work on one ticket for ~1–2k token
 
 ## Notes
 
-- A new repo prefix: add `"KEY": "/abs/path/to/repo"` to `~/.config/codegraph/repos.json`.
+- A new repo: `codegraph add <path> --key KEY` (add `--project "<name>"` when another repo uses the same prefix).
 - When no symbol matches, the ticket is probably about new code: say so and use `codegraph find` with a few likely words.
 - The graph describes the base branch (`main`); code that only exists on the current branch must be read directly.
