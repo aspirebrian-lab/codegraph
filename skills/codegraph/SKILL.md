@@ -18,7 +18,7 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 | What is this repo, its parts, its branches | `codegraph overview` | ~25 lines |
 | Where is X defined | `codegraph find <fragment> [--kind function]` | 1 line per match |
 | What X is, who uses it, what it uses | `codegraph node <name or path:line>` | ~30 lines |
-| …and its source (from the base) | `codegraph node <name> --body` | + body |
+| …and its source | `codegraph node <name> --body` | + body |
 | What breaks if X changes | `codegraph impact <name> [--depth 2]` | grouped per file |
 | What a branch changes and affects | `codegraph branch <name or fragment>` | per file + hops |
 
@@ -28,7 +28,7 @@ Rules that keep tokens low:
 - Through the ticket flow: (1) once the goal is clear, ask the graph (`/codegraph:prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, update the status file: storage repo `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
 - `codegraph claude-md [--write]` puts these rules in the repo's CLAUDE.md.
 - If a command says there is no graph yet, build it once (below, ~1 min); it is cached per base commit.
-- The graph describes the base branch. For code that only exists on the current branch, read the file.
+- The graph describes the base branch. When the checked-out branch is scanned too (scan auto, or `codegraph refresh`), `find`, `node` and `impact` read that one and start with `(branch ...)`; `--base main` asks the base. Without that line, or for uncommitted code, read the file.
 
 ## For the user: the interactive page
 

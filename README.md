@@ -184,7 +184,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `codegraph branch <name>` | what a branch changes and affects |
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |
 | `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
-| `codegraph refresh [repo]` | scan again (storage local: also writes the status file) |
+| `codegraph refresh [repo]` | fetch and scan what changed (storage local: also writes the status file) |
 | `codegraph export [--check] [--workflow]` | write or check `.codegraph/`; add the GitHub Action |
 | `codegraph claude-md [--write]` | the rules block for `CLAUDE.md` |
 | `codegraph add` / `remove` / `repos` | the list of repositories |
@@ -239,7 +239,7 @@ else `local`; `scan` is `manual`.
 
 ```bash
 codegraph add ~/code/app --storage local --scan manual   # also changes an existing entry
-codegraph refresh app        # scan the base; storage local: write the graph and STATUS.md (-v: progress)
+codegraph refresh app        # fetch, scan what changed; storage local: write the graph and STATUS.md (-v: progress)
                              # storage repo: .codegraph/ is only written by `codegraph export` and GitHub
 ```
 
@@ -248,6 +248,24 @@ Switching `--storage` moves the files and prints what to commit (`git add .codeg
 last scan, languages, size, incoming branches, notes (a missing tool) and when it was scanned.
 Every command, the page and `prime` read the graph from the storage, with the same fast path
 (no source changed since its commit: no indexing).
+
+### The graph follows Claude's work
+
+The plugin has hooks that run `codegraph refresh --auto` in the background, without output:
+
+- after Claude runs `git commit`, `push`, `merge` or `pull`, or `gh pr merge`;
+- after Claude sets a Linear ticket to Done;
+- when a session starts, also after `/clear`.
+
+They fetch and do only what is needed, for the repository of the session (or, in a folder with
+several repositories, the registered ones below it). With scan `auto` a moved base is indexed
+again; with `manual` only the incoming branches are updated. A repository that was never scanned
+is left alone. The last run is in `auto.log` in the repository's cache folder.
+
+With scan `auto`, or after `codegraph refresh`, the checked-out branch gets a graph of its own.
+`find`, `node` and `impact` read it and say so on the first line; `--base main` asks the base.
+
+`CODEGRAPH_AUTO=0` in the environment turns the hooks off.
 
 ### Your repositories
 

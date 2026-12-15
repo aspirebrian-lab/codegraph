@@ -36,4 +36,4 @@ Before changing code: `codegraph impact <symbol>` on what changes, and name what
 
 - A new repo: `codegraph add <path> --key KEY` (add `--project "<name>"` when another repo uses the same prefix).
 - When no symbol matches, the ticket is probably about new code: say so and use `codegraph find` with a few likely words.
-- The graph describes the base branch (`main`); code that only exists on the current branch must be read directly.
+- The graph describes the base branch (`main`). `find`, `node` and `impact` read the graph of the checked-out branch when its last commit is scanned (scan auto); the first line then says `(branch ...)`. Uncommitted code must be read directly.

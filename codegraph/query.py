@@ -207,13 +207,22 @@ def run(argv, locate) -> None:
     p.add_argument("--body", action="store_true")
     a = p.parse_args(argv)
     repo, cache, base, commit = locate(a.repo, a.base)
-    stored = cached(cache, commit)
+    stored, folder = cached(cache, commit), cache
+    if a.base is None and a.command in ("find", "node", "impact"):
+        from .__main__ import head_of
+        head = head_of(repo, cache)
+        if head and cached(head[2], head[1]).exists():  # only of this very commit, never an older one
+            print(f"(branch {head[0]} @ {head[1][:7]}; for the base: --base {base})")
+            base, folder = head[0], head[2]
+            stored = cached(folder, head[1])
+        elif head:
+            print(f"(base {base}; branch {head[0]} is not scanned yet: `codegraph refresh` does it)")
     if not stored.exists():
         print(f"no graph for {base} @ {commit[:7]} yet: run `codegraph {repo}` first (takes ~1 min)")
         sys.exit(1)
     g = Graph.load(str(stored))
     g.base = base
-    q = Q(g, str(repo), cache / "base", a.limit)
+    q = Q(g, str(repo), folder / "base", a.limit)
     if a.command == "overview":
         q.overview()
     elif not a.target:

@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, export, files, indexers, javascript, loads, marteko, python, query, repos, rust, storage
+from . import branches, export, files, indexers, javascript, live, loads, marteko, python, query, repos, rust, storage
 from .graph import READS, Graph, cached
 
 HERE = Path(__file__).parent
@@ -105,7 +105,7 @@ def _rust(graph, wt, cache, args):
     if not analyzer:
         log("  rust: rust-analyzer not found (rustup component add rust-analyzer); skipped")
         return False
-    env = dict(os.environ, CARGO_TARGET_DIR=str(cache / "target"),
+    env = dict(os.environ, CARGO_TARGET_DIR=str(getattr(args, "target", None) or cache / "target"),
                PATH=os.pathsep.join([os.environ.get("PATH", ""), str(Path(analyzer).parent)]))  # it runs cargo
     out = cache / "rust.scip"
     log("  rust: rust-analyzer scip ...")
@@ -246,7 +246,7 @@ codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--workflow y
 codegraph doctor                         check every repository in the list
 codegraph claude-md [repo] [--storage S] [--scan M] [--write]   the rules block for CLAUDE.md (diff; --write saves)
 codegraph export [repo]                  write the base's graph into <repo>/.codegraph/ to commit
-codegraph refresh [repo] [-v]            scan the base and write the graph to the repository's storage
+codegraph refresh [repo] [-v] [--offline]   fetch, scan what changed and write the graph to the repository's storage
 codegraph add [path] [--key ASP] [--project P] [--storage repo|local] [--scan auto|manual] | remove <name> | repos
                                          the list of repositories (storage: .codegraph/ in the repo, or only here)
   (a registered name works wherever a path does: `codegraph node X --repo marteko`)"""
@@ -464,7 +464,8 @@ def refresh(repo_arg: str, base_arg=None, depth: int = 3, force: bool = False, n
 
 
 def refresh_command(argv) -> None:
-    """codegraph refresh [repo|name]: scan, then write the graph to the repository's storage."""
+    """codegraph refresh [repo|name]: fetch, scan what changed, then write the graph to the
+    repository's storage. With --auto (the plugin's hooks): no output, and as the scan mode says."""
     p = argparse.ArgumentParser(prog="codegraph refresh", description=refresh_command.__doc__)
     p.add_argument("repo", nargs="?", default=".")
     p.add_argument("--base")
@@ -472,10 +473,21 @@ def refresh_command(argv) -> None:
     p.add_argument("--force", action="store_true", help="index again, even if cached")
     p.add_argument("--no-lsp", action="store_true")
     p.add_argument("-v", "--verbose", action="store_true", help="show the progress lines")
+    p.add_argument("--offline", action="store_true", help="do not `git fetch` first")
+    p.add_argument("--auto", action="store_true",
+                   help="say nothing, do only what is needed; scan manual: only the branches")
     a = p.parse_args(argv)
+    if a.auto:
+        live.catch_up(root_of(a.repo), a.depth, a.no_lsp)
+        return
     _progress.quiet = not a.verbose
+    root = root_of(a.repo)
     try:
-        summary, entry, folder = refresh(a.repo, a.base, a.depth, a.force, a.no_lsp)
+        with live.alone(cache_of(root)):
+            if not a.offline:
+                live.fetch(root)
+            summary, entry, folder = refresh(a.repo, a.base, a.depth, a.force, a.no_lsp)
+            index_head(root, a.no_lsp, a.force)
     finally:
         _progress.quiet = False
     repo = Path(summary["path"])
@@ -485,6 +497,36 @@ def refresh_command(argv) -> None:
           f"{len(summary['branches'])} incoming branch(es) · base {summary['base']} @ {summary['commit'][:7]} · "
           f"storage {kind} ({folder})" + (f" · {notes} note(s), see STATUS.md" if notes else "")
           + (" · .codegraph/ unchanged: `codegraph export` updates it" if kind == "repo" else ""))
+
+
+def head_of(repo: Path, cache: Path):
+    """(name, commit, cache folder) of the checked-out branch when it has commits the base
+    lacks, else None. Its graph is kept apart from the base's: find, node and impact read it."""
+    if subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", default_base(repo)], cwd=repo,
+                      capture_output=True).returncode == 0:
+        return None
+    try:
+        return git(repo, "rev-parse", "--abbrev-ref", "HEAD"), git(repo, "rev-parse", "HEAD"), cache / "head"
+    except subprocess.CalledProcessError:  # no commit yet
+        return None
+
+
+def index_head(repo: Path, no_lsp: bool = False, force: bool = False) -> None:
+    """Indexes the checked-out branch, unless its last commit already is (force: also then)."""
+    found = head_of(repo, cache_of(repo))
+    if found is None:
+        return
+    name, commit, cache = found
+    stored = cached(cache, commit)
+    if stored.exists() and not force:
+        return
+    cache.mkdir(parents=True, exist_ok=True)
+    args = argparse.Namespace(repo=str(repo), no_lsp=no_lsp, target=cache.parent / "target")
+    graph = index_base(repo, cache, name, commit, args, force)
+    graph.save(str(stored))
+    for old in cache.glob("graph*.json"):
+        if old != stored:
+            old.unlink(missing_ok=True)
 
 
 def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
