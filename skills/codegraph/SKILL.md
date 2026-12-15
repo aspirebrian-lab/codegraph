@@ -7,7 +7,7 @@ description: Local code graph of a git repository (functions, types, files, who 
 
 Indexes the **base branch** (`origin/HEAD`, else `main`/`master`) in its own git worktree, so line numbers match `git diff base...branch`. Branches are laid over it.
 
-Needs the `codegraph` command (`pipx install git+https://github.com/aspirebrian-lab/codegraph`). If it is missing, tell the user that line.
+The `codegraph` command comes with the plugin (its `bin/` is on your shell's PATH). Outside Claude Code: `pipx install git+https://github.com/aspirebrian-lab/codegraph`.
 
 ## For you (the model): ask the graph, then read only what you need
 
@@ -25,7 +25,7 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 Rules that keep tokens low:
 - Start with `find` or `node`, not with reading whole files. Use `--body` instead of opening a file when you only need one function.
 - An ambiguous name returns `path:line` handles: pass one back as the target.
-- Through the ticket flow: (1) once the goal is clear, ask the graph (`/prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, update the status file: storage repo `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
+- Through the ticket flow: (1) once the goal is clear, ask the graph (`/codegraph:prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, update the status file: storage repo `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
 - `codegraph claude-md [--write]` puts these rules in the repo's CLAUDE.md.
 - If a command says there is no graph yet, build it once (below, ~1 min); it is cached per base commit.
 - The graph describes the base branch. For code that only exists on the current branch, read the file.
@@ -37,7 +37,7 @@ codegraph [repo] [--base main] [--depth 3] [--refresh] [--no-lsp] [--open]
 ```
 
 - Builds or reuses the graph, prints the path of a self-contained `index.html` (in `~/.cache/codegraph/<repo>-<hash>/`). Progress on stderr.
-- `codegraph --open` (no repo) serves the **start page** on `127.0.0.1` only: one card per registered repository (base and commit, size, languages, incoming branches with changed/affected counts, warnings such as a missing `rust-analyzer`), a button to index one or index it again, and a click opens its graph with a way back. `codegraph <repo> --open` builds that repo first and opens its graph on the same server. `--port N` picks the port; in Claude's Browser pane open the printed address.
+- `/codegraph:open` starts it for the user. `codegraph --open` (no repo) serves the **start page** on `127.0.0.1` only: one card per registered repository (base and commit, size, languages, incoming branches with changed/affected counts, warnings such as a missing `rust-analyzer`), a button to index one or index it again, and a click opens its graph with a way back. `codegraph <repo> --open` builds that repo first and opens its graph on the same server. `--port N` picks the port; in Claude's Browser pane open the printed address.
 - Page: clusters per file coloured per crate/app; legend chips toggle groups (Alt-click = only that one) and can be filtered; **Incoming work** cards: hover = changed (orange) and affected up to 1–3 hops (pink), click keeps it; hover a node for details, impact and the branches that touch it; `/` searches, Escape clears.
 
 ## `.codegraph/` in the repository

@@ -10,7 +10,7 @@ Goal: get one repository into codegraph with at most four questions. Talk to the
 
 ## Steps
 
-1. **The command.** Run `codegraph --version`. If it is missing, ask once ("Install the `codegraph` command with pipx?"). On yes: `pipx install git+https://github.com/aspirebrian-lab/codegraph`. No pipx: offer `python3 -m pip install --user git+https://github.com/aspirebrian-lab/codegraph`.
+1. **The command.** `codegraph` comes with this plugin: its `bin/` is on your shell's PATH, so nothing needs installing. Run `codegraph --version`; if it fails, Python 3.9+ is missing: tell the user to install it from python.org.
 2. **Look first.** Run `codegraph setup [repo] --json` (nothing given means this folder). It changes nothing except registering a repository whose status file already exists. Read: `taken_over` (a status file was found and is used, no questions), `status` (`current` or stale with `stale` files), `needs` (what you must ask), `workflow` (`on`, `off`, `offered` or `n/a`), `tools` (those with `ok: false` have a `hint`: tell the user, one line each), `proposed_key`, `claude_md_diff`.
 3. **Ask, with AskUserQuestion, only what is open (max four):**
    - storage, when `needs` has it: `repo` (the status file `.codegraph/` is committed, travels with git; recommended for a team) or `local` (stays on this machine, in `~/.codegraph/<name>/`);
