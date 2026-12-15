@@ -25,6 +25,48 @@ group tests
 
 @tests/fixtures/scip/price.ts.txt	files	2wth2j
 
+@tests/test_auto.py	python	e1zsp3		am89f8
+ 0btj23	function	272-273	Plugin.test_powershell()	py:.:Plugin.test_powershell	eprr3h	ckkufj
+ 16yfjp	function	256-258	Plugin.sh()	py:.:Plugin.sh	eprr3h
+ 2qnhru	function	192-194	Hook.landed()	py:.:Hook.landed	71atd0
+ 40i0nf	function	164-168	Trigger.test_commands_that_land_work()	py:.:Trigger.test_commands_that_land_work	ru8yhw	4t94wu
+ 45l1x6	function	175-179	Trigger.test_a_finished_ticket()	py:.:Trigger.test_a_finished_ticket	ru8yhw	4t94wu
+ 4nyjln	function	216-221	Hook.test_session_start_and_what_is_ignored()	py:.:Hook.test_session_start_and_what_is_ignored	71atd0	2qnhru gsvldh
+ 5vyr44	function	91-99	CatchUp.test_two_at_once_wait_for_each_other()	py:.:CatchUp.test_two_at_once_wait_for_each_other	vo0g6m	677xti bgtngf	a2kftw
+ 71atd0	class	182-221	Hook	py:.:Hook			r3u2jw
+ 880pqx	function	42-46	Auto.auto()	py:.:Auto.auto	r3u2jw	1327s0
+ asxwfz	function	36-40	Auto.ask()	py:.:Auto.ask	r3u2jw	0ix2wq	3t1mka
+ azeh73	function	50-53	CatchUp.test_a_commit_on_the_base_is_seen_and_nothing_is_printed()	py:.:CatchUp.test_a_commit_on_the_base_is_seen_and_nothing_is_printed	vo0g6m	880pqx asxwfz ky6g96
+ bx1yq0	function	152-160	CheckedOutBranch.test_the_next_commit_replaces_the_graph_of_the_last_one()	py:.:CheckedOutBranch.test_the_next_commit_replaces_the_graph_of_the_last_one	elb10l	677xti 880pqx asxwfz ky6g96
+ ci68sf	function	204-209	Hook.test_a_repository_named_by_a_relative_path()	py:.:Hook.test_a_repository_named_by_a_relative_path	71atd0	2qnhru gsvldh
+ ckkufj	function	237-254	Plugin.through()	py:.:Plugin.through	eprr3h	677xti asxwfz bgtngf cspip1 ky6g96 xkec72
+ cpro6n	function	55-58	CatchUp.test_nothing_changed_means_no_work()	py:.:CatchUp.test_nothing_changed_means_no_work	vo0g6m	880pqx	ph5kmi
+ cr6moo	function	74-89	CatchUp.test_refresh_fetches_what_was_merged_elsewhere()	py:.:CatchUp.test_refresh_fetches_what_was_merged_elsewhere	vo0g6m	asxwfz r0d5jv xkec72
+ crn5ug	function	144-150	CheckedOutBranch.test_force_indexes_the_branch_again_too()	py:.:CheckedOutBranch.test_force_indexes_the_branch_again_too	elb10l	677xti 880pqx r0d5jv
+ cspip1	function	227-229	Plugin.handlers()	py:.:Plugin.handlers	eprr3h		m0aqfl?
+ dltihj	function	260-261	Plugin.test_sh()	py:.:Plugin.test_sh	eprr3h	16yfjp ckkufj
+ elb10l	class	121-160	CheckedOutBranch	py:.:CheckedOutBranch			r3u2jw
+ eprr3h	class	224-273	Plugin	py:.:Plugin			r3u2jw	The command in hooks.json as Claude Code runs it: through a shell, with the JSON on stdin.
+ fgilzu	function	263-269	Plugin.test_the_command_never_runs_files_of_the_folder_it_is_used_in()	py:.:Plugin.test_the_command_never_runs_files_of_the_folder_it_is_used_in	eprr3h	16yfjp	0y9oxx?
+ g50c09	function	231-235	Plugin.test_every_handler_runs_in_the_background()	py:.:Plugin.test_every_handler_runs_in_the_background	eprr3h	cspip1
+ gefs4t	function	101-112	CatchUp.test_a_killed_scan_does_not_block_the_next()	py:.:CatchUp.test_a_killed_scan_does_not_block_the_next	vo0g6m	677xti bgtngf	a2kftw
+ gsvldh	function	183-190	Hook.run_hook()	py:.:Hook.run_hook	71atd0	c4sfsk	7ft2w6
+ ichi9d	function	127-135	CheckedOutBranch.test_a_commit_on_a_branch_is_seen()	py:.:CheckedOutBranch.test_a_commit_on_a_branch_is_seen	elb10l	880pqx asxwfz
+ iveg07	function	114-118	CatchUp.test_a_failure_is_quiet_and_kept_in_the_log()	py:.:CatchUp.test_a_failure_is_quiet_and_kept_in_the_log	vo0g6m	677xti 880pqx ky6g96	ph5kmi
+ ky6g96	function	31-34	Auto.commit()	py:.:Auto.commit	r3u2jw	xkec72
+ llwol7	function	23-26	Auto.setUp()	py:.:Auto.setUp	r3u2jw	dffd4n htpb9e r0d5jv
+ mmnvfh	function	211-214	Hook.test_a_linked_worktree_means_its_main_repository()	py:.:Hook.test_a_linked_worktree_means_its_main_repository	71atd0	2qnhru gsvldh xkec72
+ ph8ez2	function	69-72	CatchUp.test_a_repository_never_indexed_is_left_alone()	py:.:CatchUp.test_a_repository_never_indexed_is_left_alone	vo0g6m	677xti 880pqx	ph5kmi
+ r3u2jw	class	22-46	Auto	py:.:Auto			am89f8
+ ru8yhw	class	163-179	Trigger	py:.:Trigger
+ twbjn7	function	196-202	Hook.test_finds_the_repository()	py:.:Hook.test_finds_the_repository	71atd0	2qnhru gsvldh
+ vo0g6m	class	49-118	CatchUp	py:.:CatchUp			r3u2jw
+ von0ym	function	170-173	Trigger.test_commands_that_do_not()	py:.:Trigger.test_commands_that_do_not	ru8yhw	4t94wu
+ xhdg5g	function	137-142	CheckedOutBranch.test_the_base_stays_reachable_and_comes_back()	py:.:CheckedOutBranch.test_the_base_stays_reachable_and_comes_back	elb10l	880pqx asxwfz xkec72
+ xkec72	function	28-29	Auto.git()	py:.:Auto.git	r3u2jw
+ xxmvjv	function	122-125	CheckedOutBranch.setUp()	py:.:CheckedOutBranch.setUp	elb10l	ky6g96 llwol7 xkec72
+ ypul8d	function	60-67	CatchUp.test_scan_manual_lays_branches_but_never_indexes()	py:.:CatchUp.test_scan_manual_lays_branches_but_never_indexes	vo0g6m	677xti 880pqx dffd4n ky6g96 xkec72	ph5kmi
+
 @tests/test_base.py	python	bf1crs	x1noif
  0pxfy0	function	12-13	git()	py:.:git
  6aypqg	function	32-38	DefaultBase.merge_elsewhere()	py:.:DefaultBase.merge_elsewhere	h6q2un	0pxfy0		Someone merges a PR on GitHub; this clone only fetches.
