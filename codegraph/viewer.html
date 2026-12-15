@@ -281,7 +281,10 @@ function draw() {
         if (o.changed.has(i)) { col = "#ff9f43"; alpha = 1; r += 1.5; }
         else if (o.hit.has(i) && o.hit.get(i) <= depth) { col = hopColor(o.hit.get(i)); alpha = 1; r += 0.6; }
       }
-      if (o.near && o.near.has(i)) { alpha = 1; if (i === o.focus) { col = "#fff"; r += 2; } }
+      if (o.near && o.near.has(i)) {  // a pinned node keeps its branch colour; the ring marks it
+        alpha = 1;
+        if (i === o.focus) { r += 2; if (!(o.changed && (o.changed.has(i) || o.hit.has(i)))) col = "#fff"; }
+      }
       if (i === o.peek) { alpha = 1; r += 1.5; }
     }
     if (match && !match.has(i)) alpha = Math.min(alpha, 0.08);
