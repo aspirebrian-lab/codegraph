@@ -283,7 +283,7 @@ function draw() {
       }
       if (o.near && o.near.has(i)) {  // a pinned node keeps its branch colour; the ring marks it
         alpha = 1;
-        if (i === o.focus) { r += 2; if (!(o.changed && (o.changed.has(i) || o.hit.has(i)))) col = "#fff"; }
+        if (i === o.focus) { r += 2; if (!(o.changed && (o.changed.has(i) || o.hit.get(i) <= depth))) col = "#fff"; }
       }
       if (i === o.peek) { alpha = 1; r += 1.5; }
     }
