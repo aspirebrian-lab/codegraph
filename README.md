@@ -9,7 +9,7 @@ lines instead of whole files.
 
 - Runs on your machine. No server, no account. Needs Python 3.9+ and git, nothing else.
 - Works as a Claude Code plugin (commands like `/codegraph:setup`) and as a plain `codegraph` command.
-- Every file counts: Rust, Python, Marteko and JavaScript/TypeScript in detail, any other file as a whole.
+- Every file counts: Rust, C#, TypeScript, JavaScript, Python and Marteko in detail, any other file as a whole.
 
 ![The graph of a repository: each dot is a function, type or file, coloured by package](docs/graph-overview.png)
 
@@ -285,15 +285,19 @@ in `repos.json`, else storage `repo` when `.codegraph/` exists (otherwise `local
 |---|---|---|
 | Rust | `rust-analyzer scip` | `rustup component add rust-analyzer` |
 | Marteko `.mko` | the layout, and `marteko lsp` for uses | `marteko` on PATH, or `CODEGRAPH_MARTEKO` |
-| Python | Python's own `ast`: imports, `self`, annotations | nothing |
-| JavaScript, TypeScript | by name: functions, classes and calls, also in `<script>` blocks of HTML | nothing |
+| C# | `scip-dotnet` on your solution | `dotnet tool install --global scip-dotnet` |
+| TypeScript, and JavaScript in a project with a `tsconfig.json` | `scip-typescript` | `npm install -g @sourcegraph/scip-typescript`; without it, by name |
+| Other JavaScript | by name: functions, classes and calls, also in `<script>` blocks of HTML | nothing |
+| Python | Python's own `ast`: imports, `self`, annotations | nothing; with `npm install -g @sourcegraph/scip-python` more exact links |
 | every other text file | a file node: a branch that changes it shows it | nothing |
 
 Code that names a file of the repository (`"viewer.html"`) links to it, found by name: change the
 file and that code shows as affected. `codegraph doctor` says what covers each language.
 
-A language with a SCIP indexer (TypeScript, Python, Java, C#, Go ...) can reuse
-`rust.from_scip`. A language with only a language server can follow `marteko.py`.
+`scip-dotnet` runs `dotnet restore` and loads your projects. A project that loads with errors
+on this machine (WPF on a Mac) is named in a note: links in it can be missing.
+
+Another language with a SCIP indexer (Java, Go, ...) can reuse `indexers.add`. A language with only a language server can follow `marteko.py`.
 Register a new one in `codegraph/__main__.py` with `@adapter(name, detect)`.
 
 ## Develop

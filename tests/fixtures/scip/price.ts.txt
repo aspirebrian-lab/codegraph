@@ -1,0 +1,4 @@
+export interface Priced { cost: number }
+export function price(name: string): number {
+  return name.length;
+}

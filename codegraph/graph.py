@@ -12,8 +12,9 @@ from dataclasses import dataclass, field, asdict
 
 
 # What the adapters put in a graph. Raise it when they find more, so graphs made before are
-# built again: 2 = file nodes for every text file, JavaScript, links to the files code names.
-READS = 2
+# built again: 2 = file nodes for every text file, JavaScript, links to the files code names;
+# 3 = C#, TypeScript and Python with their SCIP indexers.
+READS = 3
 
 
 def cached(cache, commit: str):

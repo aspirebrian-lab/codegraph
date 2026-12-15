@@ -21,13 +21,13 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import export, files, marteko, repos
+from . import export, files, indexers, marteko, repos
 from .graph import READS, cached
 
 INSTALL = ("comes with the Claude Code plugin (/plugin install codegraph@codegraph); "
            "without Claude Code: pipx install git+https://github.com/aspirebrian-lab/codegraph")
 WORKFLOW = Path(".github") / "workflows" / "codegraph.yml"
-SOURCE_SUFFIXES = (".py", ".rs", ".mko", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".html", ".htm")
+SOURCE_SUFFIXES = (".py", ".rs", ".mko", ".cs", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".html", ".htm")
 
 
 def _cli():
@@ -50,7 +50,8 @@ def languages(repo: Path) -> list:
 
 
 def tools(repo: Path, langs) -> list:
-    """[{name, ok, hint}]: git, Python, the codegraph command, and the tools the languages need."""
+    """[{name, ok, hint, optional}]: git, Python, the codegraph command, and the tools the languages
+    need. `optional`: the language works without it, with fewer exact links."""
     out = [
         {"name": "git", "ok": bool(shutil.which("git")), "hint": "install git: https://git-scm.com/downloads"},
         {"name": "python", "ok": sys.version_info >= (3, 9), "hint": "install Python 3.9 or newer"},
@@ -62,6 +63,11 @@ def tools(repo: Path, langs) -> list:
     if "marteko" in langs:
         out.append({"name": "marteko", "ok": bool(marteko.find_server(repo)),
                     "hint": "put a `marteko` on PATH, or set CODEGRAPH_MARTEKO to its path"})
+    for lang, tool in (("csharp", "scip-dotnet"), ("typescript", "scip-typescript"), ("python", "scip-python")):
+        if lang in langs:
+            out.append({"name": tool, "ok": bool(indexers.find(tool)), "hint": indexers.INSTALL[tool]})
+    for t in out:
+        t["optional"] = t["name"] in ("scip-typescript", "scip-python")
     return out
 
 
@@ -171,14 +177,16 @@ def doctor_block(entry: dict) -> list:
     except (SystemExit, subprocess.CalledProcessError, OSError):
         return [head, "  missing: the folder is gone or is no git repository"]
     s = inspect(repo, entry)
-    missing = [f"{t['name']} ({t['hint']})" for t in s["tools"] if not t["ok"]]
+    missing = [f"{t['name']} ({t['hint']})" for t in s["tools"] if not t["ok"] and not t["optional"]]
+    extra = [f"{t['name']} ({t['hint']})" for t in s["tools"] if not t["ok"] and t["optional"]]
     status = {"current": "current", "missing": "missing: `codegraph setup`"}.get(
         s["status"], (f"{s['stale']} files stale" if s["stale"] else "out of date") + f": run `codegraph " + ("refresh" if s["storage"] == "local" else "export") + "`")
     lines = [head,
              f"  storage   {s['storage'] or 'none yet'}",
              f"  scan      {s['scan']}",
              "  languages " + (", ".join(s["coverage"]) or "none found"),
-             "  tools     " + ("; ".join(["missing " + m for m in missing]) if missing else "all there"),
+             "  tools     " + ("; ".join(["missing " + m for m in missing]) if missing else "all there")
+             + ("; optional, for exact links: " + "; ".join(extra) if extra else ""),
              f"  status    {status}"]
     if s["storage"] in (None, "repo"):
         lines.append("  workflow  " + ("on: GitHub keeps .codegraph/ current after merges" if s["workflow"] else

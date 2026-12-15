@@ -1,15 +1,15 @@
 """`codegraph export --workflow`: a GitHub Actions workflow that keeps `.codegraph/` current.
 
 After every push to the base branch it exports the graph and commits `.codegraph/` when it
-changed. The steps depend on the languages in the repository: rust-analyzer for Rust, the
-Marteko server for Marteko (built from the repository when it holds Marteko itself).
+changed. The steps depend on the languages in the repository: rust-analyzer for Rust, the SCIP
+indexers for C#, TypeScript and Python, the Marteko server for Marteko (built from the repository when it holds Marteko itself).
 """
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-from . import marteko, python
+from . import indexers, marteko, python
 
 SOURCE = "github.com/aspirebrian-lab/codegraph"
 
@@ -24,8 +24,10 @@ def _has_crate(repo: Path, name: str) -> bool:
 def text(repo: Path, base: str = "main") -> str:
     rust = (repo / "Cargo.toml").exists()
     mko = bool(marteko.files(repo))
+    cs, ts = bool(indexers.csharp_projects(repo)), bool(indexers.typescript_projects(repo))
     own = (repo / "codegraph" / "export.py").exists()  # this is codegraph itself
-    langs = [n for n, on in (("Rust", rust), ("Marteko", mko), ("Python", bool(python.files(repo)))) if on]
+    langs = [n for n, on in (("Rust", rust), ("Marteko", mko), ("Python", bool(python.files(repo))),
+                              ("C#", cs), ("TypeScript", ts)) if on]
 
     install = ("pip install ." if own else
                'pip install "git+https://' + SOURCE + '"')
@@ -40,6 +42,19 @@ def text(repo: Path, base: str = "main") -> str:
     if rust:
         steps.append("""      - name: Install rust-analyzer
         run: rustup component add rust-analyzer  # for the toolchain the repository uses""")
+    if cs:
+        version = ("global-json-file: global.json" if (repo / "global.json").exists() else 'dotnet-version: "10.0.x"')
+        steps.append(f"""      - uses: actions/setup-dotnet@v4
+        with:
+          {version}
+      - name: Install scip-dotnet (exact C# links)
+        run: |
+          {indexers.INSTALL["scip-dotnet"]}
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH\"""")
+    npm = [t for t, on in (("scip-typescript", ts), ("scip-python", bool(python.files(repo)))) if on]
+    if npm:
+        steps.append(f"""      - name: Install {" and ".join(npm)} (exact links)
+        run: npm install -g {" ".join("@sourcegraph/" + t for t in npm)}""")
     if mko and _has_crate(repo, "marteko"):
         steps.append("""      - name: Build the Marteko server (exact Marteko links)
         run: cargo build --bin marteko""")

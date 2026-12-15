@@ -16,11 +16,12 @@ LANG = "files"
 SKIP_DIRS = {".git", ".codegraph", "node_modules", "__pycache__", ".venv", "venv", "target"}
 MAX_BYTES = 2_000_000
 # What covers each kind of file, for `coverage`; the rest is `files` (file only).
-COVERED = {".py": "python", ".rs": "rust", ".mko": "marteko",
+COVERED = {".py": "python", ".rs": "rust", ".mko": "marteko", ".cs": "csharp",
            ".js": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".jsx": "javascript",
            ".html": "javascript", ".htm": "javascript", ".ts": "typescript", ".tsx": "typescript"}
 HOW = {"python": "ast", "rust": "rust-analyzer", "marteko": "language server",
-       "javascript": "by name", "typescript": "by name"}
+       "javascript": "by name", "typescript": "by name", "csharp": "file only"}
+COUNTED = ("by name", "file only")  # not exact: say how many files
 
 
 def tracked(repo: Path) -> list:
@@ -64,6 +65,15 @@ def build(graph: Graph, repo: Path, log=print) -> None:
 
 def coverage(repo: Path) -> list:
     """One line per language found: what reads it. `python (ast)`, `files (file only, 3 files)`."""
+    from . import indexers
+
+    how_now = dict(HOW)
+    if indexers.find("scip-dotnet") and indexers.csharp_projects(repo):
+        how_now["csharp"] = "scip-dotnet"
+    if indexers.find("scip-typescript") and indexers.typescript_projects(repo):
+        how_now["typescript"] = "scip-typescript"
+    if indexers.find("scip-python"):
+        how_now["python"] = "ast, scip-python"
     count, other = {}, 0
     for rel in tracked(repo):
         lang = COVERED.get(os.path.splitext(rel)[1].lower())
@@ -73,8 +83,8 @@ def coverage(repo: Path) -> list:
             other += 1
     lines = []
     for lang in sorted(count):
-        how = HOW[lang]
-        lines.append(f"{lang} ({how}, {count[lang]} files)" if how == "by name" else f"{lang} ({how})")
+        how = how_now[lang]
+        lines.append(f"{lang} ({how}, {count[lang]} files)" if how in COUNTED else f"{lang} ({how})")
     if other:
         lines.append(f"files (file only, {other} files)")
     return lines

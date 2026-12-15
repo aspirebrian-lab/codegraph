@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, export, files, javascript, loads, marteko, python, query, repos, rust, storage
+from . import branches, export, files, indexers, javascript, loads, marteko, python, query, repos, rust, storage
 from .graph import READS, Graph, cached
 
 HERE = Path(__file__).parent
@@ -125,7 +125,19 @@ def _marteko(graph, wt, cache, args):
 @adapter("python", lambda wt: bool(python.files(wt)))
 def _python(graph, wt, cache, args):
     python.build(graph, wt, log=log)
+    if not args.no_lsp:
+        indexers.python_links(graph, wt, cache, log=log)
     return True
+
+
+@adapter("csharp", indexers.has_csharp)
+def _csharp(graph, wt, cache, args):
+    return not args.no_lsp and indexers.csharp(graph, wt, cache, log=log)
+
+
+@adapter("typescript", lambda wt: bool(indexers.typescript_projects(wt)))
+def _typescript(graph, wt, cache, args):
+    return not args.no_lsp and indexers.typescript(graph, wt, cache, log=log)
 
 
 @adapter("javascript", lambda wt: bool(javascript.files(wt)))
@@ -275,7 +287,7 @@ def main() -> None:
     p.add_argument("--base", help="branch to compare with (default: origin/HEAD, main or master)")
     p.add_argument("--depth", type=int, default=3, help="hops of impact to compute (default 3)")
     p.add_argument("--refresh", action="store_true", help="index the base again, even if cached")
-    p.add_argument("--no-lsp", action="store_true", help="link Marteko by name only")
+    p.add_argument("--no-lsp", action="store_true", help="skip the Marteko server and the SCIP indexers (faster, links by name)")
     p.add_argument("--out", help="where to write index.html (default: the cache folder)")
     p.add_argument("--open", action="store_true", help="serve the page on 127.0.0.1 and open it in the browser")
     p.add_argument("--port", type=int, default=0, help="port for --open (default: any free one)")

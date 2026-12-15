@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Generic;
+namespace Shop;
+
+/// <summary>Anything with a price.</summary>
+public interface IPriced
+{
+    decimal Price(int count);
+}
+
+public enum Size { Small, Large }
+
+public record Item(string Name, decimal Cost) : IPriced
+{
+    public decimal Price(int count)
+    {
+        var odd = $"{{ {(count > 1 ? "}" : "{")} }}" + @"c:\" + '"' + "\"}";
+        return odd.Length > 99 ? 0 : Cost * count;
+    }
+}
+
+public partial class Cart
+{
+    private readonly List<IPriced> _items = new();
+    public int Count { get; private set; } = 0;
+
+    public Cart()
+    {
+        Add(new Item("a", 1));
+    }
+
+    [Obsolete]
+    public void Add(IPriced item)
+    {
+        _items.Add(item);
+    }
+
+    public void Add(string name) =>
+        Add(new Item(name, 2));
+}

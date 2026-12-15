@@ -51,10 +51,14 @@ All adapters fill one model (`graph.py` in the codegraph package): nodes with a 
 | Language | How | Needs |
 |---|---|---|
 | Rust | `rust-analyzer scip` → SCIP (`rust.py`, `scip.py`) | `rustup component add rust-analyzer` |
-| Python | Python's own `ast` (`python.py`): imports, `self`, annotations; other calls by unique name | nothing |
+| C# | `scip-dotnet` on the solution (`indexers.py`); an interface method links to its implementations | `dotnet tool install --global scip-dotnet` |
+| TypeScript, JavaScript with a `tsconfig.json` | `scip-typescript` (`indexers.py`); without it by name (`javascript.py`) | `npm install -g @sourcegraph/scip-typescript` |
+| Python | Python's own `ast` (`python.py`): imports, `self`, annotations; other calls by unique name. `scip-python` adds exact links | nothing; optional `npm install -g @sourcegraph/scip-python` |
+| Other JavaScript, `<script>` in HTML | by name (`javascript.py`) | nothing |
+| Anything else | a file node; code that names the file links to it (`files.py`, `loads.py`) | nothing |
 | Marteko `.mko` | declarations from the layout; uses via `marteko lsp` go-to-definition (`marteko.py`, `lsp.py`) | `marteko` on PATH, `CODEGRAPH_MARTEKO`, or `target/*/marteko` in the repo |
 
-Add a language: with a SCIP indexer (TypeScript, Python, Java, C#, Go …) call `rust.from_scip(graph, path, lang=...)`; with only a language server, copy `marteko.py` and use `lsp.Client.definition`. Register it in the package's `__main__.py` with `@adapter(name, detect)`.
+Add a language: with a SCIP indexer (Java, Go …) call `indexers.add`; with only a language server, copy `marteko.py` and use `lsp.Client.definition`. Register it in the package's `__main__.py` with `@adapter(name, detect)`.
 
 ## Limits to mention when they matter
 
