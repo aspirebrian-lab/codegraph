@@ -1,0 +1,10 @@
+// A pen in the shop
+type Pen
+    Text name
+    Number price
+
+class PenRules
+function cheap
+input: Pen pen
+returns: Boolean
+    return pen price < 5

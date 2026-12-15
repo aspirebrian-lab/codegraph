@@ -1,0 +1,6 @@
+action BuyPen
+input: Pen pen
+uses: PenRules rules
+returns: Pen
+    in rules cheap with pen
+    return pen

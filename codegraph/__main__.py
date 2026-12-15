@@ -29,7 +29,8 @@ def log(msg: str) -> None:
 
 
 def git(repo, *args) -> str:
-    return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace").stdout.strip()
 
 
 def default_base(repo: Path) -> str:
@@ -110,6 +111,11 @@ codegraph prime [--key ASP] < ticket.txt                 a short brief for one t
 
 
 def main() -> None:
+    # Always UTF-8, also on Windows, where a pipe gets the old code page: the output is read
+    # by tools and AI models. A Windows console still shows it right (Python writes it as text).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) > 1 and sys.argv[1] in query.COMMANDS:
         query.run(sys.argv[1:], locate)
         return
@@ -125,6 +131,8 @@ def main() -> None:
     p.add_argument("--no-lsp", action="store_true", help="link Marteko by name only")
     p.add_argument("--out", help="where to write index.html (default: the cache folder)")
     p.add_argument("--open", action="store_true", help="serve the page on 127.0.0.1 and open it in the browser")
+    from . import __version__
+    p.add_argument("--version", action="version", version=f"codegraph {__version__}")
     args = p.parse_args()
 
     repo, cache, base, commit = locate(args.repo, args.base)
@@ -151,12 +159,12 @@ def main() -> None:
     data = graph.to_json()
     data["branches"] = incoming
     data["built"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-    page = (HERE / "viewer.html").read_text()
+    page = (HERE / "viewer.html").read_text(encoding="utf-8")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     page = page.replace("__TITLE__", repo.name).replace("__DATA__", payload)
     out = Path(args.out) if args.out else cache / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page)
+    out.write_text(page, encoding="utf-8")
     edges = sum(1 for e in graph.edges if e[2] != "contains")
     log(f"{len(graph.nodes)} nodes, {edges} connections, {len(incoming)} branches")
     for b in incoming:
