@@ -52,19 +52,20 @@ def python_strings(graph: Graph, repo: Path) -> dict:
             continue
         fid = "file:" + rel
 
-        def visit(node, qual):
+        todo = [(tree, "")]  # a stack, not recursion: generated code can be very deep
+        while todo:
+            node, qual = todo.pop()
             for child in ast.iter_child_nodes(node):
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-                    visit(child, (qual + "." if qual else "") + child.name)
+                    todo.append((child, (qual + "." if qual else "") + child.name))
                 elif isinstance(child, ast.Expr) and isinstance(child.value, ast.Constant):
                     continue  # a docstring or a bare string: no code uses it
-                else:
-                    if isinstance(child, ast.Constant) and isinstance(child.value, str):
+                elif isinstance(child, ast.Constant):
+                    if isinstance(child.value, str):
                         nid = f"py:{rel}:{qual}" if qual else fid
                         out.setdefault(nid if nid in graph.nodes else fid, set()).add(child.value)
-                    visit(child, qual)
-
-        visit(tree, "")
+                else:
+                    todo.append((child, qual))
     return out
 
 

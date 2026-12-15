@@ -14,6 +14,7 @@ Strings found in the code go to `graph.refs`, so `loads.py` can link code to the
 from __future__ import annotations
 
 import re
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
 from . import files as files_mod
@@ -24,13 +25,18 @@ SUFFIXES = {".js": "javascript", ".mjs": "javascript", ".cjs": "javascript", ".j
 KEYWORDS = {"if", "for", "while", "switch", "catch", "function", "return", "with", "do", "else",
             "new", "typeof", "await", "yield", "super", "import", "export", "delete", "void", "in", "of"}
 NAME = r"[A-Za-z_$][\w$]*"
-FUNC = re.compile(rf"\b(?:async\s+)?function\s*\*?\s*({NAME})\s*\(")
-ARROW = re.compile(rf"(?:\b(?:const|let|var)\s+|,\s*)({NAME})\s*(?::[^=;\n]+)?=\s*(?:async\s+)?"
-                   rf"(?:function\b[^(]*\(|\([^()]*\)\s*(?::[^=;\n]+)?=>|{NAME}\s*=>)")
-CLASS = re.compile(rf"\bclass\s+({NAME})[^{{]*\{{")
-METHOD = re.compile(rf"(?m)^[ \t]*(?:(?:static|async|get|set|public|private|protected)\s+)*({NAME})\s*\([^)]*\)\s*(?::[^{{]+)?\{{")
+TYPES = r"(?:<[^(){};]{0,200}>)?"  # `<T extends U>`
+FUNC = re.compile(rf"\b(?:async\s+)?function\s*\*?\s*({NAME})\s*{TYPES}\(")
+ASSIGN = re.compile(rf"(?:\b(?:const|let|var)\s+({NAME})\s*(?::[^=;\n]{{1,300}})?|,\s*({NAME})\s*)=(?![=>])\s*(?:async\b\s*)?")
+ANON = re.compile(rf"function\b\s*\*?\s*(?:{NAME})?\s*{TYPES}\(")
+PARAM = re.compile(rf"{NAME}\s*=>")
+ARROW = re.compile(r"\s*(?::[^=;\n]{1,300})?=>")
+CLASS = re.compile(rf"\bclass\s+({NAME})[^{{;]{{0,500}}\{{")
+METHOD = re.compile(rf"(?m)^[ \t]*(?:(?:static|async|get|set|public|private|protected|override)\s+)*({NAME})\s*{TYPES}\(")
+SPACE = re.compile(r"\s*")
 CALL = re.compile(rf"(?<![\w$.])({NAME})\s*\(")
 SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
+MAX_CHARS = 1_500_000
 REGEX_BEFORE = set("(,=:[!&|?{};+-*%<>~^")
 
 
@@ -126,63 +132,104 @@ def scan(text: str):
     return "".join(out), strings
 
 
-def _close(code: str, i: int) -> int:
-    """The index just after the brace that closes the `{` at `i`."""
-    depth = 0
-    for j in range(i, len(code)):
-        if code[j] == "{":
-            depth += 1
-        elif code[j] == "}":
-            depth -= 1
-            if depth == 0:
-                return j + 1
-    return len(code)
+def _pairs(code: str) -> dict:
+    """{index of an opening bracket: index just after the one that closes it}."""
+    out, stacks = {}, {")": [], "]": [], "}": []}
+    closer = {"(": ")", "[": "]", "{": "}"}
+    for m in re.finditer(r"[()\[\]{}]", code):
+        ch = m.group()
+        if ch in closer:
+            stacks[closer[ch]].append(m.start())
+        elif stacks[ch]:
+            out[stacks[ch].pop()] = m.end()
+    return out
 
 
-def _statement_end(code: str, i: int) -> int:
+def _statement_end(code: str, i: int, pairs: dict) -> int:
     """For `x => expr`: the end of the expression, at `;` or a line end outside brackets."""
-    depth = 0
-    for j in range(i, len(code)):
-        ch = code[j]
+    while i < len(code):
+        ch = code[i]
         if ch in "([{":
-            depth += 1
-        elif ch in ")]}":
-            if depth == 0:
-                return j
-            depth -= 1
-        elif depth == 0 and ch in ",;\n":
-            return j
+            i = pairs.get(i, len(code))
+        elif ch in ")]},;\n":
+            return i
+        else:
+            i += 1
     return len(code)
+
+
+def _body(code: str, paren: int, pairs: dict):
+    """Where the body starts (its `{`) of a function whose parameters open at `paren`, past a
+    TypeScript return type; None when it has none (an overload, an abstract method, a call)."""
+    i = SPACE.match(code, pairs.get(paren, len(code))).end()
+    if i >= len(code) or code[i] not in "{:":
+        return None
+    if code[i] == "{":
+        return i
+    i, last, stop = i + 1, ":", i + 2000
+    while i < min(len(code), stop):
+        ch = code[i]
+        open_type = last in (":", "|", "&", "=>")  # the type goes on
+        if ch == "\n":
+            k = SPACE.match(code, i).end()
+            if not open_type and code[k:k + 1] not in ("{", "|", "&"):
+                return None
+            i = k
+            continue
+        if ch == "{" and not open_type:
+            return i
+        if ch in "([{":
+            i = pairs.get(i, len(code))
+            last = ")"
+            continue
+        if ch in ";})]":
+            return None
+        if not ch.isspace():
+            last = "=>" if ch == ">" and code[i - 1] == "=" else ch
+        i += 1
+    return None
 
 
 def declarations(code: str) -> list:
     """[(name, kind, start, end, name_at)] with start/end as offsets in `code`."""
-    found = []
+    found, pairs = [], _pairs(code)
+
+    def close(brace):
+        return pairs.get(brace, len(code))
+
     for m in FUNC.finditer(code):
-        brace = code.find("{", m.end())
-        if brace >= 0:
-            found.append([m.group(1), "function", m.start(), _close(code, brace), m.start(1)])
-    for m in ARROW.finditer(code):
-        rest = code[m.end():]
-        if "=>" in m.group(0):
-            k = m.end() + len(rest) - len(rest.lstrip())
-            end = _close(code, k) if k < len(code) and code[k] == "{" else _statement_end(code, k)
-        else:  # `= function (...) {`
-            brace = code.find("{", m.end())
-            end = _close(code, brace) if brace >= 0 else m.end()
-        found.append([m.group(1), "function", m.start(), end, m.start(1)])
+        brace = _body(code, m.end() - 1, pairs)
+        if brace is not None:
+            found.append([m.group(1), "function", m.start(), close(brace), m.start(1)])
+    for m in ASSIGN.finditer(code):
+        g, k = (1 if m.group(1) else 2), m.end()
+        anon, arrow = ANON.match(code, k), PARAM.match(code, k)
+        if anon:
+            brace = _body(code, anon.end() - 1, pairs)
+            if brace is None:
+                continue
+            end = close(brace)
+        else:
+            if not arrow and code[k:k + 1] == "(":
+                arrow = ARROW.match(code, close(k))
+            if not arrow:
+                continue
+            k = SPACE.match(code, arrow.end()).end()
+            end = close(k) if code[k:k + 1] == "{" else _statement_end(code, k, pairs)
+        found.append([m.group(g), "function", m.start(), end, m.start(g)])
     for m in CLASS.finditer(code):
         start_body = m.end() - 1
-        end = _close(code, start_body)
+        end = close(start_body)
         found.append([m.group(1), "class", m.start(), end, m.start(1)])
         body = code[start_body + 1:end - 1]
         depth_at = _depths(body)
         for mm in METHOD.finditer(body):
             if mm.group(1) in KEYWORDS or depth_at[mm.start(1)] != 0:
                 continue
-            brace = start_body + 1 + mm.end() - 1
-            found.append([mm.group(1), "method", start_body + 1 + mm.start(1), _close(code, brace),
-                          start_body + 1 + mm.start(1)])
+            brace = _body(code, start_body + mm.end(), pairs)
+            if brace is not None:
+                at = start_body + 1 + mm.start(1)
+                found.append([mm.group(1), "method", at, close(brace), at])
     return found
 
 
@@ -197,17 +244,24 @@ def _depths(body: str) -> list:
     return out
 
 
+def bundled(text: str) -> bool:
+    """Built or minified code: very large, or very long lines. It stays a file only."""
+    return len(text) > MAX_CHARS or (len(text) > 20_000 and len(text) / (text.count("\n") + 1) > 500)
+
+
 def build(graph: Graph, repo: Path, log=print) -> None:
     paths = files(repo)
     if not paths:
         return
-    parsed = []  # (rel, fid, code, [decl dicts])
-    by_name = {}  # short name -> [node id]
+    parsed = []  # (file id, code, declarations, their starts, {name: ids} of the file, strings)
+    by_name = {}  # short name -> {node id}
     for rel in paths:
         try:
             text = (repo / rel).read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
+        if bundled(text):
+            continue  # files.py makes it a file node
         lang = SUFFIXES[Path(rel).suffix.lower()]
         if rel.lower().endswith((".html", ".htm")):
             text = script_only(text)
@@ -216,42 +270,42 @@ def build(graph: Graph, repo: Path, log=print) -> None:
         fid = graph.file_node(rel, lang, group)
         decls = sorted(declarations(code), key=lambda d: (d[2], -d[3]))
         # Innermost enclosing declaration gives the dotted name and the `contains` parent.
-        nodes = []
+        ends = [m.start() for m in re.finditer("\n", code)]
+        nodes, starts, own = [], [], {}
         for name, kind, start, end, at in decls:
-            parent = None
-            for p in nodes:
-                if p["start"] <= start and end <= p["end"] and p["start"] != start:
-                    parent = p  # sorted by start: the last one that holds it is the innermost
+            parent = nodes[-1] if nodes else None
+            while parent and not (parent["start"] < start and end <= parent["end"]):
+                parent = parent["up"]
             qual = (parent["qual"] + "." if parent else "") + name
             nid = f"js:{rel}:{qual}"
-            line = code.count("\n", 0, start) + 1
-            last = code.count("\n", 0, max(start, end - 1)) + 1
+            line, last = bisect_left(ends, start) + 1, bisect_left(ends, max(start, end - 1)) + 1
             graph.add(Node(nid, qual if kind == "class" else qual + "()", "class" if kind == "class" else "function",
                            lang, rel, line, last, "", group))
             graph.link(parent["id"] if parent else fid, nid, "contains")
-            nodes.append({"id": nid, "qual": qual, "start": start, "end": end, "at": at})
-            by_name.setdefault(name, []).append(nid)
-        parsed.append((rel, fid, code, nodes, strings))
+            nodes.append({"id": nid, "qual": qual, "start": start, "end": end, "at": at, "up": parent})
+            starts.append(start)
+            own.setdefault(name, set()).add(nid)
+            by_name.setdefault(name, set()).add(nid)
+        parsed.append((fid, code, nodes, starts, own, strings))
 
-    def owner(nodes, fid, pos):
-        best = None
-        for d in nodes:
-            if d["start"] <= pos < d["end"] and (best is None or d["start"] >= best["start"]):
-                best = d
-        return best["id"] if best else fid
+    def owner(nodes, starts, fid, pos):
+        """The innermost declaration around `pos`, else the file."""
+        k = bisect_right(starts, pos) - 1
+        d = nodes[k] if k >= 0 else None
+        while d and pos >= d["end"]:
+            d = d["up"]
+        return d["id"] if d else fid
 
     edges = len(graph.edges)
-    for rel, fid, code, nodes, strings in parsed:
+    for fid, code, nodes, starts, own, strings in parsed:
         names_at = {d["at"] for d in nodes}
         for m in CALL.finditer(code):
             name = m.group(1)
             if m.start(1) in names_at or name in KEYWORDS or name not in by_name:
                 continue
-            cands = by_name[name]
-            local = [c for c in cands if c.startswith(f"js:{rel}:")]
-            pick = local if local else cands
+            pick = own.get(name) or by_name[name]
             if len(pick) == 1:
-                graph.link(owner(nodes, fid, m.start()), pick[0], "calls", "name")
+                graph.link(owner(nodes, starts, fid, m.start()), next(iter(pick)), "calls", "name")
         for value, pos in strings:
-            graph.refs.setdefault(owner(nodes, fid, pos), set()).add(value)
-    log(f"  javascript: {len(paths)} files, {len(graph.edges) - edges} links (by name)")
+            graph.refs.setdefault(owner(nodes, starts, fid, pos), set()).add(value)
+    log(f"  javascript: {len(parsed)} files, {len(graph.edges) - edges} links (by name)")

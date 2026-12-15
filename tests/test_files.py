@@ -3,10 +3,11 @@ links from code to the files it loads, and a branch that only changes such files
 import subprocess
 import tempfile
 import textwrap
+import time
 import unittest
 from pathlib import Path
 
-from codegraph import branches, export, files, javascript, loads, python, setup
+from codegraph import __main__ as cli, branches, export, files, javascript, loads, python, setup
 from codegraph.graph import Graph
 
 HTML = '''<!doctype html>
@@ -158,7 +159,43 @@ class Scanner(unittest.TestCase):
         self.assertEqual(names, ["c", "d", "sx", "sy"])
 
 
+    def spans(self, text):
+        code, _ = javascript.scan(text)
+        return {d[0]: code.count("\n", 0, d[3]) + 1 for d in javascript.declarations(code)}
+
+    def test_braces_in_the_parameters_are_not_the_body(self):
+        self.assertEqual(self.spans("function Card({ title }) {\n  go();\n}\n"), {"Card": 3})
+        self.assertEqual(self.spans("function f(opts = {}) {\n  go();\n}\n"), {"f": 3})
+        self.assertEqual(self.spans("const g = ({ a }, b = h()) => {\n  go();\n};\n"), {"g": 3})
+        self.assertEqual(self.spans("const k = function ({ a }) {\n  go();\n};\n"), {"k": 3})
+        self.assertEqual(self.spans("class A {\n  put({ x }) {\n    go();\n  }\n}\n"), {"A": 5, "put": 4})
+
+    def test_typescript_return_types_and_overloads(self):
+        self.assertEqual(self.spans("function t(a: string): { b: number } {\n  go();\n}\n"), {"t": 3})
+        self.assertEqual(self.spans("function p<T>(a: T): Promise<T> {\n  go();\n}\n"), {"p": 3})
+        for end in (";", ""):
+            code, _ = javascript.scan(f"function ov(a: string): void{end}\nfunction ov(a: any) {{\n  go();\n}}\n")
+            self.assertEqual([d[0] for d in javascript.declarations(code)], ["ov"])
+
+    def test_a_long_line_stays_fast(self):
+        text = "x = {" + ", ".join(f"key{i}: value{i}" for i in range(40000)) + "};\n"
+        start = time.perf_counter()
+        javascript.declarations(javascript.scan(text)[0])
+        self.assertLess(time.perf_counter() - start, 10)  # it was minutes
+
+    def test_a_bundle_is_a_file_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            g = build(make_repo(tmp, {"dist/bundle.js": "function a(){return 1}" * 3000}))
+        self.assertEqual(g.nodes["file:dist/bundle.js"].lang, "files")
+        self.assertNotIn("js:dist/bundle.js:a", g.nodes)
+
+
 class Loads(unittest.TestCase):
+    def test_a_very_long_python_expression(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            g = build(make_repo(tmp, {"app/gen.py": "X = " + " + ".join(['"a"'] * 1500) + "\n"}))
+        self.assertIn("file:app/gen.py", g.nodes)
+
     def test_a_string_naming_one_file_links_to_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             g = build(make_repo(tmp))
@@ -185,6 +222,33 @@ class Branch(unittest.TestCase):
         self.assertEqual(b["impact"].get("file:app/ui.js"), 1)              # names theme.css
         self.assertNotIn("py:app/page.py:other", b["impact"])
         self.assertEqual(b["shown"], ["file:app/theme.css", "file:app/viewer.html"])  # what the cards count
+
+
+    def test_odd_names_and_new_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_repo(tmp, {"app/thème.css": "a {}\n", "app/two words.css": "a {}\n",
+                                   "app/q.sql": "++ x\n-- note\nselect 1;\n"})
+            g = build(repo)
+            git(repo, "checkout", "-q", "-b", "odd")
+            for f in ("app/thème.css", "app/two words.css"):
+                (repo / f).write_text("b {}\n", encoding="utf-8")
+            (repo / "app/q.sql").write_text("++ y\nselect 2;\n", encoding="utf-8")
+            (repo / "app/new.css").write_text("c {}\n", encoding="utf-8")
+            git(repo, "add", ".")
+            git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "odd")
+            b = next(x for x in branches.overlay(g, str(repo), "main") if x["name"] == "odd")
+        self.assertEqual(b["shown"], ["file:app/q.sql", "file:app/thème.css", "file:app/two words.css"])
+        self.assertEqual(len(b["files"]), 4)
+        self.assertEqual(b["new"], 1)
+
+
+class MissingTool(unittest.TestCase):
+    def test_a_file_from_the_status_file_keeps_its_language(self):
+        shipped, g = Graph(), Graph()
+        shipped.file_node("src/lib.rs", "rust", "demo")
+        g.file_node("src/lib.rs", files.LANG, "src")  # no rust-analyzer: the files adapter took it
+        cli.use_shipped(g, shipped, "rust", [])
+        self.assertEqual((g.nodes["file:src/lib.rs"].lang, g.nodes["file:src/lib.rs"].group), ("rust", "demo"))
 
 
 class Export(unittest.TestCase):

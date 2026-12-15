@@ -40,22 +40,23 @@ def branches(repo: str, base: str) -> list:
 
 def changed_lines(repo: str, base: str, ref: str) -> dict:
     """{file: (removed or edited base lines, added lines in branch, status)}."""
-    diff = git(repo, "diff", "-U0", "--no-color", "--find-renames", f"{base}...{ref}")
-    files, current = {}, None
+    diff = git(repo, "-c", "core.quotePath=false", "diff", "-U0", "--no-color", "--find-renames", f"{base}...{ref}")
+    files, current, header = {}, None, False
     for line in diff.splitlines():
         if line.startswith("diff --git"):
-            current = None
-        elif line.startswith("--- "):
-            old = line[4:]
+            current, header = None, True
+        elif header and line.startswith("--- "):  # in a hunk this is a removed `-- comment`
+            old = line[4:].rstrip("\t")  # git ends a name with a space in it with a tab
             current_old = None if old == "/dev/null" else old[2:]
-        elif line.startswith("+++ "):
-            new = line[4:]
+        elif header and line.startswith("+++ "):
+            new = line[4:].rstrip("\t")
             path = current_old or (None if new == "/dev/null" else new[2:])
             status = "added" if current_old is None else ("deleted" if new == "/dev/null" else "changed")
             current = files.setdefault(path, [set(), 0, status])
         elif current is not None:
             m = HUNK.match(line)
             if m:
+                header = False
                 start, count = int(m.group(1)), int(m.group(2) if m.group(2) is not None else 1)
                 added = int(m.group(4) if m.group(4) is not None else 1)
                 # A pure insertion lands before base line start + 1.
@@ -120,6 +121,8 @@ def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
                        "known": "file:" + p in graph.nodes} for p, (l, a, s) in sorted(files.items())],
             "changed": sorted(changed),
             "shown": shown(changed, graph),
+            # New files have no node in the base graph, so they are counted apart.
+            "new": sum(1 for p, (_, _, s) in files.items() if s == "added" and not p.startswith(".codegraph/")),
             "impact": hit,
         })
         result.append(b)

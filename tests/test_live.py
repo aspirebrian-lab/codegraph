@@ -109,6 +109,21 @@ class Live(unittest.TestCase):
         w.check("shop", str(self.repo), now=0)
         jobs.start.assert_called_once()
 
+    def test_a_graph_of_an_older_codegraph_still_gets_new_branches(self):
+        cache = cli.cache_of(self.repo.resolve())
+        new = next(cache.glob("graph*.json"))
+        commit = new.stem.split("-")[1]
+        self.assertIn(f"indexed {commit[:7]} ", cli.describe(repos.load()[0]))
+        new.rename(cache / f"graph-{commit}.json")  # the name 0.2.0 gave it
+        self.branch(self.repo, "faster")
+        w, jobs = self.watcher("manual")
+        w.check("shop", str(self.repo), now=0)
+        self.assertEqual([b["name"] for b in self.summary()["branches"]], ["faster"])
+        jobs.start.assert_not_called()
+        w, jobs = self.watcher("auto")
+        w.check("shop", str(self.repo), now=0)
+        jobs.start.assert_called_once()
+
     def test_a_branch_pushed_elsewhere_arrives_by_fetch(self):
         other = Path(self.tmp.name) / "colleague"
         git(Path(self.tmp.name), "clone", "-q", str(self.origin), str(other))

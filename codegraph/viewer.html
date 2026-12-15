@@ -409,6 +409,7 @@ function branches() {
       <div class="name">${esc(b.name)}</div><div class="muted">${esc(b.subject)}</div>
       <div class="nums"><span><span class="dot" style="background:var(--changed)"></span>${b.shown.length} changed</span>
       <span><span class="dot" style="background:var(--hop1)"></span>${Object.keys(b.impact).length} affected</span>
+      ${b.new ? `<span class="muted">${b.new} new file${b.new > 1 ? "s" : ""}</span>` : ""}
       <span class="muted">${b.ahead} commit${b.ahead > 1 ? "s" : ""}</span></div></div>`).join("");
   el.querySelectorAll(".branch").forEach(x => {
     const b = B[+x.dataset.k];

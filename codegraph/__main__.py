@@ -219,7 +219,7 @@ def describe(e: dict) -> str:
         return head + "  · missing"
     base = default_base(repo)
     stored = sorted(cache_of(repo).glob(f"graph{READS}-*.json"), key=lambda f: f.stat().st_mtime)
-    indexed = stored[-1].stem[6:13] if stored else "not indexed"
+    indexed = stored[-1].stem.split("-")[1][:7] if stored else "not indexed"
     incoming = len(branches.branches(str(repo), base)) if base != "HEAD" else 0
     head += f"  {storage.storage_of(repo, e)}/{storage.scan_of(e)}"
     return f"{head}  · base {base} · indexed {indexed} · {incoming} incoming branch(es)"
@@ -342,7 +342,8 @@ def use_shipped(graph: Graph, shipped: Graph, lang: str, changed) -> None:
         del graph.nodes[i]
     for i, n in shipped.nodes.items():
         if n.lang == lang and n.file not in changed:
-            graph.nodes.setdefault(i, n)
+            if i not in graph.nodes or graph.nodes[i].lang == files.LANG:  # no tool: taken as a plain file
+                graph.nodes[i] = n
     graph.edges = {e for e in graph.edges if e[0] in graph.nodes and e[1] in graph.nodes}
     for src, dst, kind, how in shipped.edges:
         if shipped.nodes[src].lang == lang:
@@ -423,8 +424,8 @@ def summarize(repo: Path, graph: Graph, base: str, depth: int, incoming=None, bu
     }
     for b in incoming:
         n = len(b["shown"])
-        log(f"  {b['name']}: {n} changed, {len(b['impact'])} affected")
-        summary["branches"].append({"name": b["name"], "changed": n, "affected": len(b["impact"])})
+        log(f"  {b['name']}: {n} changed, {len(b['impact'])} affected" + (f", {b['new']} new file(s)" if b["new"] else ""))
+        summary["branches"].append({"name": b["name"], "changed": n, "affected": len(b["impact"]), "new": b["new"]})
     return summary
 
 
@@ -543,6 +544,8 @@ def update_branches(repo_arg: str, depth: int = 3) -> bool:
     except (OSError, ValueError):
         return False
     stored = cached(cache, summary['commit'])
+    if not stored.exists():  # built by an older codegraph: still good to lay branches over
+        stored = next(iter(sorted(cache.glob(f"graph*-{summary['commit'][:12]}.json"), reverse=True)), stored)
     if not stored.exists():
         return False
     graph = Graph.load(str(stored))
