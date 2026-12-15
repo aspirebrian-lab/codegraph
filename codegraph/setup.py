@@ -392,7 +392,7 @@ def claude_md(repo, entry, storage, scan, a, interactive, r, say) -> str:
         say(diff)
         answer = ask("Write this to CLAUDE.md?", ["yes", "no"], "no")
     if answer == "yes":
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))  # keep the file's own line ends, also on Windows
         r["actions"].append("wrote the codegraph block in CLAUDE.md")
         return "written"
     return "skipped"

@@ -25,7 +25,8 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 Rules that keep tokens low:
 - Start with `find` or `node`, not with reading whole files. Use `--body` instead of opening a file when you only need one function.
 - An ambiguous name returns `path:line` handles: pass one back as the target.
-- Before editing a symbol, run `impact` on it; before reviewing or merging a branch, run `branch`.
+- Through the ticket flow: (1) once the goal is clear, ask the graph (`/prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, update the status file: storage repo `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
+- `codegraph claude-md [--write]` puts these rules in the repo's CLAUDE.md.
 - If a command says there is no graph yet, build it once (below, ~1 min); it is cached per base commit.
 - The graph describes the base branch. For code that only exists on the current branch, read the file.
 

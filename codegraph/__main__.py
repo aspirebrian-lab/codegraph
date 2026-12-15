@@ -204,6 +204,7 @@ codegraph overview | find | node | impact | branch ...   compact answers (see `c
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
 codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--key ABC] [--yes] [--json]   guide a repository in
 codegraph doctor                         check every repository in the list
+codegraph claude-md [repo] [--storage S] [--scan M] [--write]   the rules block for CLAUDE.md (diff; --write saves)
 codegraph export [repo]                  write the base's graph into <repo>/.codegraph/ to commit
 codegraph refresh [repo] [-v]            scan the base and write the graph to the repository's storage
 codegraph add [path] [--key ASP] [--project P] [--storage repo|local] [--scan auto|manual] | remove <name> | repos
@@ -232,6 +233,10 @@ def main() -> None:
     if len(sys.argv) > 1 and sys.argv[1] in ("setup", "doctor"):
         from . import setup
         (setup.main if sys.argv[1] == "setup" else setup.doctor)(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "claude-md":
+        from . import claudemd
+        claudemd.main(sys.argv[2:])
         return
     if len(sys.argv) > 1 and sys.argv[1] == "prime":
         from . import prime

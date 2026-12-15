@@ -138,6 +138,16 @@ codegraph prime --key ABC --project "Website" < ticket.txt
 The list lives in `~/.config/codegraph/repos.json` (`CODEGRAPH_CONFIG` changes that). The first
 format, `{"ABC": "/path"}`, is still read and is rewritten on the next `add`.
 
+## Claude rules (CLAUDE.md)
+
+`codegraph claude-md [repo|name] [--storage repo|local] [--scan auto|manual] [--write]` adds a short
+block of rules to the repository's `CLAUDE.md`, so Claude uses codegraph by itself in the whole
+ticket flow: context from the graph before reading files, `impact` before a change, the status file
+updated after the PR, `branch` in reviews. Without `--write` it only prints the diff. The block sits
+between `<!-- codegraph:start -->` and `<!-- codegraph:end -->`; running it again replaces that block
+in place and leaves the rest of the file alone. Defaults: `storage` and `scan` from the repo's entry
+in `repos.json`, else storage `repo` when `.codegraph/` exists (otherwise `local`) and scan `manual`.
+
 ## Languages
 
 | Language | How | Needs |
