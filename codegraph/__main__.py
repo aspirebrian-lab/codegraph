@@ -415,11 +415,15 @@ def summarize(repo: Path, graph: Graph, base: str, depth: int, incoming=None, bu
 
 
 def refresh(repo_arg: str, base_arg=None, depth: int = 3, force: bool = False, no_lsp: bool = False):
-    """Scans the base (build) and writes the graph and STATUS.md to the repository's storage.
-    Returns (summary, entry, folder)."""
+    """Scans the base (build). With storage "local" it writes the graph and STATUS.md to
+    ~/.codegraph/<name>/. With storage "repo" the scan stays in the cache: `.codegraph/` is
+    committed work, written only by `codegraph export` and the GitHub workflow, so a scan
+    never leaves the working tree changed. Returns (summary, entry, folder)."""
     out, summary = build(repo_arg, base_arg, depth, force, no_lsp)
     repo, cache, base, commit = locate(repo_arg, base_arg)
     entry = repos.for_path(str(repo))
+    if storage.storage_of(repo, entry) == "repo":
+        return summary, entry, storage.status_dir(repo, entry)
     graph = Graph.load(str(cache / f"graph-{commit[:12]}.json"))
     graph.repo, graph.base = repo.name, base
     folder = storage.status_dir(repo, entry)
@@ -449,7 +453,8 @@ def refresh_command(argv) -> None:
     notes = len(summary["notes"])
     print(f"{summary['repo']}: {summary['nodes']} nodes, {summary['connections']} connections, "
           f"{len(summary['branches'])} incoming branch(es) · base {summary['base']} @ {summary['commit'][:7]} · "
-          f"storage {kind} ({folder})" + (f" · {notes} note(s), see STATUS.md" if notes else ""))
+          f"storage {kind} ({folder})" + (f" · {notes} note(s), see STATUS.md" if notes else "")
+          + (" · .codegraph/ unchanged: `codegraph export` updates it" if kind == "repo" else ""))
 
 
 def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,

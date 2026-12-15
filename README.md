@@ -108,7 +108,8 @@ else `local`; `scan` is `manual`.
 
 ```bash
 codegraph add ~/code/app --storage local --scan manual   # also changes an existing entry
-codegraph refresh app        # scan the base, write the graph and STATUS.md to its storage (-v: progress)
+codegraph refresh app        # scan the base; storage local: write the graph and STATUS.md (-v: progress)
+                             # storage repo: .codegraph/ is only written by `codegraph export` and GitHub
 ```
 
 Switching `--storage` moves the files and prints what to commit (`git add .codegraph`) or delete
