@@ -25,8 +25,8 @@ KEYWORDS = {"if", "for", "while", "switch", "catch", "function", "return", "with
             "new", "typeof", "await", "yield", "super", "import", "export", "delete", "void", "in", "of"}
 NAME = r"[A-Za-z_$][\w$]*"
 FUNC = re.compile(rf"\b(?:async\s+)?function\s*\*?\s*({NAME})\s*\(")
-ARROW = re.compile(rf"\b(?:const|let|var)\s+({NAME})\s*(?::[^=]+)?=\s*(?:async\s+)?"
-                   rf"(?:function\b[^(]*\(|\([^()]*\)\s*(?::[^=]+)?=>|{NAME}\s*=>)")
+ARROW = re.compile(rf"(?:\b(?:const|let|var)\s+|,\s*)({NAME})\s*(?::[^=;\n]+)?=\s*(?:async\s+)?"
+                   rf"(?:function\b[^(]*\(|\([^()]*\)\s*(?::[^=;\n]+)?=>|{NAME}\s*=>)")
 CLASS = re.compile(rf"\bclass\s+({NAME})[^{{]*\{{")
 METHOD = re.compile(rf"(?m)^[ \t]*(?:(?:static|async|get|set|public|private|protected)\s+)*({NAME})\s*\([^)]*\)\s*(?::[^{{]+)?\{{")
 CALL = re.compile(rf"(?<![\w$.])({NAME})\s*\(")
@@ -57,55 +57,71 @@ def script_only(html: str) -> str:
 
 
 def scan(text: str):
-    """(code with comments, strings, templates and regexes blanked; [(string, offset)])."""
+    """(code with comments, strings, template text and regexes blanked; [(string, offset)]).
+    The code inside `${...}` of a template is kept, also when templates are nested."""
     out, strings, i, n = [], [], 0, len(text)
     prev = ""      # the last code character that is not white space
     word = ""      # the last word, for `return /re/`
+    stack = [["code", 0]]  # ["code", open braces] or ["template", start, plain?]
     while i < n:
-        c = text[i]
-        two = text[i:i + 2]
-        if two == "//":
-            j = text.find("\n", i)
-            j = n if j < 0 else j
+        c, two, top = text[i], text[i:i + 2], stack[-1]
+        if top[0] == "template":
+            if c == "\\":
+                out.append(_blank(two)); i += 2
+            elif c == "`":
+                if top[2]:
+                    strings.append((text[top[1] + 1:i], top[1]))
+                stack.pop(); out.append(" "); i += 1; prev, word = "s", ""
+            elif two == "${":
+                top[2] = False
+                stack.append(["code", 0]); out.append("  "); i += 2; prev, word = "(", ""
+            else:
+                out.append(_blank(c)); i += 1
+            continue
+        if two in ("//", "/*"):
+            j = text.find("\n" if two == "//" else "*/", i + 2)
+            j = n if j < 0 else j if two == "//" else j + 2
             out.append(_blank(text[i:j])); i = j
             continue
-        if two == "/*":
-            j = text.find("*/", i + 2)
-            j = n if j < 0 else j + 2
-            out.append(_blank(text[i:j])); i = j
+        if c == "`":
+            stack.append(["template", i, True]); out.append(" "); i += 1
             continue
-        if c in "'\"`":
+        if c in "'\"":
             j = i + 1
-            while j < n and text[j] != c and not (c != "`" and text[j] == "\n"):
+            while j < n and text[j] != c and text[j] != "\n":
                 j += 2 if text[j] == "\\" else 1
             j = min(j + 1, n)
-            body = text[i + 1:j - 1]
-            if "${" not in body:
-                strings.append((body, i))
-            out.append(_blank(text[i:j])); i = j; prev = "s"; word = ""
+            strings.append((text[i + 1:j - 1], i))
+            out.append(_blank(text[i:j])); i = j; prev, word = "s", ""
             continue
         if c == "/" and (prev in REGEX_BEFORE or prev == "" or word in ("return", "typeof", "case")):
             j, klass = i + 1, False
             while j < n and text[j] != "\n":
                 if text[j] == "\\":
-                    j += 2; continue
-                if text[j] == "[":
-                    klass = True
-                elif text[j] == "]":
-                    klass = False
-                elif text[j] == "/" and not klass:
+                    j += 2
+                    continue
+                if text[j] == "/" and not klass:
                     break
+                klass = text[j] == "[" or (klass and text[j] != "]")
                 j += 1
             if j < n and text[j] == "/":
                 j += 1
                 while j < n and text[j].isalpha():
                     j += 1
-                out.append(_blank(text[i:j])); i = j; prev = "r"; word = ""
+                out.append(_blank(text[i:j])); i = j; prev, word = "r", ""
                 continue
+        if c == "{":
+            top[1] += 1
+        elif c == "}":
+            if top[1] == 0 and len(stack) > 1:  # closes `${`
+                stack.pop(); out.append(" "); i += 1
+                continue
+            top[1] -= 1
         out.append(c)
         if not c.isspace():
             prev = c
-            word = word + c if (c.isalnum() or c in "_$") else ""
+            joined = i > 0 and not text[i - 1].isspace()
+            word = (word if joined else "") + c if (c.isalnum() or c in "_$") else ""
         i += 1
     return "".join(out), strings
 

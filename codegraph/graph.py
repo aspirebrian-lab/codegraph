@@ -11,6 +11,16 @@ import json
 from dataclasses import dataclass, field, asdict
 
 
+# What the adapters put in a graph. Raise it when they find more, so graphs made before are
+# built again: 2 = file nodes for every text file, JavaScript, links to the files code names.
+READS = 2
+
+
+def cached(cache, commit: str):
+    """The graph of one commit in a repository's cache folder."""
+    return cache / f"graph{READS}-{commit[:12]}.json"
+
+
 @dataclass
 class Node:
     id: str

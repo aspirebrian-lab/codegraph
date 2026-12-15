@@ -19,6 +19,10 @@ from .graph import Graph
 FILE_LIKE = re.compile(r"^[\w./-]*[\w-]\.[A-Za-z][A-Za-z0-9]{0,9}$")
 
 
+def _sample(path: str) -> bool:
+    return bool({"test", "tests", "fixtures", "testdata", "__tests__"} & set(path.split("/")[:-1]))
+
+
 class Resolver:
     def __init__(self, paths):
         self.paths = set(paths)
@@ -74,7 +78,8 @@ def link(graph: Graph, repo: Path, log=print) -> None:
         own = graph.nodes[nid].file if nid in graph.nodes else ""
         for s in strings:
             target = resolve(s)
-            if target and target != own:
+            # A fixture is sample data: only tests mean it when they say "Cargo.toml".
+            if target and target != own and (not _sample(target) or _sample(own)):
                 graph.link(nid, "file:" + target, "uses", "name")
     if len(graph.edges) > before:
         log(f"  loads: {len(graph.edges) - before} links from code to files it names")

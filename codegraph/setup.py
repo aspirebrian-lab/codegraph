@@ -22,6 +22,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import export, files, marteko, repos
+from .graph import READS, cached
 
 INSTALL = ("comes with the Claude Code plugin (/plugin install codegraph@codegraph); "
            "without Claude Code: pipx install git+https://github.com/aspirebrian-lab/codegraph")
@@ -125,6 +126,8 @@ def freshness(repo: Path, meta, commit: str):
     changed = _cli().changed_since(repo, meta["commit"], commit)
     if changed is None:
         return "stale", 0  # the commit it names is unknown here
+    if meta.get("reads", 1) < READS:
+        return "stale", 0  # made by an older codegraph that read fewer files
     files = [f for f in changed if f.endswith(SOURCE_SUFFIXES) or f.endswith("Cargo.toml")]
     return ("stale", len(files)) if files else ("current", 0)
 
@@ -170,7 +173,7 @@ def doctor_block(entry: dict) -> list:
     s = inspect(repo, entry)
     missing = [f"{t['name']} ({t['hint']})" for t in s["tools"] if not t["ok"]]
     status = {"current": "current", "missing": "missing: `codegraph setup`"}.get(
-        s["status"], f"{s['stale']} files stale: run `codegraph " + ("refresh" if s["storage"] == "local" else "export") + "`")
+        s["status"], (f"{s['stale']} files stale" if s["stale"] else "out of date") + f": run `codegraph " + ("refresh" if s["storage"] == "local" else "export") + "`")
     lines = [head,
              f"  storage   {s['storage'] or 'none yet'}",
              f"  scan      {s['scan']}",
@@ -228,7 +231,7 @@ def build_status(repo: Path, entry: dict, storage: str, say) -> None:
         from .graph import Graph
         base = cli.default_base(repo)
         commit = cli.git(repo, "rev-parse", base)
-        graph = Graph.load(str(cli.cache_of(repo) / f"graph-{commit[:12]}.json"))
+        graph = Graph.load(str(cached(cli.cache_of(repo), commit)))
         _optional("storage").write(graph, repo, entry, summary)
 
 
@@ -266,7 +269,7 @@ def run(a) -> dict:
         meta = read_meta(repo, entry, found)
         status, stale = freshness(repo, meta, commit)
         say(f"found the status file ({'in the repository: .codegraph/' if found == 'repo' else 'local: ' + str(local_dir(repo, entry))}): "
-            + ("current" if status == "current" else f"{stale} files stale"))
+            + ("current" if status == "current" else f"{stale} files stale" if stale else "out of date"))
         r["taken_over"] = True
     else:
         status, stale = "missing", 0
@@ -349,7 +352,7 @@ def run(a) -> dict:
         for act in r["actions"]:
             say(f"  - {act}")
     if status == "stale":
-        say(f"  note: {stale} source files changed since the status file: run `codegraph "
+        say(f"  note: {stale or 'some'} source files changed since the status file: run `codegraph "
             + ("refresh" if storage == "local" else "export") + "`")
     say(f"storage {storage}, scan {scan}" + (f", key {', '.join(r['key'])}" if r["key"] else ""))
     say("start page: codegraph --open")

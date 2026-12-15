@@ -21,7 +21,7 @@ import threading
 from pathlib import Path
 
 from . import branches, export, files, javascript, loads, marteko, python, query, repos, rust, storage
-from .graph import Graph
+from .graph import READS, Graph, cached
 
 HERE = Path(__file__).parent
 
@@ -218,7 +218,7 @@ def describe(e: dict) -> str:
     except (subprocess.CalledProcessError, SystemExit, OSError):
         return head + "  · missing"
     base = default_base(repo)
-    stored = sorted(cache_of(repo).glob("graph-*.json"), key=lambda f: f.stat().st_mtime)
+    stored = sorted(cache_of(repo).glob(f"graph{READS}-*.json"), key=lambda f: f.stat().st_mtime)
     indexed = stored[-1].stem[6:13] if stored else "not indexed"
     incoming = len(branches.branches(str(repo), base)) if base != "HEAD" else 0
     head += f"  {storage.storage_of(repo, e)}/{storage.scan_of(e)}"
@@ -311,7 +311,7 @@ def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: b
     where = (f"{export.FOLDER}/" if storage.storage_of(wt, entry) == "repo"
              else str(storage.status_dir(wt, entry)))
     changed = changed_since(repo, meta["commit"], commit) if shipped is not None else None
-    if shipped is not None and changed == [] and not refresh:
+    if shipped is not None and changed == [] and meta.get("reads", 1) >= READS and not refresh:
         log(f"base {base} @ {commit[:7]}: from {where} (exported at {meta['commit'][:7]})")
         shipped.repo, shipped.base, shipped.commit = repo.name, base, commit
         return shipped
@@ -366,7 +366,7 @@ def export_command(argv) -> None:
         print(workflow.write(root_of(a.repo)))
         return
     repo, cache, base, commit = locate(a.repo, a.base)
-    stored = cache / f"graph-{commit[:12]}.json"
+    stored = cached(cache, commit)
     if stored.exists() and not a.refresh:
         graph = Graph.load(str(stored))
     else:
@@ -438,7 +438,7 @@ def refresh(repo_arg: str, base_arg=None, depth: int = 3, force: bool = False, n
     entry = repos.for_path(str(repo))
     if storage.storage_of(repo, entry) == "repo":
         return summary, entry, storage.status_dir(repo, entry)
-    graph = Graph.load(str(cache / f"graph-{commit[:12]}.json"))
+    graph = Graph.load(str(cached(cache, commit)))
     graph.repo, graph.base = repo.name, base
     folder = storage.status_dir(repo, entry)
     graph.commit = stable_commit(repo, folder, commit)
@@ -478,7 +478,7 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
     repo, cache, base, commit = locate(repo_arg, base_arg)
     args = argparse.Namespace(repo=str(repo), no_lsp=no_lsp)
     _progress.notes = []
-    stored = cache / f"graph-{commit[:12]}.json"
+    stored = cached(cache, commit)
 
     old_notes = []
     if stored.exists() and not refresh:
@@ -491,7 +491,7 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
             pass
     else:
         graph = index_base(repo, cache, base, commit, args, refresh)
-        for old in cache.glob("graph-*.json"):
+        for old in cache.glob("graph*.json"):
             old.unlink()
         graph.save(str(stored))
     graph.repo, graph.base, graph.commit = repo.name, base, commit
@@ -542,7 +542,7 @@ def update_branches(repo_arg: str, depth: int = 3) -> bool:
         summary = json.loads((cache / "summary.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
-    stored = cache / f"graph-{summary['commit'][:12]}.json"
+    stored = cached(cache, summary['commit'])
     if not stored.exists():
         return False
     graph = Graph.load(str(stored))

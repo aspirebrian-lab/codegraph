@@ -18,7 +18,7 @@ from pathlib import Path
 
 from . import branches as br
 from . import repos
-from .graph import Graph
+from .graph import Graph, cached
 from .query import Q
 
 STOP = set("""a an the and or of to in on for with without by from at as is are be been it its this that
@@ -92,7 +92,7 @@ def main(argv=None) -> None:
         print(f"ticket branch `{a.branch}`: " + ("exists" if exists else "not created yet"))
 
     # ---- graph ----
-    stored = cache / f"graph-{commit[:12]}.json"
+    stored = cached(cache, commit)
     if not stored.exists():
         print("(building code graph for the base, once)", file=sys.stderr)
         subprocess.run([sys.executable, "-m", "codegraph", str(root)],

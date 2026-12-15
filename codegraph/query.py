@@ -19,7 +19,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from . import branches as br
-from .graph import Graph
+from .graph import Graph, cached
 
 COMMANDS = ("overview", "find", "node", "impact", "branch")
 
@@ -205,7 +205,7 @@ def run(argv, locate) -> None:
     p.add_argument("--body", action="store_true")
     a = p.parse_args(argv)
     repo, cache, base, commit = locate(a.repo, a.base)
-    stored = cache / f"graph-{commit[:12]}.json"
+    stored = cached(cache, commit)
     if not stored.exists():
         print(f"no graph for {base} @ {commit[:7]} yet: run `codegraph {repo}` first (takes ~1 min)")
         sys.exit(1)

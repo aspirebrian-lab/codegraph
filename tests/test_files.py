@@ -68,6 +68,8 @@ def make_repo(tmp: str, extra=None) -> Path:
         "README.md": "# demo\n",
         "docs/guide.md": "# docs\n",
         "app/guide.md": "# app\n",
+        "tests/fixtures/setup.cfg": "[a]\n",
+        "app/conf.py": 'CFG = "setup.cfg"\n',
         "logo.png": None,  # binary
         ".codegraph/meta.json": "{}",
         **(extra or {}),
@@ -138,6 +140,24 @@ class JavaScript(unittest.TestCase):
         self.assertNotIn("js:app/ui.js:if", self.g.nodes)
 
 
+class Scanner(unittest.TestCase):
+    def names(self, text):
+        code, strings = javascript.scan(text)
+        return sorted(d[0] for d in javascript.declarations(code)), code, strings
+
+    def test_templates_in_templates(self):
+        text = "function a() { return `<p>${x ? `<b>${esc(y)}</b> {` : \"}\"}</p>`; }\nfunction b() {}\n"
+        names, code, strings = self.names(text)
+        self.assertEqual(names, ["a", "b"])
+        self.assertIn("esc(", code)             # code inside ${...} counts
+        self.assertNotIn("<p>", code)           # template text does not
+        self.assertEqual(code.count("\n"), 2)
+
+    def test_two_arrows_in_one_const_and_a_division(self):
+        names, _, _ = self.names("const sx = i => i / 2, sy = i => i / 3;\nfunction c() { return /[\"{]/; }\nfunction d() {}\n")
+        self.assertEqual(names, ["c", "d", "sx", "sy"])
+
+
 class Loads(unittest.TestCase):
     def test_a_string_naming_one_file_links_to_it(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -145,6 +165,7 @@ class Loads(unittest.TestCase):
         self.assertIn(("py:app/page.py:write_page", "file:app/viewer.html", "uses", "name"), g.edges)
         self.assertIn(("file:app/ui.js", "file:app/theme.css", "uses", "name"), g.edges)  # a module-level string
         self.assertFalse([e for e in g.edges if e[1].endswith("guide.md")])  # two guide.md: ambiguous
+        self.assertFalse([e for e in g.edges if e[1].endswith("setup.cfg")])  # sample data
 
 
 class Branch(unittest.TestCase):
@@ -176,13 +197,25 @@ class Export(unittest.TestCase):
         self.assertEqual({e for e in g.edges}, {e for e in back.edges})
 
 
+class OlderStatusFile(unittest.TestCase):
+    def test_a_status_file_from_before_is_out_of_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = make_repo(tmp)
+            export.write(build(repo), repo)
+            meta = export.read(repo)[1]
+            meta["commit"] = git(repo, "rev-parse", "HEAD").strip()
+            self.assertEqual(setup.freshness(repo, meta, meta["commit"])[0], "current")
+            meta.pop("reads")  # written by codegraph 0.2.0
+            self.assertEqual(setup.freshness(repo, meta, meta["commit"])[0], "stale")
+
+
 class Coverage(unittest.TestCase):
     def test_what_covers_each_language(self):
         with tempfile.TemporaryDirectory() as tmp:
             lines = files.coverage(make_repo(tmp))
         self.assertIn("python (ast)", lines)
         self.assertIn("javascript (by name, 2 files)", lines)
-        self.assertIn("files (file only, 4 files)", lines)  # theme.css, README.md, two guide.md; not the png
+        self.assertIn("files (file only, 5 files)", lines)  # theme.css, README.md, two guide.md; not the png
 
     def test_setup_and_doctor_say_it(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -190,7 +223,7 @@ class Coverage(unittest.TestCase):
             state = setup.inspect(repo, None)
             block = "\n".join(setup.doctor_block({"name": "demo", "path": str(repo)}))
         self.assertIn("javascript (by name, 2 files)", state["coverage"])
-        self.assertIn("languages javascript (by name, 2 files), python (ast), files (file only, 4 files)", block)
+        self.assertIn("languages javascript (by name, 2 files), python (ast), files (file only, 5 files)", block)
 
 
 if __name__ == "__main__":
