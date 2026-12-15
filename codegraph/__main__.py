@@ -508,7 +508,8 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
     else:
         graph = index_base(repo, cache, base, commit, args, refresh)
         for old in cache.glob("graph*.json"):
-            old.unlink()
+            if old != stored:  # another scan may have just written or removed it
+                old.unlink(missing_ok=True)
         graph.save(str(stored))
     graph.repo, graph.base, graph.commit = repo.name, base, commit
 
