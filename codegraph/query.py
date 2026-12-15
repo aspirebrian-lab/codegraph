@@ -132,7 +132,7 @@ class Q:
         if body and n.line:
             path = self.base_dir / n.file
             if path.exists():
-                lines = path.read_text(errors="replace").split("\n")[n.line - 1: n.end]
+                lines = path.read_text(encoding="utf-8", errors="replace").split("\n")[n.line - 1: n.end]
                 cap = max(self.limit * 4, 40)
                 print(f"body ({self.g.base}):")
                 for i, line in enumerate(lines[:cap]):

@@ -34,7 +34,8 @@ een de het en of te van in op voor met als is zijn niet wel ook dat die dit""".s
 
 
 def git(repo, *args) -> str:
-    r = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True)
+    r = subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     return r.stdout.strip()
 
 
@@ -72,7 +73,7 @@ def main(argv=None) -> None:
     repo = a.repo
     mapping = REPOS
     if not repo and a.key and mapping.exists():
-        repo = json.loads(mapping.read_text()).get(a.key.upper())
+        repo = json.loads(mapping.read_text(encoding="utf-8")).get(a.key.upper())
     repo = repo or "."
     root, cache, base, commit = locate(repo)
 

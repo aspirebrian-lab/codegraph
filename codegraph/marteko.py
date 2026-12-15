@@ -40,10 +40,10 @@ def _app(path: Path, repo: Path) -> str:
     """The app folder a file belongs to: the nearest folder with Marteko.toml or app.settings."""
     for folder in [path.parent, *path.parent.parents]:
         if (folder / "Marteko.toml").exists() or (folder / "app.settings").exists():
-            return str(folder.relative_to(repo)) if folder != repo else "."
+            return folder.relative_to(repo).as_posix() if folder != repo else "."
         if folder == repo:
             break
-    return str(path.parent.relative_to(repo))
+    return path.parent.relative_to(repo).as_posix()
 
 
 def _declarations(text: str):
@@ -73,9 +73,10 @@ def find_server(repo: Path):
     if explicit:
         return [explicit, "lsp"]
     for build in ("release", "debug"):
-        own = repo / "target" / build / "marteko"
-        if own.exists():
-            return [str(own), "lsp"]
+        for name in ("marteko", "marteko.exe"):
+            own = repo / "target" / build / name
+            if own.exists():
+                return [str(own), "lsp"]
     on_path = shutil.which("marteko")
     return [on_path, "lsp"] if on_path else None
 
@@ -87,9 +88,9 @@ def build(graph: Graph, repo: Path, use_lsp: bool = True, log=print) -> None:
     texts, decls, by_line = {}, {}, {}
     names = {}  # (app, name) -> node ids
     for p in paths:
-        rel = str(p.relative_to(repo))
+        rel = p.relative_to(repo).as_posix()
         app = _app(p, repo)
-        text = p.read_text(errors="replace")
+        text = p.read_text(encoding="utf-8", errors="replace")
         texts[p] = text
         fid = graph.file_node(rel, "marteko", app)
         owner = None
@@ -127,7 +128,7 @@ def build(graph: Graph, repo: Path, use_lsp: bool = True, log=print) -> None:
     known = {n for (_, n) in names}
     asked = linked = 0
     for p in paths:
-        rel = str(p.relative_to(repo))
+        rel = p.relative_to(repo).as_posix()
         app = _app(p, repo)
         uri = client.open(p, "marteko", texts[p]) if client else None
         for i, line in enumerate(texts[p].split("\n")):
@@ -148,7 +149,7 @@ def build(graph: Graph, repo: Path, use_lsp: bool = True, log=print) -> None:
                     if where:
                         tpath, tline = where
                         try:
-                            trel = str(Path(tpath).resolve().relative_to(repo.resolve()))
+                            trel = Path(tpath).resolve().relative_to(repo.resolve()).as_posix()
                         except ValueError:
                             trel = None
                         for first, last, nid in by_line.get(trel, []):

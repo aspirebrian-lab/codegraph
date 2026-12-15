@@ -54,12 +54,12 @@ class Graph:
         }
 
     def save(self, path: str) -> None:
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             json.dump(self.to_json(), fh)
 
     @staticmethod
     def load(path: str) -> "Graph":
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
         g = Graph(data["repo"], data["base"], data["commit"])
         for n in data["nodes"]:

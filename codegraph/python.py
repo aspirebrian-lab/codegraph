@@ -54,7 +54,7 @@ def _group(path: Path, repo: Path) -> str:
         top = folder
         folder = folder.parent
     chosen = top or path.parent
-    return str(chosen.relative_to(repo)) if chosen != repo else "(root)"
+    return chosen.relative_to(repo).as_posix() if chosen != repo else "(root)"
 
 
 def _doc(node) -> str:
@@ -92,7 +92,7 @@ def build(graph: Graph, repo: Path, log=print) -> None:
     for p in paths:
         rel = p.relative_to(repo).as_posix()
         try:
-            tree = ast.parse(p.read_text(errors="replace"), filename=rel)
+            tree = ast.parse(p.read_text(encoding="utf-8", errors="replace"), filename=rel)
         except (SyntaxError, ValueError):
             log(f"  python: {rel} does not parse; skipped")
             continue

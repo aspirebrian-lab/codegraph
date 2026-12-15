@@ -13,6 +13,14 @@ import threading
 from pathlib import Path
 
 
+def path_of(uri: str) -> str:
+    """The local path of a file:// URI, also on Windows (file:///C:/x -> C:\\x)."""
+    from urllib.parse import urlparse
+    from urllib.request import url2pathname
+
+    return url2pathname(urlparse(uri).path)
+
+
 class Client:
     def __init__(self, command: list, root: str, timeout: float = 10.0):
         self.proc = subprocess.Popen(command, cwd=root, stdin=subprocess.PIPE,
@@ -87,8 +95,7 @@ class Client:
         rng = found.get("range") or found.get("targetSelectionRange") or {}
         if not target or not target.startswith("file://"):
             return None
-        from urllib.parse import unquote, urlparse
-        return unquote(urlparse(target).path), rng.get("start", {}).get("line", 0)
+        return path_of(target), rng.get("start", {}).get("line", 0)
 
     def close(self) -> None:
         try:
