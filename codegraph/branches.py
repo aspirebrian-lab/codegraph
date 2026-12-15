@@ -103,6 +103,16 @@ def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
         # Only the most specific node per change: drop a node whose child also changed.
         symbols = {c for c in changed if not c.startswith("file:")}
         hit = impact(graph.edges, symbols, depth)
+        # Code that names a changed file (`"viewer.html"`, found by name) is affected too. Import
+        # links into a Python file are exact and stay out, else every importer would light up.
+        touched = changed - symbols
+        loaders = {s for s, d, kind, how in graph.edges
+                   if d in touched and how == "name" and kind != "contains" and s not in changed}
+        if loaders and depth >= 1:
+            further = impact(graph.edges, loaders, depth - 1)
+            for n, h in [*((n, 1) for n in loaders), *((n, h + 1) for n, h in further.items())]:
+                if n not in changed and h < hit.get(n, depth + 1):
+                    hit[n] = h
         b.update({
             "files": [{"path": p, "status": s, "lines": len(l), "added": a,
                        "known": "file:" + p in graph.nodes} for p, (l, a, s) in sorted(files.items())],

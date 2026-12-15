@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, export, marteko, python, query, repos, rust, storage
+from . import branches, export, files, javascript, loads, marteko, python, query, repos, rust, storage
 from .graph import Graph
 
 HERE = Path(__file__).parent
@@ -125,6 +125,18 @@ def _marteko(graph, wt, cache, args):
 @adapter("python", lambda wt: bool(python.files(wt)))
 def _python(graph, wt, cache, args):
     python.build(graph, wt, log=log)
+    return True
+
+
+@adapter("javascript", lambda wt: bool(javascript.files(wt)))
+def _javascript(graph, wt, cache, args):
+    javascript.build(graph, wt, log=log)
+    return True
+
+
+@adapter("files", lambda wt: True)  # last: every file no adapter took becomes a file node
+def _files(graph, wt, cache, args):
+    files.build(graph, wt, log=log)
     return True
 
 
@@ -310,6 +322,7 @@ def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: b
     for name, detect, fn in ADAPTERS:
         if detect(wt) and not fn(graph, wt, cache, args):
             short.add(name)
+    loads.link(graph, wt, log=log)
     if shipped is not None:
         for lang in sorted(short & {n.lang for n in shipped.nodes.values()}):
             use_shipped(graph, shipped, lang, changed)

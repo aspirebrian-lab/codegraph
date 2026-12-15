@@ -21,12 +21,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from . import export, marteko, repos
+from . import export, files, marteko, repos
 
 INSTALL = ("comes with the Claude Code plugin (/plugin install codegraph@codegraph); "
            "without Claude Code: pipx install git+https://github.com/aspirebrian-lab/codegraph")
 WORKFLOW = Path(".github") / "workflows" / "codegraph.yml"
-SOURCE_SUFFIXES = (".py", ".rs", ".mko")
+SOURCE_SUFFIXES = (".py", ".rs", ".mko", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".html", ".htm")
 
 
 def _cli():
@@ -147,7 +147,7 @@ def inspect(repo: Path, entry) -> dict:
     workflow = (repo / WORKFLOW).exists()
     storage = (entry or {}).get("storage") or where
     scan = (entry or {}).get("scan") or "manual"  # the workflow is its own choice, not a scan mode
-    out = {"languages": langs, "tools": tools(repo, langs), "found": where, "storage": storage, "scan": scan,
+    out = {"languages": langs, "coverage": files.coverage(repo), "tools": tools(repo, langs), "found": where, "storage": storage, "scan": scan,
            "workflow": workflow, "claude_md": claude_md_state(repo), "status": "missing", "stale": 0}
     if meta:
         try:
@@ -174,6 +174,7 @@ def doctor_block(entry: dict) -> list:
     lines = [head,
              f"  storage   {s['storage'] or 'none yet'}",
              f"  scan      {s['scan']}",
+             "  languages " + (", ".join(s["coverage"]) or "none found"),
              "  tools     " + ("; ".join(["missing " + m for m in missing]) if missing else "all there"),
              f"  status    {status}"]
     if s["storage"] in (None, "repo"):
@@ -240,11 +241,12 @@ def run(a) -> dict:
     name = (entry or {}).get("name") or repo.name
     state = inspect(repo, entry)
     storage_mod = _optional("storage")
-    r = {"repo": name, "path": str(repo), "languages": state["languages"], "tools": state["tools"],
+    r = {"repo": name, "path": str(repo), "languages": state["languages"], "coverage": state["coverage"],
+         "tools": state["tools"],
          "actions": [], "needs": [], "commit": []}
 
     say(f"codegraph setup: {name} ({repo})")
-    say("languages: " + (", ".join(state["languages"]) or "none found"))
+    say("languages: " + (", ".join(state["coverage"]) or "none found"))
     for t in state["tools"]:
         if not t["ok"]:
             say(f"  missing {t['name']}: {t['hint']}")

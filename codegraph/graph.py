@@ -31,6 +31,9 @@ class Graph:
     commit: str = ""
     nodes: dict = field(default_factory=dict)
     edges: set = field(default_factory=set)   # (src, dst, kind, resolution)
+    # Strings that adapters found in code, per node: `loads.link` turns the ones that name a
+    # file of the repository into links. Not saved.
+    refs: dict = field(default_factory=dict, repr=False, compare=False)
 
     def add(self, node: Node) -> None:
         self.nodes.setdefault(node.id, node)
