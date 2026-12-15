@@ -36,7 +36,7 @@ codegraph [repo] [--base main] [--depth 3] [--refresh] [--no-lsp] [--open]
 ```
 
 - Builds or reuses the graph, prints the path of a self-contained `index.html` (in `~/.cache/codegraph/<repo>-<hash>/`). Progress on stderr.
-- `--open` serves the page on `127.0.0.1` and opens the browser: browsers refuse large `file://` pages. In Claude's Browser pane, serve the folder on `127.0.0.1` and open that address.
+- `codegraph --open` (no repo) serves the **start page** on `127.0.0.1` only: one card per registered repository (base and commit, size, languages, incoming branches with changed/affected counts, warnings such as a missing `rust-analyzer`), a button to index one or index it again, and a click opens its graph with a way back. `codegraph <repo> --open` builds that repo first and opens its graph on the same server. `--port N` picks the port; in Claude's Browser pane open the printed address.
 - Page: clusters per file coloured per crate/app; legend chips toggle groups (Alt-click = only that one) and can be filtered; **Incoming work** cards: hover = changed (orange) and affected up to 1–3 hops (pink), click keeps it; hover a node for details, impact and the branches that touch it; `/` searches, Escape clears.
 
 ## Languages (adapters)

@@ -17,4 +17,4 @@ codegraph = "codegraph.__main__:main"
 packages = ["codegraph"]
 
 [tool.setuptools.package-data]
-codegraph = ["viewer.html"]
+codegraph = ["viewer.html", "home.html"]
