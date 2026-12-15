@@ -85,15 +85,15 @@ group tests
  yv9lvg	function	17-22	RustFromScip.test_names_kinds_and_ranges()	py:.:RustFromScip.test_names_kinds_and_ranges	fmikxw
 
 @tests/test_server.py	python	a2pnzq
- 0mvg98	function	36-38	StartPage.setUpClass.ready()	py:.:StartPage.setUpClass.ready	zj15no
- 2wkb6q	class	19-100	StartPage	py:.:StartPage
- 5pxkpw	function	66-69	StartPage.test_only_on_localhost()	py:.:StartPage.test_only_on_localhost	2wkb6q	lxxe0x
- dxo590	function	71-73	StartPage.test_post_needs_the_header()	py:.:StartPage.test_post_needs_the_header	2wkb6q	lxxe0x
- e8am61	function	53-56	StartPage.tearDownClass()	py:.:StartPage.tearDownClass	2wkb6q
- gd7wnp	function	75-100	StartPage.test_index_then_open_and_go_back()	py:.:StartPage.test_index_then_open_and_go_back	2wkb6q	lxxe0x
- lxxe0x	function	58-64	StartPage.ask()	py:.:StartPage.ask	2wkb6q	vv0h1y?
- qtzq3r	function	40-45	StartPage.setUpClass.run()	py:.:StartPage.setUpClass.run	zj15no	ihzssn
- zj15no	function	21-50	StartPage.setUpClass()	py:.:StartPage.setUpClass	2wkb6q	dffd4n or43h3?
+ 0mvg98	function	37-39	StartPage.setUpClass.ready()	py:.:StartPage.setUpClass.ready	zj15no
+ 2wkb6q	class	19-103	StartPage	py:.:StartPage
+ 5pxkpw	function	67-70	StartPage.test_only_on_localhost()	py:.:StartPage.test_only_on_localhost	2wkb6q	lxxe0x
+ dxo590	function	72-74	StartPage.test_post_needs_the_header()	py:.:StartPage.test_post_needs_the_header	2wkb6q	lxxe0x
+ e8am61	function	54-57	StartPage.tearDownClass()	py:.:StartPage.tearDownClass	2wkb6q
+ gd7wnp	function	76-103	StartPage.test_index_then_open_and_go_back()	py:.:StartPage.test_index_then_open_and_go_back	2wkb6q	lxxe0x
+ lxxe0x	function	59-65	StartPage.ask()	py:.:StartPage.ask	2wkb6q	vv0h1y?
+ qtzq3r	function	41-46	StartPage.setUpClass.run()	py:.:StartPage.setUpClass.run	zj15no	ihzssn
+ zj15no	function	21-51	StartPage.setUpClass()	py:.:StartPage.setUpClass	2wkb6q	dffd4n or43h3?
 
 @tests/test_setup.py	python	1rwd68	5k9je0
  18z3gu	function	95-102	Setup.test_takeover_reports_stale_files()	py:.:Setup.test_takeover_reports_stale_files	yvjoqd	2v3689? vugo11
@@ -112,6 +112,30 @@ group tests
  vugo11	function	18-19	git()	py:.:git
  whbu0q	function	112-126	Doctor.test_finds_missing_tool_stale_status_and_missing_workflow()	py:.:Doctor.test_finds_missing_tool_stale_status_and_missing_workflow	rceu1h	2v3689? oe3eom vugo11	cfvka9
  yvjoqd	class	56-102	Setup	py:.:Setup			71lbvl
+
+@tests/test_storage.py	python	hm41hf
+ 4ey2ry	function	204-206	Moving.test_bad_target()	py:.:Moving.test_bad_target	9k6w9b	5whu3e
+ 4pkrod	function	158-169	Scan.test_next_run_builds_from_the_local_folder_without_indexing()	py:.:Scan.test_next_run_builds_from_the_local_folder_without_indexing	oerly9	dffd4n r0d5jv? t8my4u	ph5kmi
+ 697xe8	function	195-202	Moving.test_add_with_other_storage_moves()	py:.:Moving.test_add_with_other_storage_moves	9k6w9b	2wdztw dffd4n r0d5jv?
+ 9k6w9b	class	172-206	Moving	py:.:Moving			am89f8
+ 9uf63j	function	143-156	Scan.test_scanning_again_gives_no_diff_and_check_ignores_the_time()	py:.:Scan.test_scanning_again_gives_no_diff_and_check_ignores_the_time	oerly9	4bzzdf dffd4n mi5uie r0d5jv? xlkkov z065xm
+ am89f8	class	32-53	Base	py:.:Base
+ bk3muz	function	19-25	make_repo()	py:.:make_repo
+ d01a7j	function	94-105	Scan.test_local_never_writes_into_the_repo()	py:.:Scan.test_local_never_writes_into_the_repo	oerly9	dffd4n r0d5jv? wnhghl? xlkkov
+ d9ur6j	function	173-188	Moving.test_local_to_repo_and_back()	py:.:Moving.test_local_to_repo_and_back	9k6w9b	5whu3e 6ie2n7 dffd4n mi5uie r0d5jv? xlkkov
+ ee851j	class	56-90	Settings	py:.:Settings			am89f8
+ gupiz1	function	190-193	Moving.test_move_without_files_says_to_scan()	py:.:Moving.test_move_without_files_says_to_scan	9k6w9b	5whu3e mi5uie
+ hfd93f	function	117-126	Scan.test_status_content()	py:.:Scan.test_status_content	oerly9	dffd4n r0d5jv?
+ htpb9e	function	33-43	Base.setUp()	py:.:Base.setUp	am89f8	bk3muz or43h3?
+ kr6pat	function	128-141	Scan.test_status_md_is_deterministic_and_lists_branches_and_notes()	py:.:Scan.test_status_md_is_deterministic_and_lists_branches_and_notes	oerly9	fr5ivh kralr5
+ nw0vmu	function	83-90	Settings.test_add_sets_and_updates_both_settings()	py:.:Settings.test_add_sets_and_updates_both_settings	ee851j	04h7y5 2wdztw dffd4n
+ oerly9	class	93-169	Scan	py:.:Scan			am89f8
+ r0d5jv	function	45-49	Base.refresh()	py:.:Base.refresh	am89f8	1327s0
+ s4nx0x	function	57-65	Settings.test_defaults_without_entry_or_settings()	py:.:Settings.test_defaults_without_entry_or_settings	ee851j	6ie2n7 d3fyjc fxmzyf
+ wnhghl	function	51-53	Base.tracked()	py:.:Base.tracked	am89f8
+ xlkkov	function	28-29	files_in()	py:.:files_in
+ z08095	function	67-81	Settings.test_old_entries_are_still_read()	py:.:Settings.test_old_entries_are_still_read	ee851j	04h7y5 6ie2n7 d3fyjc
+ zwx012	function	107-115	Scan.test_repo_storage_writes_codegraph_with_status()	py:.:Scan.test_repo_storage_writes_codegraph_with_status	oerly9	dffd4n r0d5jv? xlkkov
 
 @tests/test_version.py	python	149d8z
  9s7v1x	class	11-16	OneVersion	py:.:OneVersion

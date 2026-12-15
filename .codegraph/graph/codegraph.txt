@@ -4,26 +4,30 @@ group codegraph
 @codegraph/__init__.py	python	0y9oxx
 
 @codegraph/__main__.py	python	ph5kmi	gzi2lb
- 2ebmtk	function	175-188	describe()	py:.:describe		677xti kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
- 2wdztw	function	145-172	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w dffd4n uf1ott		codegraph add | remove | repos
- 3t1mka	function	134-142	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
- 677xti	function	129-131	cache_of()	py:.:cache_of
- 6gknhh	function	300-344	export_command()	py:.:export_command		1znlha 3t1mka 4bzzdf 7rcudz? k4ad17 ntkkfs oq7g4o t8my4u u6amim uf1ott	8zq2io	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
- 9q8kjg	function	76-80	adapter()	py:.:adapter
- g41kik	function	110-112	_python()	py:.:_python		9q8kjg m502q5 uahky6	l35lrt
- g9j10n	function	100-106	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
- gzi2lb	function	202-244	main()	py:.:main		0ix2wq 2wdztw 6gknhh g7cbum ihzssn il6ffm	00vmh2 3t1mka cqrkhu of6psu
- hamw0q	function	284-297	use_shipped()	py:.:use_shipped		c93y99	l1w215	Replaces what the adapter found for `lang` with the exported graph, except in the
- il6ffm	function	347-399	build()	py:.:build		2q55bm 3t1mka 7rcudz? ck156t? l35lrt ntkkfs t8my4u		Indexes the base (or reuses the cache), compares the branches, and writes the page.
- l35lrt	function	32-36	log()	py:.:log
- oq7g4o	function	39-41	git()	py:.:git
- t8my4u	function	256-281	index_base()	py:.:index_base		9ryzmm hamw0q l1w215 l35lrt tytiy8 u6amim	8zq2io l1w215	The graph of the base commit: from `.codegraph/` when no source changed since it was
- tytiy8	function	60-70	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
- u6amim	function	247-253	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
- uf1ott	function	115-126	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
- uj8t5p	function	84-96	_rust()	py:.:_rust		9q8kjg l35lrt ta9xff		Each adapter returns True when it indexed with its full tools, so the graph in
- x1noif	function	44-57	default_base()	py:.:default_base		oq7g4o
- yml7nh	function	77-79	adapter.wrap()	py:.:adapter.wrap	9q8kjg
+ 1327s0	function	412-432	refresh_command()	py:.:refresh_command		6ie2n7 6vqnyt		codegraph refresh [repo|name]: scan, then write the graph to the repository's storage.
+ 2ebmtk	function	184-198	describe()	py:.:describe		677xti 6ie2n7 d3fyjc kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
+ 2wdztw	function	146-181	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w 5whu3e 6ie2n7 d3fyjc dffd4n mi5uie uf1ott	4uqvs5	codegraph add | remove | repos
+ 3t1mka	function	135-143	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
+ 677xti	function	130-132	cache_of()	py:.:cache_of
+ 6gknhh	function	318-360	export_command()	py:.:export_command		1znlha 3t1mka 4bzzdf 7rcudz? hth5u6 ivmbe5 k4ad17 kralr5 mi5uie ntkkfs oq7g4o t8my4u uf1ott w2zv7g	8zq2io	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
+ 6vqnyt	function	397-409	refresh()	py:.:refresh		3t1mka 5w5s3h fxmzyf hth5u6 il6ffm mi5uie ntkkfs		Scans the base (build) and writes the graph and STATUS.md to the repository's storage.
+ 9q8kjg	function	77-81	adapter()	py:.:adapter
+ g41kik	function	111-113	_python()	py:.:_python		9q8kjg m502q5 uahky6	l35lrt
+ g9j10n	function	101-107	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
+ gzi2lb	function	214-259	main()	py:.:main		0ix2wq 1327s0 2wdztw 6gknhh g7cbum ihzssn il6ffm	00vmh2 3t1mka cqrkhu of6psu
+ hamw0q	function	302-315	use_shipped()	py:.:use_shipped		c93y99	l1w215	Replaces what the adapter found for `lang` with the exported graph, except in the
+ hth5u6	function	363-374	stable_commit()	py:.:stable_commit		u6amim		Committing the export moves the base, but no source changed: keep the commit the stored
+ il6ffm	function	435-478	build()	py:.:build		2q55bm 3t1mka 7rcudz? ck156t? ivmbe5 l35lrt ntkkfs t8my4u	6vqnyt	Indexes the base (or reuses the cache), compares the branches, and writes the page.
+ ivmbe5	function	377-394	summarize()	py:.:summarize		2q55bm l35lrt	l1w215	What a scan found, for summary.json and STATUS.md: counts, branches, notes.
+ l35lrt	function	32-37	log()	py:.:log
+ oq7g4o	function	40-42	git()	py:.:git
+ t8my4u	function	271-299	index_base()	py:.:index_base		6ie2n7 fxmzyf hamw0q l1w215 l35lrt mi5uie tytiy8 u6amim z065xm	6vqnyt 8zq2io l1w215	The graph of the base commit: from `.codegraph/` when no source changed since it was
+ tytiy8	function	61-71	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
+ u6amim	function	262-268	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
+ uf1ott	function	116-127	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
+ uj8t5p	function	85-97	_rust()	py:.:_rust		9q8kjg l35lrt ta9xff		Each adapter returns True when it indexed with its full tools, so the graph in
+ x1noif	function	45-58	default_base()	py:.:default_base		oq7g4o
+ yml7nh	function	78-80	adapter.wrap()	py:.:adapter.wrap	9q8kjg
 
 @codegraph/branches.py	python	2xdm6i
  2a12zw	function	17-19	git()	py:.:git
@@ -33,18 +37,21 @@ group codegraph
  kulv8n	function	22-38	branches()	py:.:branches		2a12zw		Local and remote branches with commits that the base does not have.
 
 @codegraph/export.py	python	8zq2io
- 4bzzdf	function	103-131	check()	py:.:check		sc5icp t85m9f	l1w215	What differs between `.codegraph/` and the graph: a list of lines, empty when current.
- 4lbzsi	function	36-42	_hash()	py:.:_hash
- 5eil5w	function	84-86	group_file()	py:.:group_file
- 6gi3pb	function	195-198	_write_if_changed()	py:.:_write_if_changed
- 9ryzmm	function	201-251	read()	py:.:read		4gvfhx c93y99 cb6m20 ilotwq l1w215 rkbd1g		(graph, meta) from `.codegraph/`, or (None, None) when there is none or it is too new.
- ha7rie	function	62-68	_short_id()	py:.:_short_id			4gvfhx	Ids repeat the file or group they are in; write that part as `.` or empty.
- ilotwq	function	71-77	_long_id()	py:.:_long_id
- k4ad17	function	89-100	write()	py:.:write		6gi3pb t85m9f	l1w215	Writes `.codegraph/` into the repository; returns what it wrote.
- sc5icp	function	134-143	_blocks()	py:.:_blocks				source path -> its lines in a group file.
- t85m9f	function	146-192	render()	py:.:render		5eil5w ha7rie usnx0l zh2yfq	l1w215	The files of `.codegraph/`, relative path -> text.
- usnx0l	function	45-59	keys_for()	py:.:keys_for		4lbzsi		id -> short key, 6 characters, longer only where two ids would share one.
- zh2yfq	function	80-81	_clean()	py:.:_clean
+ 4bzzdf	function	110-113	check()	py:.:check		efqgjj	l1w215	What differs between `.codegraph/` and the graph: a list of lines, empty when current.
+ 4lbzsi	function	38-44	_hash()	py:.:_hash
+ 5eil5w	function	86-88	group_file()	py:.:group_file
+ 6gi3pb	function	207-210	_write_if_changed()	py:.:_write_if_changed
+ 8946u9	function	218-268	read_from()	py:.:read_from		4gvfhx c93y99 cb6m20 ilotwq l1w215 rkbd1g		`read` for any folder.
+ 9ryzmm	function	213-215	read()	py:.:read		8946u9		(graph, meta) from `.codegraph/`, or (None, None) when there is none or it is too new.
+ efqgjj	function	116-143	check_in()	py:.:check_in		sc5icp t85m9f	l1w215	`check` for any folder. STATUS.md is not graph data and never makes it stale.
+ ha7rie	function	64-70	_short_id()	py:.:_short_id			4gvfhx	Ids repeat the file or group they are in; write that part as `.` or empty.
+ ilotwq	function	73-79	_long_id()	py:.:_long_id
+ k4ad17	function	91-93	write()	py:.:write		ypyu4w	l1w215	Writes `.codegraph/` into the repository; returns what it wrote.
+ sc5icp	function	146-155	_blocks()	py:.:_blocks				source path -> its lines in a group file.
+ t85m9f	function	158-204	render()	py:.:render		5eil5w ha7rie usnx0l zh2yfq	l1w215	The files of `.codegraph/`, relative path -> text.
+ usnx0l	function	47-61	keys_for()	py:.:keys_for		4lbzsi		id -> short key, 6 characters, longer only where two ids would share one.
+ ypyu4w	function	96-107	write_to()	py:.:write_to		6gi3pb t85m9f	l1w215	Writes the graph files into any folder (`.codegraph/`, or a local storage folder).
+ zh2yfq	function	82-83	_clean()	py:.:_clean
 
 @codegraph/graph.py	python	rbw18k
  4gvfhx	class	15-24	Node	py:.:Node
@@ -124,15 +131,16 @@ group codegraph
  y95zvv	function	27-28	handle()	py:.:handle
 
 @codegraph/repos.py	python	zc8vek
- 04h7y5	function	24-38	load()	py:.:load		1a7sbb fvt5q9
- 13ws7q	function	52-53	_same()	py:.:_same
- 1a7sbb	function	19-21	config_file()	py:.:config_file
- 1bon0p	function	89-113	by_key()	py:.:by_key		04h7y5		The path of the repository for a ticket prefix, using the project when the prefix
- 2g1p5w	function	74-81	remove()	py:.:remove		04h7y5 ec0dkd qbyeah
- dffd4n	function	56-71	add()	py:.:add		04h7y5 13ws7q qbyeah		Adds a repository, or adds keys and projects to the one already there.
- ec0dkd	function	84-86	named()	py:.:named		04h7y5
- fvt5q9	function	41-43	_clean()	py:.:_clean
- qbyeah	function	46-49	save()	py:.:save		1a7sbb
+ 04h7y5	function	31-45	load()	py:.:load		1a7sbb fvt5q9
+ 13ws7q	function	63-64	_same()	py:.:_same
+ 1a7sbb	function	26-28	config_file()	py:.:config_file
+ 1bon0p	function	112-136	by_key()	py:.:by_key		04h7y5		The path of the repository for a ticket prefix, using the project when the prefix
+ 2g1p5w	function	97-104	remove()	py:.:remove		04h7y5 ec0dkd qbyeah
+ dffd4n	function	72-94	add()	py:.:add		04h7y5 13ws7q qbyeah		Adds a repository, or adds keys and projects to the one already there.
+ ec0dkd	function	107-109	named()	py:.:named		04h7y5
+ fvt5q9	function	48-54	_clean()	py:.:_clean
+ mi5uie	function	67-69	for_path()	py:.:for_path		04h7y5 13ws7q		The entry of the repository at `path`, or None.
+ qbyeah	function	57-60	save()	py:.:save		1a7sbb
 
 @codegraph/rust.py	python	9srjax
  021v3i	function	20-37	_kind()	py:.:_kind
@@ -150,24 +158,24 @@ group codegraph
  yxhf7j	function	67-80	_symbol_info()	py:.:_symbol_info		o3n5qy
 
 @codegraph/server.py	python	ksmbah
- 0hr8pf	function	42-49	Jobs.start.run()	py:.:Jobs.start.run	or43h3	il6ffm	ph5kmi
+ 0hr8pf	function	42-49	Jobs.start.run()	py:.:Jobs.start.run	or43h3	6vqnyt	ph5kmi
  47v4np	function	54-55	Jobs.get()	py:.:Jobs.get	j9kqzv
- 5wz6tf	function	107-108	make_handler.Handler._repos()	py:.:make_handler.Handler._repos	q1ihvb	gqgjgz
- 8s7hng	function	96-102	make_handler.Handler._send()	py:.:make_handler.Handler._send	q1ihvb
- crllyw	function	89-90	make_handler.Handler.log_message()	py:.:make_handler.Handler.log_message	q1ihvb
+ 5wz6tf	function	110-111	make_handler.Handler._repos()	py:.:make_handler.Handler._repos	q1ihvb	gqgjgz
+ 8s7hng	function	99-105	make_handler.Handler._send()	py:.:make_handler.Handler._send	q1ihvb
+ crllyw	function	92-93	make_handler.Handler.log_message()	py:.:make_handler.Handler.log_message	q1ihvb
  gqgjgz	function	58-64	entries()	py:.:entries		04h7y5 13ws7q		name -> path: the registered repositories, plus the one given or this folder.
- grvvrk	function	110-139	make_handler.Handler.do_GET()	py:.:make_handler.Handler.do_GET	q1ihvb	04h7y5 677xti fpm9f3? uf1ott x40idn
- huocon	function	87-154	make_handler()	py:.:make_handler
- ihzssn	function	157-181	start()	py:.:start		04h7y5 13ws7q huocon il6ffm j9kqzv l35lrt tdoroy uf1ott		Serves until Ctrl+C. With a repository: builds it first and opens its graph.
+ grvvrk	function	113-142	make_handler.Handler.do_GET()	py:.:make_handler.Handler.do_GET	q1ihvb	04h7y5 677xti fpm9f3? uf1ott x40idn
+ huocon	function	90-157	make_handler()	py:.:make_handler
+ ihzssn	function	160-184	start()	py:.:start		04h7y5 13ws7q huocon il6ffm j9kqzv l35lrt tdoroy uf1ott		Serves until Ctrl+C. With a repository: builds it first and opens its graph.
  j9kqzv	class	28-55	Jobs	py:.:Jobs				At most one build per repository at a time, with its log lines.
- jtvjhv	function	92-94	make_handler.Handler._host_ok()	py:.:make_handler.Handler._host_ok	q1ihvb
+ jtvjhv	function	95-97	make_handler.Handler._host_ok()	py:.:make_handler.Handler._host_ok	q1ihvb
  or43h3	function	35-52	Jobs.start()	py:.:Jobs.start	j9kqzv
- q1ihvb	class	88-152	make_handler.Handler	py:.:make_handler.Handler	huocon
- r590is	function	141-152	make_handler.Handler.do_POST()	py:.:make_handler.Handler.do_POST	q1ihvb	fpm9f3? or43h3?
- tdoroy	function	184-185	_in_git()	py:.:_in_git
- x40idn	function	67-84	card()	py:.:card		677xti oq7g4o uf1ott x1noif
+ q1ihvb	class	91-155	make_handler.Handler	py:.:make_handler.Handler	huocon
+ r590is	function	144-155	make_handler.Handler.do_POST()	py:.:make_handler.Handler.do_POST	q1ihvb	fpm9f3? or43h3?
+ tdoroy	function	187-188	_in_git()	py:.:_in_git
+ x40idn	function	67-87	card()	py:.:card		677xti 6ie2n7 d3fyjc mi5uie oq7g4o uf1ott x1noif
  xtarti	function	31-33	Jobs.__init__()	py:.:Jobs.__init__	j9kqzv
- zazfbo	function	104-105	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	fpm9f3?
+ zazfbo	function	107-108	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	fpm9f3?
 
 @codegraph/setup.py	python	cfvka9
  01b2u2	function	46-47	languages()	py:.:languages		gn46ku
@@ -195,6 +203,20 @@ group codegraph
  w7fdjh	function	233-363	run()	py:.:run		04h7y5 13ws7q 1tdrix 1znlha 5k9je0 71d1n8 cjtov4 dffd4n gakyvi gn46ku hh5jba ii2i9l m2q8zr n7w9o8 oq7g4o pktqyc qbyeah quwq9v sovjpi uf1ott x1noif yo3aej	8zq2io
  yo3aej	function	141-158	inspect()	py:.:inspect		01b2u2 71d1n8 eg46wn f9jmyv gn46ku lc9fcc oq7g4o x1noif	zi9ixf	Everything `doctor` and `setup` need to know about a repository, changing nothing.
  z9j3b2	function	198-199	Say.__init__()	py:.:Say.__init__	hh5jba
+
+@codegraph/storage.py	python	4uqvs5
+ 5w5s3h	function	63-70	write()	py:.:write		6ie2n7 fxmzyf kralr5 w2zv7g ypyu4w		Writes the graph files and STATUS.md to the storage folder; returns what it wrote
+ 5whu3e	function	117-143	move()	py:.:move		dffd4n mi5uie rrdxi8	8zq2io	Switches the storage to "repo" or "local" and moves the files. Returns lines telling
+ 6ie2n7	function	32-36	storage_of()	py:.:storage_of			8zq2io	"repo" or "local": the entry's setting, else by whether the repository has `.codegraph/`.
+ d3fyjc	function	39-40	scan_of()	py:.:scan_of
+ fr5ivh	function	86-87	_without_time()	py:.:_without_time
+ frys25	function	26-29	home()	py:.:home				The folder with the local graphs: CODEGRAPH_HOME, else ~/.codegraph.
+ fxmzyf	function	53-55	status_dir()	py:.:status_dir		6ie2n7 rrdxi8		The folder that holds the graph: <repo>/.codegraph, or ~/.codegraph/<name>.
+ kralr5	function	90-114	status_md()	py:.:status_md		d3fyjc		STATUS.md: short markdown for people and for Claude. Same input, same text; only the
+ ktxd8y	function	43-44	name_of()	py:.:name_of
+ rrdxi8	function	47-50	_folder()	py:.:_folder		frys25 ktxd8y	8zq2io
+ w2zv7g	function	73-83	write_status()	py:.:write_status		fr5ivh	8zq2io	Writes STATUS.md as bytes with "\n" line ends. A scan that changes nothing except the
+ z065xm	function	58-60	read()	py:.:read		8946u9 fxmzyf		(graph, meta) from wherever the storage says, or (None, None).
 
 @codegraph/workflow.py	python	zi9ixf
  1znlha	function	92-102	write()	py:.:write		jkunmc x1noif
