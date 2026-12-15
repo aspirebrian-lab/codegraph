@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, export, marteko, python, query, repos, rust
+from . import branches, export, marteko, python, query, repos, rust, storage
 from .graph import Graph
 
 HERE = Path(__file__).parent
@@ -30,7 +30,8 @@ _progress = threading.local()
 
 
 def log(msg: str) -> None:
-    print(msg, file=sys.stderr, flush=True)
+    if not getattr(_progress, "quiet", False):
+        print(msg, file=sys.stderr, flush=True)
     for kept in (getattr(_progress, "lines", None), getattr(_progress, "notes", None)):
         if kept is not None:  # a build started from the start page shows these lines
             kept.append(msg.strip())
@@ -151,14 +152,22 @@ def manage(argv) -> None:
         p.add_argument("--key", action="append", default=[], help="ticket prefix, e.g. ASP (repeatable)")
         p.add_argument("--project", action="append", default=[],
                        help="tracker project whose tickets live here, when a prefix is shared (repeatable)")
+        p.add_argument("--storage", choices=storage.STORAGES,
+                       help="repo: .codegraph/ in the repository, committed; local: only on this computer")
+        p.add_argument("--scan", choices=storage.SCANS, help="auto or manual (default manual)")
     elif argv[0] == "remove":
         p.add_argument("name")
     a = p.parse_args(argv[1:])
     try:
         if argv[0] == "add":
-            e = repos.add(str(root_of(a.path)), a.name, a.key, a.project)
+            root = root_of(a.path)
+            before = storage.storage_of(root, repos.for_path(str(root)))
+            e = repos.add(str(root), a.name, a.key, a.project, a.storage, a.scan)
             print(f"added {e['name']}: {e['path']}" + (f" · keys {', '.join(e['keys'])}" if e["keys"] else "")
-                  + (f" · projects {', '.join(e['projects'])}" if e["projects"] else ""))
+                  + (f" · projects {', '.join(e['projects'])}" if e["projects"] else "")
+                  + f" · storage {storage.storage_of(root, e)} · scan {storage.scan_of(e)}")
+            if a.storage and a.storage != before:
+                print("\n".join(storage.move(root, e, a.storage)))
         elif argv[0] == "remove":
             e = repos.remove(a.name)
             print(f"removed {e['name']} (the repository and its cache stay)")
@@ -185,6 +194,7 @@ def describe(e: dict) -> str:
     stored = sorted(cache_of(repo).glob("graph-*.json"), key=lambda f: f.stat().st_mtime)
     indexed = stored[-1].stem[6:13] if stored else "not indexed"
     incoming = len(branches.branches(str(repo), base)) if base != "HEAD" else 0
+    head += f"  {storage.storage_of(repo, e)}/{storage.scan_of(e)}"
     return f"{head}  · base {base} · indexed {indexed} · {incoming} incoming branch(es)"
 
 
@@ -195,7 +205,9 @@ codegraph prime [--key ASP] < ticket.txt                 a short brief for one t
 codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--key ABC] [--yes] [--json]   guide a repository in
 codegraph doctor                         check every repository in the list
 codegraph export [repo]                  write the base's graph into <repo>/.codegraph/ to commit
-codegraph add [path] [--key ASP] [--project P] | remove <name> | repos   the list of repositories
+codegraph refresh [repo] [-v]            scan the base and write the graph to the repository's storage
+codegraph add [path] [--key ASP] [--project P] [--storage repo|local] [--scan auto|manual] | remove <name> | repos
+                                         the list of repositories (storage: .codegraph/ in the repo, or only here)
   (a registered name works wherever a path does: `codegraph node X --repo marteko`)"""
 
 
@@ -210,6 +222,9 @@ def main() -> None:
         return
     if len(sys.argv) > 1 and sys.argv[1] == "export":
         export_command(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "refresh":
+        refresh_command(sys.argv[2:])
         return
     if len(sys.argv) > 1 and sys.argv[1] in ("add", "remove", "repos"):
         manage(sys.argv[1:])
@@ -258,10 +273,13 @@ def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: b
     exported, else from the language tools, and from `.codegraph/` for a language whose tool
     is missing (without the files changed since)."""
     wt = worktree(repo, cache, commit)
-    shipped, meta = export.read(wt)
+    entry = repos.for_path(str(repo))
+    shipped, meta = storage.read(wt, entry)  # .codegraph/ at the base commit, or the local folder
+    where = (f"{export.FOLDER}/" if storage.storage_of(wt, entry) == "repo"
+             else str(storage.status_dir(wt, entry)))
     changed = changed_since(repo, meta["commit"], commit) if shipped is not None else None
     if shipped is not None and changed == [] and not refresh:
-        log(f"base {base} @ {commit[:7]}: from {export.FOLDER}/ (exported at {meta['commit'][:7]})")
+        log(f"base {base} @ {commit[:7]}: from {where} (exported at {meta['commit'][:7]})")
         shipped.repo, shipped.base, shipped.commit = repo.name, base, commit
         return shipped
 
@@ -277,7 +295,7 @@ def index_base(repo: Path, cache: Path, base: str, commit: str, args, refresh: b
             files = {n.file for n in shipped.nodes.values() if n.lang == lang}
             gone = len(files & set(changed or ()))
             left = f", {gone} changed file(s) left out" if gone else ""  # only a real loss is a note
-            log(f"  {lang}: from {export.FOLDER}/ (exported at {meta['commit'][:7]}){left}")
+            log(f"  {lang}: from {where} (exported at {meta['commit'][:7]}){left}")
     return graph
 
 
@@ -321,13 +339,7 @@ def export_command(argv) -> None:
         graph = index_base(repo, cache, base, commit, argparse.Namespace(repo=str(repo), no_lsp=a.no_lsp), a.refresh)
         graph.save(str(stored))
     graph.repo, graph.base, graph.commit = repo.name, base, commit
-    # Committing the export moves the base, but no source changed: keep the commit it names,
-    # so exporting again gives no diff.
-    meta_file = repo / export.FOLDER / "meta.json"
-    if meta_file.exists():
-        old = json.loads(meta_file.read_text(encoding="utf-8")).get("commit", "")
-        if old and changed_since(repo, old, commit) == []:
-            graph.commit = old
+    graph.commit = stable_commit(repo, repo / export.FOLDER, commit)
     if a.check:
         problems = export.check(graph, repo)
         for line in problems[:40]:
@@ -338,10 +350,86 @@ def export_command(argv) -> None:
               + f" (base {base} @ {commit[:7]})")
         sys.exit(1 if problems else 0)
     done = export.write(graph, repo)
+    summary = summarize(repo, graph, base, 3, [] if base == "HEAD" else None)
+    summary["commit"] = graph.commit
+    entry = dict(repos.for_path(str(repo)) or {}, storage="repo")
+    storage.write_status(repo / export.FOLDER, storage.status_md(summary, entry))
     print(f"{repo / export.FOLDER}: {done['files']} files, {done['bytes'] // 1024} KB, "
           f"{done['nodes']} nodes, base {base} @ {commit[:7]}")
     status = git(repo, "status", "--porcelain", "--", export.FOLDER)
     print("changed: commit it so other computers can skip indexing" if status else "no change")
+
+
+def stable_commit(repo: Path, folder: Path, commit: str) -> str:
+    """Committing the export moves the base, but no source changed: keep the commit the stored
+    graph names, so scanning again gives no diff."""
+    meta_file = Path(folder) / "meta.json"
+    if meta_file.exists():
+        try:
+            old = json.loads(meta_file.read_text(encoding="utf-8")).get("commit", "")
+        except ValueError:
+            old = ""
+        if old and changed_since(repo, old, commit) == []:
+            return old
+    return commit
+
+
+def summarize(repo: Path, graph: Graph, base: str, depth: int, incoming=None, built=None) -> dict:
+    """What a scan found, for summary.json and STATUS.md: counts, branches, notes."""
+    if incoming is None:
+        incoming = branches.overlay(graph, str(repo), base, depth)
+    edges = sum(1 for e in graph.edges if e[2] != "contains")
+    summary = {
+        "repo": repo.name, "path": str(repo), "base": base, "commit": graph.commit,
+        "built": built or datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "nodes": len(graph.nodes), "connections": edges,
+        "languages": sorted({n.lang for n in graph.nodes.values() if n.lang}),
+        "branches": [],
+        "notes": [],
+    }
+    for b in incoming:
+        n = sum(1 for c in b["changed"] if not c.startswith("file:"))
+        log(f"  {b['name']}: {n} changed, {len(b['impact'])} affected")
+        summary["branches"].append({"name": b["name"], "changed": n, "affected": len(b["impact"])})
+    return summary
+
+
+def refresh(repo_arg: str, base_arg=None, depth: int = 3, force: bool = False, no_lsp: bool = False):
+    """Scans the base (build) and writes the graph and STATUS.md to the repository's storage.
+    Returns (summary, entry, folder)."""
+    out, summary = build(repo_arg, base_arg, depth, force, no_lsp)
+    repo, cache, base, commit = locate(repo_arg, base_arg)
+    entry = repos.for_path(str(repo))
+    graph = Graph.load(str(cache / f"graph-{commit[:12]}.json"))
+    graph.repo, graph.base = repo.name, base
+    folder = storage.status_dir(repo, entry)
+    graph.commit = stable_commit(repo, folder, commit)
+    stored = dict(summary, commit=graph.commit)
+    storage.write(graph, repo, entry, stored)
+    return summary, entry, folder
+
+
+def refresh_command(argv) -> None:
+    """codegraph refresh [repo|name]: scan, then write the graph to the repository's storage."""
+    p = argparse.ArgumentParser(prog="codegraph refresh", description=refresh_command.__doc__)
+    p.add_argument("repo", nargs="?", default=".")
+    p.add_argument("--base")
+    p.add_argument("--depth", type=int, default=3)
+    p.add_argument("--force", action="store_true", help="index again, even if cached")
+    p.add_argument("--no-lsp", action="store_true")
+    p.add_argument("-v", "--verbose", action="store_true", help="show the progress lines")
+    a = p.parse_args(argv)
+    _progress.quiet = not a.verbose
+    try:
+        summary, entry, folder = refresh(a.repo, a.base, a.depth, a.force, a.no_lsp)
+    finally:
+        _progress.quiet = False
+    repo = Path(summary["path"])
+    kind = storage.storage_of(repo, entry)
+    notes = len(summary["notes"])
+    print(f"{summary['repo']}: {summary['nodes']} nodes, {summary['connections']} connections, "
+          f"{len(summary['branches'])} incoming branch(es) · base {summary['base']} @ {summary['commit'][:7]} · "
+          f"storage {kind} ({folder})" + (f" · {notes} note(s), see STATUS.md" if notes else ""))
 
 
 def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
@@ -380,21 +468,12 @@ def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
     out = Path(out) if out else cache / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
-    edges = sum(1 for e in graph.edges if e[2] != "contains")
+    summary = summarize(repo, graph, base, depth, incoming, data["built"])
+    edges = summary["connections"]
     log(f"{len(graph.nodes)} nodes, {edges} connections, {len(incoming)} branches")
-    summary = {
-        "repo": repo.name, "path": str(repo), "base": base, "commit": commit, "built": data["built"],
-        "nodes": len(graph.nodes), "connections": edges,
-        "languages": sorted({n.lang for n in graph.nodes.values() if n.lang}),
-        "branches": [],
-        # What the reader should know: a missing tool, a skipped language, a file that failed.
-        "notes": old_notes + [n for n in _progress.notes if re.search(r"not found|skipped|failed|error|left out", n, re.I)],
-    }
+    # What the reader should know: a missing tool, a skipped language, a file that failed.
+    summary["notes"] = old_notes + [n for n in _progress.notes if re.search(r"not found|skipped|failed|error|left out", n, re.I)]
     _progress.notes = None
-    for b in incoming:
-        n = sum(1 for c in b["changed"] if not c.startswith("file:"))
-        log(f"  {b['name']}: {n} changed, {len(b['impact'])} affected")
-        summary["branches"].append({"name": b["name"], "changed": n, "affected": len(b["impact"])})
     (cache / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     return out, summary
 

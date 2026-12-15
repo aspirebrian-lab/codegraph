@@ -93,11 +93,35 @@ other workflow runs on that commit). Branches need not export: the run after the
   merge never stops on them; the next export writes them clean.
 - **No pre-commit hook:** indexing a Rust workspace takes minutes, too slow before every commit.
 
+### Storage and scan mode
+
+Each repository has two settings (in `repos.json`):
+
+| Setting | Values | Meaning |
+|---|---|---|
+| `storage` | `repo` | the graph is `.codegraph/` in the repository, committed, so others skip indexing |
+| | `local` | the graph stays on this computer, in `~/.codegraph/<name>/` (`CODEGRAPH_HOME` changes that); nothing is written into the repository |
+| `scan` | `manual` / `auto` | who starts a scan; the start page offers "Scan now" in manual mode |
+
+Missing settings: `storage` is `repo` when the repository already has `.codegraph/meta.json`,
+else `local`; `scan` is `manual`.
+
+```bash
+codegraph add ~/code/app --storage local --scan manual   # also changes an existing entry
+codegraph refresh app        # scan the base, write the graph and STATUS.md to its storage (-v: progress)
+```
+
+Switching `--storage` moves the files and prints what to commit (`git add .codegraph`) or delete
+(`git rm -r .codegraph`). Both folders also hold a short `STATUS.md`: the base and commit of the
+last scan, languages, size, incoming branches, notes (a missing tool) and when it was scanned.
+Every command, the page and `prime` read the graph from the storage, with the same fast path
+(no source changed since its commit: no indexing).
+
 ### Your repositories
 
 ```bash
 codegraph add ~/code/app --key ABC   # register it, with the ticket prefix of its tickets
-codegraph repos                      # name, path, keys, base, last indexed commit, incoming branches
+codegraph repos                      # name, path, keys, storage/scan, base, last indexed commit, incoming branches
 codegraph node Server.start --repo app   # a registered name works wherever a path does
 codegraph remove app
 ```
