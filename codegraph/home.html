@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codegraph · repositories</title>
+<style>
+  :root { --bg: #111214; --panel: #17181b; --line: #26282d; --text: #e6e6e6; --muted: #8b8f98;
+    --changed: #ff9f43; --hop1: #ff4fa3; --ok: #5ccf8a; --bad: #ff6b6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  header { display: flex; align-items: baseline; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 16px; } header span { color: var(--muted); }
+  main { padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 10px; color: inherit; text-decoration: none; }
+  a.card:hover { border-color: #4b4f58; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .top b { font-size: 15px; } .path { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
+  .tag.stale { color: var(--changed); border-color: #5a4126; }
+  .nums { display: flex; gap: 18px; } .nums div b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .nums span, .muted { color: var(--muted); font-size: 12px; }
+  ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  li { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  li .n { color: var(--muted); white-space: nowrap; } .c { color: var(--changed); } .a { color: var(--hop1); }
+  button { background: #1f2125; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; cursor: pointer; align-self: flex-start; }
+  button:hover { border-color: #4b4f58; } button:disabled { cursor: default; opacity: .6; }
+  pre { margin: 0; background: #0d0e10; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; max-height: 110px; overflow: auto; }
+  .failed { color: var(--bad); } .note { color: var(--changed); font-size: 12px; }
+  .empty { grid-column: 1 / -1; color: var(--muted); }
+  code { font: 12px ui-monospace, Menlo, monospace; color: var(--text); }
+</style>
+</head>
+<body>
+<header><h1>codegraph</h1><span id="sub">repositories</span></header>
+<main id="cards"></main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const open = {};   // name -> polling timer
+
+function body(c) {
+  const s = c.summary, job = c.job;
+  let h = `<div class="top"><b>${esc(c.name)}</b>`;
+  if (c.missing) h += `<span class="tag stale">missing</span>`;
+  else if (!s) h += `<span class="tag">not indexed</span>`;
+  else if (c.stale) h += `<span class="tag stale">base moved</span>`;
+  else if (!c.registered) h += `<span class="tag">this folder</span>`;
+  h += `</div><div class="path">${esc(c.path)}</div>`;
+  if (s) {
+    h += `<div class="muted">base <code>${esc(s.base)}</code> @ <code>${esc(s.commit.slice(0, 7))}</code>`
+       + ` · ${esc(s.languages.join(", ") || "no language")} · indexed ${esc(s.built)}</div>`;
+    h += `<div class="nums"><div><b>${s.nodes}</b><span>functions, types, files</span></div>`
+       + `<div><b>${s.connections}</b><span>connections</span></div>`
+       + `<div><b>${s.branches.length}</b><span>incoming branches</span></div></div>`;
+    if (s.branches.length) {
+      h += "<ul>" + s.branches.slice(0, 6).map(b => `<li><span>${esc(b.name)}</span><span class="n">`
+         + `<span class="c">${b.changed} changed</span> · <span class="a">${b.affected} affected</span></span></li>`).join("");
+      if (s.branches.length > 6) h += `<li class="n">+${s.branches.length - 6} more</li>`;
+      h += "</ul>";
+    }
+  }
+  if (s && s.notes) for (const n of s.notes) h += `<div class="note">${esc(n)}</div>`;
+  const running = job && job.state === "running";
+  if (!c.missing && (!s || c.stale || running || (s.notes && s.notes.length) || (job && job.state === "failed"))) {
+    h += `<button data-index="${esc(c.name)}" ${running ? "disabled" : ""}>`
+       + (running ? "Indexing…" : s ? "Index again" : "Index") + "</button>";
+  }
+  if (job && job.lines && job.lines.length && job.state !== "done") {
+    h += `<pre class="${job.state === "failed" ? "failed" : ""}">${esc(job.lines.slice(-6).join("\n"))}</pre>`;
+  }
+  return h;
+}
+
+function render(list) {
+  $("sub").textContent = list.length === 1 ? "1 repository" : `${list.length} repositories`;
+  if (!list.length) {
+    $("cards").innerHTML = `<div class="empty">No repositories yet. Add one with <code>codegraph add &lt;path&gt; --key ABC</code>, then reload.</div>`;
+    return;
+  }
+  $("cards").innerHTML = list.map(c => {
+    const link = c.summary && !(c.job && c.job.state === "running");
+    return link ? `<a class="card" href="/r/${encodeURIComponent(c.name)}/">${body(c)}</a>`
+                : `<div class="card">${body(c)}</div>`;
+  }).join("");
+  for (const c of list) if (c.job && c.job.state === "running") watch(c.name);
+}
+
+async function load() {
+  const r = await fetch("/api/repos");
+  render(await r.json());
+}
+
+function watch(name) {
+  if (open[name]) return;
+  open[name] = setInterval(async () => {
+    const job = await (await fetch(`/api/job/${encodeURIComponent(name)}`)).json();
+    if (job.state !== "running") { clearInterval(open[name]); delete open[name]; }
+    load();
+  }, 1000);
+}
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-index]");
+  if (!b) return;
+  e.preventDefault();
+  b.disabled = true; b.textContent = "Indexing…";
+  await fetch(`/api/index/${encodeURIComponent(b.dataset.index)}`, {method: "POST", headers: {"X-Codegraph": "1"}});
+  watch(b.dataset.index);
+});
+
+load();
+</script>
+</body>
+</html>

@@ -15,7 +15,9 @@ import json
 import os
 import shutil
 import subprocess
+import re
 import sys
+import threading
 from pathlib import Path
 
 from . import branches, marteko, python, query, repos, rust
@@ -24,8 +26,14 @@ from .graph import Graph
 HERE = Path(__file__).parent
 
 
+_progress = threading.local()
+
+
 def log(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
+    for kept in (getattr(_progress, "lines", None), getattr(_progress, "notes", None)):
+        if kept is not None:  # a build started from the start page shows these lines
+            kept.append(msg.strip())
 
 
 def git(repo, *args) -> str:
@@ -170,7 +178,8 @@ def describe(e: dict) -> str:
     return f"{head}  · base {base} · indexed {indexed} · {incoming} incoming branch(es)"
 
 
-USAGE = """codegraph [repo] [--base B] [--open]   build the graph page for a repository
+USAGE = """codegraph --open                         the start page: every repository, on 127.0.0.1
+codegraph [repo] [--base B] [--open]   build the graph page for a repository
 codegraph overview | find | node | impact | branch ...   compact answers (see `codegraph find -h`)
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
 codegraph add [path] [--key ASP] [--project P] | remove <name> | repos   the list of repositories
@@ -194,24 +203,45 @@ def main() -> None:
         prime.main(sys.argv[2:])
         return
     p = argparse.ArgumentParser(prog="codegraph", usage=USAGE)
-    p.add_argument("repo", nargs="?", default=".")
+    p.add_argument("repo", nargs="?", help="path or registered name (default: this folder; "
+                   "with --open and nothing else: the start page of all repositories)")
     p.add_argument("--base", help="branch to compare with (default: origin/HEAD, main or master)")
     p.add_argument("--depth", type=int, default=3, help="hops of impact to compute (default 3)")
     p.add_argument("--refresh", action="store_true", help="index the base again, even if cached")
     p.add_argument("--no-lsp", action="store_true", help="link Marteko by name only")
     p.add_argument("--out", help="where to write index.html (default: the cache folder)")
     p.add_argument("--open", action="store_true", help="serve the page on 127.0.0.1 and open it in the browser")
+    p.add_argument("--port", type=int, default=0, help="port for --open (default: any free one)")
     from . import __version__
     p.add_argument("--version", action="version", version=f"codegraph {__version__}")
     args = p.parse_args()
 
-    repo, cache, base, commit = locate(args.repo, args.base)
-    args.repo = str(repo)
+    if args.open and args.out is None:
+        from . import server
+        server.start(args.repo, args, port=args.port)
+        return
+    out, _ = build(args.repo or ".", args.base, args.depth, args.refresh, args.no_lsp, args.out)
+    print(out)
+
+
+def build(repo_arg: str, base_arg=None, depth: int = 3, refresh: bool = False,
+          no_lsp: bool = False, out=None):
+    """Indexes the base (or reuses the cache), compares the branches, and writes the page.
+    Returns (page path, summary); the summary is also kept as summary.json for the start page."""
+    repo, cache, base, commit = locate(repo_arg, base_arg)
+    args = argparse.Namespace(repo=str(repo), no_lsp=no_lsp)
+    _progress.notes = []
     stored = cache / f"graph-{commit[:12]}.json"
 
-    if stored.exists() and not args.refresh:
+    old_notes = []
+    if stored.exists() and not refresh:
         log(f"base {base} @ {commit[:7]}: cached graph")
         graph = Graph.load(str(stored))
+        try:  # the notes of the run that indexed this graph still hold
+            before = json.loads((cache / "summary.json").read_text(encoding="utf-8"))
+            old_notes = before.get("notes", []) if before.get("commit") == commit else []
+        except (OSError, ValueError):
+            pass
     else:
         log(f"base {base} @ {commit[:7]}: indexing in a worktree")
         wt = worktree(repo, cache, commit)
@@ -225,42 +255,33 @@ def main() -> None:
     graph.repo, graph.base, graph.commit = repo.name, base, commit
 
     log("branches: comparing with " + base)
-    incoming = branches.overlay(graph, str(repo), base, args.depth)
+    incoming = branches.overlay(graph, str(repo), base, depth)
     data = graph.to_json()
     data["branches"] = incoming
     data["built"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     page = (HERE / "viewer.html").read_text(encoding="utf-8")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     page = page.replace("__TITLE__", repo.name).replace("__DATA__", payload)
-    out = Path(args.out) if args.out else cache / "index.html"
+    out = Path(out) if out else cache / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
     edges = sum(1 for e in graph.edges if e[2] != "contains")
     log(f"{len(graph.nodes)} nodes, {edges} connections, {len(incoming)} branches")
+    summary = {
+        "repo": repo.name, "path": str(repo), "base": base, "commit": commit, "built": data["built"],
+        "nodes": len(graph.nodes), "connections": edges,
+        "languages": sorted({n.lang for n in graph.nodes.values() if n.lang}),
+        "branches": [],
+        # What the reader should know: a missing tool, a skipped language, a file that failed.
+        "notes": old_notes + [n for n in _progress.notes if re.search(r"not found|skipped|failed|error", n, re.I)],
+    }
+    _progress.notes = None
     for b in incoming:
         n = sum(1 for c in b["changed"] if not c.startswith("file:"))
         log(f"  {b['name']}: {n} changed, {len(b['impact'])} affected")
-    print(out)
-    if args.open:
-        serve(out)
-
-
-def serve(page: Path) -> None:
-    """Serves the folder of the page on 127.0.0.1 only: browsers refuse large file:// pages."""
-    import functools
-    import http.server
-    import webbrowser
-
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(page.parent))
-    handler.log_message = lambda *a: None
-    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
-        url = f"http://127.0.0.1:{server.server_address[1]}/{page.name}"
-        log(f"open {url} (Ctrl+C to stop)")
-        webbrowser.open(url)
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
+        summary["branches"].append({"name": b["name"], "changed": n, "affected": len(b["impact"])})
+    (cache / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    return out, summary
 
 
 if __name__ == "__main__":

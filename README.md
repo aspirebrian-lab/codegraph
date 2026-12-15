@@ -27,7 +27,8 @@ The plugin calls the `codegraph` command, so install that too.
 ## Use
 
 ```bash
-codegraph --open                 # in a repository: build the page and open it
+codegraph --open                 # the start page: every repository, index and open them
+codegraph app --open             # build one repository and open its graph
 codegraph ~/code/app --base main # another repository, another base branch
 codegraph overview               # what this repository is
 codegraph find connect           # where something is defined
@@ -36,6 +37,9 @@ codegraph impact compile_app     # what a change could affect
 codegraph branch feat/login      # what a branch changes and affects
 codegraph prime --key ABC < ticket.txt   # a short brief for one ticket
 ```
+
+The page is served on `127.0.0.1` only (`--port` picks the port). `codegraph <repo>` without
+`--open` still writes one self-contained `index.html` you can open or share.
 
 The base branch is indexed once in its own git worktree and cached in `~/.cache/codegraph`
 (`CODEGRAPH_CACHE` changes that). Branches are compared with it on every run.
