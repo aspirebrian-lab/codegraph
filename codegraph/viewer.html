@@ -124,6 +124,37 @@ function fixtureFolder(path) {
 }
 const fixtureOf = N.map(n => fixtureFolder(n.file || ""));
 const fixtureFolders = [...new Set(fixtureOf.filter(Boolean))];
+const BOX_PAD = 12;  // graph units between a fixture folder's files and its box
+// Each fixture folder is packed in rows on the free spot nearest to where the forces put it,
+// so its box holds its own files and nothing else.
+function packFixtures(pos, rad, slot) {
+  const own = new Set(files.filter(f => fixtureOf[f]).map(f => slot.get(f)));
+  const taken = pos.map((p, k) => own.has(k) ? null : [p[0] - rad[k], p[1] - rad[k], p[0] + rad[k], p[1] + rad[k]]).filter(Boolean);
+  for (const folder of fixtureFolders) {
+    const ks = files.filter(f => fixtureOf[f] === folder).map(f => slot.get(f)).sort((a, b) => rad[b] - rad[a]);
+    if (!ks.length) continue;
+    const gap = 12, area = ks.reduce((t, k) => t + (2 * rad[k] + gap) ** 2, 0);
+    const wide = Math.max(Math.sqrt(area) * 1.4, 2 * rad[ks[0]]);
+    let x = 0, y = 0, row = 0, W = 0;
+    const at = ks.map(k => {
+      const d = 2 * rad[k];
+      if (x && x + d > wide) { x = 0; y += row + gap; row = 0; }
+      const spot = [x + rad[k], y + rad[k]];
+      x += d + gap; row = Math.max(row, d); W = Math.max(W, x - gap);
+      return spot;
+    });
+    const H = y + row, clear = BOX_PAD + 28;
+    const cx = ks.reduce((t, k) => t + pos[k][0], 0) / ks.length, cy = ks.reduce((t, k) => t + pos[k][1], 0) / ks.length;
+    const free = (l, t) => taken.every(b => l + W + clear < b[0] || l - clear > b[2] || t + H + clear < b[1] || t - clear > b[3]);
+    let left = cx - W / 2, top = cy - H / 2;
+    for (let n = 1; !free(left, top); n++) {  // a spiral outward: always ends outside everything
+      const a = n * 2.399963, r = 12 * Math.sqrt(n);
+      left = cx - W / 2 + Math.cos(a) * r; top = cy - H / 2 + Math.sin(a) * r;
+    }
+    ks.forEach((k, j) => { pos[k] = [left + at[j][0], top + at[j][1]]; });
+    taken.push([left - BOX_PAD, top - BOX_PAD, left + W + BOX_PAD, top + H + BOX_PAD]);
+  }
+}
 const radius = f => 6 + Math.sqrt(members.get(f).length) * 4.2;
 (function layout() {
   const F = files.length, pos = files.map((f, k) => {
@@ -170,6 +201,7 @@ const radius = f => 6 + Math.sqrt(members.get(f).length) * 4.2;
       pos[i][0] += dx[i] * s; pos[i][1] += dy[i] * s;
     }
   }
+  packFixtures(pos, rad, slot);
   files.forEach((f, k) => {
     fx[f] = pos[k][0]; fy[f] = pos[k][1];
     members.get(f).sort((a, b) => N[a].line - N[b].line).forEach((m, j) => {
@@ -224,7 +256,7 @@ function resize() {
 function fit() {
   let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity;
   N.forEach((n, i) => { if (!visible(i)) return; a = Math.min(a, fx[i]); b = Math.min(b, fy[i]); c = Math.max(c, fx[i]); e = Math.max(e, fy[i]); });
-  if (fixtureFolders.length) { a -= 20; b -= 40; c += 120; e += 20; }  // room for the fixture boxes
+  if (fixtureFolders.length) { a -= 20; b -= 40; c += 20; e += 20; }  // room for the fixture boxes
   const r = canvas.getBoundingClientRect(), k = Math.min(r.width / (c - a + 80), r.height / (e - b + 80));
   view = { k, x: r.width / 2 - (a + c) / 2 * k, y: r.height / 2 - (b + e) / 2 * k }; draw();
 }
@@ -240,15 +272,15 @@ function drawFixtures(o) {
       x0 = Math.min(x0, sx(i) - r); y0 = Math.min(y0, sy(i) - r); x1 = Math.max(x1, sx(i) + r); y1 = Math.max(y1, sy(i) + r);
     }
     if (x0 === Infinity) continue;
-    const pad = 14, top = 18;   // room for the file labels and the folder name
-    x0 -= pad; y0 -= pad + top; x1 += pad + 90; y1 += pad;
+    const pad = Math.max(4, BOX_PAD * view.k);  // scales with the graph, so the box never claims more
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
     ctx.globalAlpha = o ? 0.35 : 1;
     ctx.fillStyle = "rgba(139,143,152,.06)"; ctx.strokeStyle = "rgba(139,143,152,.55)";
     ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 8) : ctx.rect(x0, y0, x1 - x0, y1 - y0);
     ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-    // a small folder icon, then the folder's path
-    const ix = x0 + 8, iy = y0 + 7;
+    // above the box: a small folder icon, then the folder's path
+    const ix = x0, iy = y0 - 15;
     ctx.fillStyle = "#8b8f98";
     ctx.fillRect(ix, iy, 5, 2); ctx.fillRect(ix, iy + 2, 12, 8);
     ctx.font = "11px -apple-system, sans-serif";
