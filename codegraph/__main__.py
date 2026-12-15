@@ -49,6 +49,10 @@ def default_base(repo: Path) -> str:
         if subprocess.run(["git", "rev-parse", "--verify", "-q", name], cwd=repo,
                           capture_output=True).returncode != 0:
             return "origin/" + name
+        # A local branch that was never pulled hides merged work: its branches look incoming.
+        # When it has no commits of its own, the remote one is the newer truth.
+        if _behind(repo, name, "origin/" + name):
+            return "origin/" + name
         return name
     except subprocess.CalledProcessError:
         for name in ("main", "master"):
@@ -56,6 +60,17 @@ def default_base(repo: Path) -> str:
                               capture_output=True).returncode == 0:
                 return name
     return "HEAD"
+
+
+def _behind(repo: Path, local: str, remote: str) -> bool:
+    """True when `remote` has commits that `local` lacks and `local` has none of its own."""
+    try:
+        if git(repo, "rev-parse", local) == git(repo, "rev-parse", remote):
+            return False
+    except subprocess.CalledProcessError:
+        return False
+    return subprocess.run(["git", "merge-base", "--is-ancestor", local, remote], cwd=repo,
+                          capture_output=True).returncode == 0
 
 
 def worktree(repo: Path, cache: Path, commit: str) -> Path:
