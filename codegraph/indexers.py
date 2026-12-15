@@ -21,25 +21,59 @@ from . import files as files_mod, javascript, scip
 from .graph import Graph, Node
 
 INSTALL = {
+    "rust-analyzer": "rustup component add rust-analyzer",
     "scip-dotnet": "dotnet tool install --global scip-dotnet",
     "scip-typescript": "npm install -g @sourcegraph/scip-typescript",
     "scip-python": "npm install -g @sourcegraph/scip-python",
 }
 VALUE = re.compile(r"\s*(?::[^=;\n]{1,300})?=(?![=>])\s*(?:async\b\s*)?")
+# What an install command needs first, and where a person gets it.
+NEEDS = {
+    "dotnet": "the .NET SDK: https://dotnet.microsoft.com/download",
+    "npm": "Node.js: https://nodejs.org",
+    "rustup": "Rust: https://rustup.rs",
+}
 TIMEOUT = 1800
 SOLUTION = (".sln", ".slnx")
 
 
+HOMES = {"scip-dotnet": ".dotnet/tools", "rust-analyzer": ".cargo/bin", "rustup": ".cargo/bin"}
+
+
 def find(tool: str):
-    """The path of an indexer, or None. `dotnet tool` installs outside PATH on many machines."""
+    """The path of a tool, or None. `dotnet tool` and rustup install outside PATH on many machines."""
     hit = shutil.which(tool)
-    if hit:
-        return hit
-    if tool == "scip-dotnet":
-        for name in ("scip-dotnet", "scip-dotnet.exe"):
-            p = Path.home() / ".dotnet" / "tools" / name
-            if p.is_file():
-                return str(p)
+    if not hit and tool in HOMES:
+        hit = next((str(p) for p in (Path.home() / HOMES[tool] / n for n in (tool, tool + ".exe")) if p.is_file()), None)
+    if hit and tool == "rust-analyzer" and not _answers(hit):
+        return None  # rustup's stand-in, without the component
+    return hit
+
+
+def _answers(path: str) -> bool:
+    try:
+        return subprocess.run([path, "--version"], stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def install(tool: str, repo: Path):
+    """Installs one tool with its own package manager. None when it worked, else what went wrong."""
+    command = INSTALL[tool].split()
+    program = find(command[0])
+    if not program:
+        return f"needs {NEEDS[command[0]]}"
+    # rustup picks the repository's toolchain; the others never read the repository's settings.
+    cwd = repo if command[0] == "rustup" else Path.home()
+    try:
+        done = subprocess.run([program, *command[1:]], cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as err:
+        return f"`{INSTALL[tool]}` failed ({type(err).__name__})"
+    if done.returncode or not find(tool):
+        lines = [x.strip() for x in done.stdout.decode("utf-8", "replace").splitlines() if x.strip()]
+        why = next((x for x in lines if "error" in x.lower()), lines[-1] if lines else "no output")
+        return f"`{INSTALL[tool]}` failed: {why[:200]}"
     return None
 
 

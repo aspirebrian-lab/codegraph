@@ -102,6 +102,82 @@ class Setup(SetupCase):
         self.assertEqual((r["status"], r["stale"]), ("stale", 1))
 
 
+class Tools(SetupCase):
+    """Setup installs what the languages of this repository need, and nothing else."""
+
+    def setUp(self):
+        super().setUp()
+        self.there, self.installed = set(), []
+
+        def install(tool, repo):
+            if tool == "broken":
+                return "needs x"
+            self.installed.append(tool)
+            self.there.add(tool)
+
+        for name, fake in (("find", lambda t: t if t in self.there else None), ("install", install)):
+            patch = mock.patch.object(setup.indexers, name, fake)
+            patch.start()
+            self.addCleanup(patch.stop)
+        # no real indexer runs: the names above are no programs
+        patch = mock.patch.object(setup.indexers, "_run", lambda *a: None)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.answers = ("--storage", "repo", "--scan", "manual", "--claude-md", "no")
+
+    def test_it_offers_only_the_tools_of_this_repository(self):
+        r = self.json(*self.answers)
+        self.assertEqual(r["tools_offer"], ["npm install -g @sourcegraph/scip-python"])
+        self.assertEqual(self.installed, [])
+        (self.repo / "Shop.cs").write_text("class A {}\n")
+        (self.repo / "Shop.csproj").write_text("<Project/>\n")
+        git(self.repo, "add", "-A")
+        self.assertEqual(self.json(*self.answers)["tools_offer"],
+                         ["dotnet tool install --global scip-dotnet", "npm install -g @sourcegraph/scip-python"])
+
+    def test_yes_installs_and_the_second_time_there_is_nothing_to_do(self):
+        r = self.json(*self.answers, "--tools", "yes")
+        self.assertEqual(self.installed, ["scip-python"])
+        self.assertIn("installed scip-python", r["actions"])
+        self.assertIn("python (ast, scip-python)", r["coverage"])
+        again = self.json(*self.answers, "--tools", "yes")
+        self.assertEqual((self.installed, again["actions"]), (["scip-python"], []))
+
+    def test_no_leaves_them(self):
+        r = self.json("--yes", "--tools", "no", "--claude-md", "no")
+        self.assertEqual(self.installed, [])
+        self.assertNotIn("tools_offer", r)
+
+    def test_a_graph_made_before_is_built_again(self):
+        self.json(*self.answers)
+        with mock.patch.object(setup, "build_status") as build:
+            r = self.json("--tools", "yes")
+        self.assertTrue(build.call_args[1]["again"])
+        self.assertIn("built the graph again with the new tools", r["actions"])
+
+    def test_a_failed_install_does_not_stop_setup(self):
+        with mock.patch.object(setup.indexers, "install", lambda t, repo: "needs Node.js: https://nodejs.org"):
+            r = self.json(*self.answers, "--tools", "yes")
+        tool = next(t for t in r["tools"] if t["name"] == "scip-python")
+        self.assertEqual((tool["ok"], tool["problem"]), (False, "needs Node.js: https://nodejs.org"))
+        self.assertEqual(r["status"], "current")
+
+
+class Install(unittest.TestCase):
+    def test_what_it_runs_and_says(self):
+        ind, here = setup.indexers, Path(".")
+        with mock.patch.object(ind, "find", lambda t: None):
+            self.assertEqual(ind.install("scip-dotnet", here), "needs the .NET SDK: https://dotnet.microsoft.com/download")
+        done = mock.Mock(returncode=1, stdout=b"npm error code EACCES\nmore\n")
+        with mock.patch.object(ind, "find", lambda t: "/x/" + t), \
+                mock.patch.object(ind.subprocess, "run", return_value=done) as run:
+            self.assertIn("failed: npm error code EACCES", ind.install("scip-python", here))
+            self.assertEqual(run.call_args[0][0], ["/x/npm", "install", "-g", "@sourcegraph/scip-python"])
+            self.assertEqual(run.call_args[1]["cwd"], Path.home())  # not the repository's .npmrc
+            done.returncode = 0
+            self.assertIsNone(ind.install("scip-python", here))
+
+
 class Workflow(SetupCase):
     """Storing .codegraph/ in the repository does not mean automating it: the workflow is its own choice."""
 
@@ -154,8 +230,8 @@ class Doctor(SetupCase):
         (self.repo / "app" / "core.py").write_text("def price(n):\n    return n\n")
         git(self.repo, "add", "-A")
         git(self.repo, "commit", "-q", "-m", "change")
-        real = setup.shutil.which
-        with mock.patch.object(setup.shutil, "which", lambda n: None if n == "rust-analyzer" else real(n)):
+        real = setup.indexers.find
+        with mock.patch.object(setup.indexers, "find", lambda n: None if n == "rust-analyzer" else real(n)):
             out = self.doctor()
         self.assertIn("missing rust-analyzer (rustup component add rust-analyzer)", out)
         self.assertIn("2 files stale", out)

@@ -100,13 +100,15 @@ def adapter(name, detect):
 def _rust(graph, wt, cache, args):
     """Each adapter returns True when it indexed with its full tools, so the graph in
     `.codegraph/` can stand in for the ones that could not."""
-    if not shutil.which("rust-analyzer"):
+    analyzer = indexers.find("rust-analyzer")
+    if not analyzer:
         log("  rust: rust-analyzer not found (rustup component add rust-analyzer); skipped")
         return False
-    env = dict(os.environ, CARGO_TARGET_DIR=str(cache / "target"))
+    env = dict(os.environ, CARGO_TARGET_DIR=str(cache / "target"),
+               PATH=os.pathsep.join([os.environ.get("PATH", ""), str(Path(analyzer).parent)]))  # it runs cargo
     out = cache / "rust.scip"
     log("  rust: rust-analyzer scip ...")
-    subprocess.run(["rust-analyzer", "scip", ".", "--output", str(out)], cwd=wt, env=env,
+    subprocess.run([analyzer, "scip", ".", "--output", str(out)], cwd=wt, env=env,
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     rust.from_scip(graph, str(out))
     return True

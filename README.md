@@ -53,10 +53,11 @@ Open a session in your repository and type:
 /codegraph:setup
 ```
 
-Claude looks at the repository, builds the graph and asks at most four questions:
+Claude looks at the repository, builds the graph and asks at most five questions:
 
 | Question | Choices | What to pick |
 |---|---|---|
+| Install the missing tools? | yes / no | **yes**: only for the languages in this repository, e.g. `scip-dotnet` for C#. Not asked when they are there |
 | **Where does the graph live?** | **repo**: the folder `.codegraph/` is committed and travels with git, so teammates and CI skip indexing. **local**: it stays on your computer, in `~/.codegraph/<name>/`; nothing is written into the repository. | **repo** for a team, **local** to try it out or for a repository you don't own |
 | **When is it scanned?** | **auto**: after commits and merges on this computer. **manual**: only when you ask (`codegraph refresh`, or **Scan now** on the start page). | **auto**: the graph keeps itself current. **manual** shows "base moved" on the start page until you scan |
 | **Add the GitHub Action?** (only for **repo**) | **yes**: GitHub updates `.codegraph/` after every merge. **no**: only the PRs update it. | **yes**: see [section 5](#5-keep-the-graph-on-main-current-the-github-action-recommended) |
@@ -166,7 +167,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 
 | Command | What it does |
 |---|---|
-| `/codegraph:setup [repo]` | add a repository, or check one; asks at most four questions |
+| `/codegraph:setup [repo]` | add a repository, or check one; asks at most five questions |
 | `/codegraph:open [repo]` | open the web app: all repositories, or one repository's graph |
 | `/codegraph:prime <ticket>` | cheap context for one ticket: the ticket, the code it is about, branches that touch it |
 | `/codegraph:codegraph` | Claude uses this one by itself: it asks the graph before reading files |
@@ -290,6 +291,9 @@ in `repos.json`, else storage `repo` when `.codegraph/` exists (otherwise `local
 | Other JavaScript | by name: functions, classes and calls, also in `<script>` blocks of HTML | nothing |
 | Python | Python's own `ast`: imports, `self`, annotations | nothing; with `npm install -g @sourcegraph/scip-python` more exact links |
 | every other text file | a file node: a branch that changes it shows it | nothing |
+
+`codegraph setup` looks at the languages in your repository and offers to install what is
+missing, only for those languages. Skip it with `--tools no`.
 
 Code that names a file of the repository (`"viewer.html"`) links to it, found by name: change the
 file and that code shows as affected. `codegraph doctor` says what covers each language.

@@ -58,8 +58,8 @@ def tools(repo: Path, langs) -> list:
         {"name": "codegraph", "ok": bool(shutil.which("codegraph")), "hint": INSTALL},
     ]
     if "rust" in langs:
-        out.append({"name": "rust-analyzer", "ok": bool(shutil.which("rust-analyzer")),
-                    "hint": "rustup component add rust-analyzer"})
+        out.append({"name": "rust-analyzer", "ok": bool(indexers.find("rust-analyzer")),
+                    "hint": indexers.INSTALL["rust-analyzer"]})
     if "marteko" in langs:
         out.append({"name": "marteko", "ok": bool(marteko.find_server(repo)),
                     "hint": "put a `marteko` on PATH, or set CODEGRAPH_MARTEKO to its path"})
@@ -68,6 +68,7 @@ def tools(repo: Path, langs) -> list:
             out.append({"name": tool, "ok": bool(indexers.find(tool)), "hint": indexers.INSTALL[tool]})
     for t in out:
         t["optional"] = t["name"] in ("scip-typescript", "scip-python")
+        t["installable"] = not t["ok"] and t["name"] in indexers.INSTALL  # setup can do it
     return out
 
 
@@ -228,14 +229,15 @@ def ask(question: str, choices, default: str) -> str:
         print(f"  choose one of: {', '.join(choices)}")
 
 
-def build_status(repo: Path, entry: dict, storage: str, say) -> None:
-    """Indexes the base and writes the status file: .codegraph/ or the local folder."""
+def build_status(repo: Path, entry: dict, storage: str, say, again: bool = False) -> None:
+    """Indexes the base and writes the status file: .codegraph/ or the local folder. `again`:
+    also when a graph of this commit is there."""
     cli = _cli()
     with contextlib.redirect_stdout(sys.stderr):
         if storage == "repo":
-            cli.export_command([str(repo)])
+            cli.export_command([str(repo), *(["--refresh"] if again else [])])
             return
-        _, summary = cli.build(str(repo))
+        _, summary = cli.build(str(repo), refresh=again)
         from .graph import Graph
         base = cli.default_base(repo)
         commit = cli.git(repo, "rev-parse", base)
@@ -264,6 +266,7 @@ def run(a) -> dict:
     if not shutil.which("git"):
         r["needs"].append("git")
         return r
+    installed = install_tools(repo, a, interactive, r, say)
 
     try:
         base = cli.default_base(repo)
@@ -311,6 +314,11 @@ def run(a) -> dict:
             return r
     scan = scan or "auto"
 
+    if found and installed:  # the graph was made without them
+        say(f"building the graph again with {', '.join(installed)} ...")
+        build_status(repo, dict(entry or {"name": name, "path": str(repo)}, storage=storage, scan=scan), storage, say, again=True)
+        r["actions"].append("built the graph again with the new tools")
+        status, stale = "current", 0
     if not found:
         say(f"building the graph ({base} @ {commit[:7]}) ...")
         build_status(repo, dict(entry or {"name": name, "path": str(repo)}, storage=storage, scan=scan), storage, say)
@@ -372,6 +380,38 @@ def run(a) -> dict:
         for line in r["commit"]:
             say("  " + line)
     return r
+
+
+def install_tools(repo: Path, a, interactive, r, say) -> list:
+    """Installs the missing tools for the languages of this repository, after a yes. Returns the
+    names of the ones that are there now."""
+    missing = [t for t in r["tools"] if t["installable"]]
+    if not missing:
+        return []
+    commands = [indexers.INSTALL[t["name"]] for t in missing]
+    answer = a.tools or ("yes" if a.yes else None)
+    if answer is None:
+        if not interactive:
+            r["tools_offer"] = commands
+            return []
+        say("this repository needs them for exact links. They are installed for your user, with:")
+        for c in commands:
+            say("  " + c)
+        answer = ask("Install them now?", ["yes", "no"], "yes")
+    done = []
+    for t in missing if answer == "yes" else []:
+        say(f"installing {t['name']} ...")
+        problem = indexers.install(t["name"], repo)
+        if problem:
+            t["problem"] = problem
+            say(f"  not installed: {problem}")
+        else:
+            t.update(ok=True, installable=False)
+            done.append(t["name"])
+            r["actions"].append(f"installed {t['name']}")
+    if done:
+        r["coverage"] = files.coverage(repo)
+    return done
 
 
 def workflow_choice(repo: Path, storage: str, present: bool, a, interactive, r, say) -> str:
@@ -445,10 +485,12 @@ def main(argv) -> None:
     p.add_argument("--scan", choices=["auto", "manual"], help="keep the status file current automatically, or on request")
     p.add_argument("--key", action="append", default=[], help="ticket prefix, e.g. ASP (default: from branch names)")
     p.add_argument("--project", action="append", default=[], help="tracker project, when a prefix is shared")
+    p.add_argument("--tools", choices=["yes", "no"],
+                   help="install (yes) or leave (no) the missing tools for the languages of this repository")
     p.add_argument("--workflow", choices=["yes", "no"],
                    help="storage repo: add (yes) or remove (no) the GitHub workflow that keeps .codegraph/ current")
     p.add_argument("--claude-md", choices=["yes", "no"], help="write (yes) or skip (no) the CLAUDE.md block")
-    p.add_argument("--yes", action="store_true", help="no questions: take the defaults for what is not given")
+    p.add_argument("--yes", action="store_true", help="no questions: take the defaults for what is not given (installs missing tools; --tools no to leave them)")
     p.add_argument("--json", action="store_true", help="print the result as JSON (for the skill)")
     a = p.parse_args(argv)
     result = run(a)
