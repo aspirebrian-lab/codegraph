@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import branches, marteko, query, rust
+from . import branches, marteko, python, query, rust
 from .graph import Graph
 
 HERE = Path(__file__).parent
@@ -86,6 +86,11 @@ def _marteko(graph, wt, cache, args):
         if server:
             os.environ["CODEGRAPH_MARTEKO"] = server[0]
     marteko.build(graph, wt, use_lsp=not args.no_lsp, log=log)
+
+
+@adapter("python", lambda wt: bool(python.files(wt)))
+def _python(graph, wt, cache, args):
+    python.build(graph, wt, log=log)
 
 
 def locate(repo_arg: str, base_arg=None):
