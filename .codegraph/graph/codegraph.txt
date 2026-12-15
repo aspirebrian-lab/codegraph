@@ -1,0 +1,175 @@
+codegraph graph 1
+group codegraph
+
+@codegraph/__init__.py	python	0y9oxx
+
+@codegraph/__main__.py	python	ph5kmi	gzi2lb
+ 2ebmtk	function	175-188	describe()	py:.:describe		677xti kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
+ 2wdztw	function	145-172	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w dffd4n uf1ott		codegraph add | remove | repos
+ 3t1mka	function	134-142	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
+ 677xti	function	129-131	cache_of()	py:.:cache_of
+ 6gknhh	function	293-337	export_command()	py:.:export_command		1znlha 3t1mka 4bzzdf 7rcudz? k4ad17 ntkkfs oq7g4o t8my4u u6amim uf1ott	8zq2io	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
+ 9q8kjg	function	76-80	adapter()	py:.:adapter
+ g41kik	function	110-112	_python()	py:.:_python		9q8kjg m502q5 uahky6	l35lrt
+ g9j10n	function	100-106	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
+ gzi2lb	function	200-238	main()	py:.:main		0ix2wq 2wdztw 6gknhh g7cbum ihzssn il6ffm	00vmh2 3t1mka
+ hamw0q	function	277-290	use_shipped()	py:.:use_shipped		c93y99	l1w215	Replaces what the adapter found for `lang` with the exported graph, except in the
+ il6ffm	function	340-392	build()	py:.:build		2q55bm 3t1mka 7rcudz? ck156t? l35lrt ntkkfs t8my4u		Indexes the base (or reuses the cache), compares the branches, and writes the page.
+ l35lrt	function	32-36	log()	py:.:log
+ oq7g4o	function	39-41	git()	py:.:git
+ t8my4u	function	250-274	index_base()	py:.:index_base		9ryzmm hamw0q l1w215 l35lrt tytiy8 u6amim	8zq2io l1w215	The graph of the base commit: from `.codegraph/` when no source changed since it was
+ tytiy8	function	60-70	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
+ u6amim	function	241-247	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
+ uf1ott	function	115-126	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
+ uj8t5p	function	84-96	_rust()	py:.:_rust		9q8kjg l35lrt ta9xff		Each adapter returns True when it indexed with its full tools, so the graph in
+ x1noif	function	44-57	default_base()	py:.:default_base		oq7g4o
+ yml7nh	function	77-79	adapter.wrap()	py:.:adapter.wrap	9q8kjg
+
+@codegraph/branches.py	python	2xdm6i
+ 2a12zw	function	17-19	git()	py:.:git
+ 2q55bm	function	86-113	overlay()	py:.:overlay		5w05fs 87t2cr kulv8n
+ 5w05fs	function	67-83	impact()	py:.:impact				{node: hops} for everything that uses `start`, up to `depth` hops.
+ 87t2cr	function	41-64	changed_lines()	py:.:changed_lines		2a12zw		{file: (removed or edited base lines, added lines in branch, status)}.
+ kulv8n	function	22-38	branches()	py:.:branches		2a12zw		Local and remote branches with commits that the base does not have.
+
+@codegraph/export.py	python	8zq2io
+ 4bzzdf	function	103-131	check()	py:.:check		sc5icp t85m9f	l1w215	What differs between `.codegraph/` and the graph: a list of lines, empty when current.
+ 4lbzsi	function	36-42	_hash()	py:.:_hash
+ 5eil5w	function	84-86	group_file()	py:.:group_file
+ 6gi3pb	function	195-198	_write_if_changed()	py:.:_write_if_changed
+ 9ryzmm	function	201-251	read()	py:.:read		4gvfhx c93y99 cb6m20 ilotwq l1w215 rkbd1g		(graph, meta) from `.codegraph/`, or (None, None) when there is none or it is too new.
+ ha7rie	function	62-68	_short_id()	py:.:_short_id			4gvfhx	Ids repeat the file or group they are in; write that part as `.` or empty.
+ ilotwq	function	71-77	_long_id()	py:.:_long_id
+ k4ad17	function	89-100	write()	py:.:write		6gi3pb t85m9f	l1w215	Writes `.codegraph/` into the repository; returns what it wrote.
+ sc5icp	function	134-143	_blocks()	py:.:_blocks				source path -> its lines in a group file.
+ t85m9f	function	146-192	render()	py:.:render		5eil5w ha7rie usnx0l zh2yfq	l1w215	The files of `.codegraph/`, relative path -> text.
+ usnx0l	function	45-59	keys_for()	py:.:keys_for		4lbzsi		id -> short key, 6 characters, longer only where two ids would share one.
+ zh2yfq	function	80-81	_clean()	py:.:_clean
+
+@codegraph/graph.py	python	rbw18k
+ 4gvfhx	class	15-24	Node	py:.:Node
+ 7rcudz	function	56-58	Graph.save()	py:.:Graph.save	l1w215	ck156t
+ c93y99	function	38-40	Graph.link()	py:.:Graph.link	l1w215
+ cb6m20	function	42-45	Graph.file_node()	py:.:Graph.file_node	l1w215	4gvfhx rkbd1g
+ ck156t	function	47-54	Graph.to_json()	py:.:Graph.to_json	l1w215
+ l1w215	class	28-68	Graph	py:.:Graph
+ ntkkfs	function	61-68	Graph.load()	py:.:Graph.load	l1w215	4gvfhx l1w215
+ rkbd1g	function	35-36	Graph.add()	py:.:Graph.add	l1w215		4gvfhx
+ tq74ao	function	71-80	innermost()	py:.:innermost				The smallest definition whose body holds (line, col). `defs` holds
+
+@codegraph/lsp.py	python	6va5h0
+ 3tkz3q	function	86-98	Client.definition()	py:.:Client.definition	p8kpqu	ae6kfe vv0h1y		(path, line) of the definition, 0-based line, or None.
+ 8scbga	function	80-84	Client.open()	py:.:Client.open	p8kpqu	l2i8d5
+ ae6kfe	function	16-21	path_of()	py:.:path_of				The local path of a file:// URI, also on Windows (file:///C:/x -> C:\x).
+ fpm9f3	function	35-38	Client._send()	py:.:Client._send	p8kpqu
+ i7gk5z	function	63-72	Client.request.wait()	py:.:Client.request.wait	vv0h1y	lrk33l
+ l2i8d5	function	53-54	Client.notify()	py:.:Client.notify	p8kpqu	fpm9f3
+ lpfwvd	function	100-106	Client.close()	py:.:Client.close	p8kpqu	l2i8d5 vv0h1y
+ lrk33l	function	40-51	Client._read()	py:.:Client._read	p8kpqu
+ p8kpqu	class	24-106	Client	py:.:Client
+ t0ylra	function	25-33	Client.__init__()	py:.:Client.__init__	p8kpqu	l2i8d5 vv0h1y
+ vv0h1y	function	56-78	Client.request()	py:.:Client.request	p8kpqu	fpm9f3 or43h3?
+
+@codegraph/marteko.py	python	qj1ees
+ 9h7bj6	function	49-68	_declarations()	py:.:_declarations				(keyword, name, first line, last line), lines 0-based.
+ fa5ezu	function	31-36	files()	py:.:files
+ kbol7w	function	39-46	_app()	py:.:_app				The app folder a file belongs to: the nearest folder with Marteko.toml or app.settings.
+ py54x6	function	84-172	build()	py:.:build		3tkz3q? 4gvfhx 9h7bj6 c93y99 cb6m20 fa5ezu kbol7w or43h3? p8kpqu quxomo rkbd1g	l1w215
+ quxomo	function	71-81	find_server()	py:.:find_server			py54x6
+ vokitb	function	111-116	build.owner_of()	py:.:build.owner_of	py54x6
+
+@codegraph/prime.py	python	8ev8xi	g7cbum
+ 87u6dy	function	39-56	keywords()	py:.:keywords				Code-like words first: `backticked`, paths, CamelCase, snake_case, then plain words.
+ b8ywaa	function	33-36	git()	py:.:git
+ g7cbum	function	59-145	main()	py:.:main		1bon0p 3t1mka 87t2cr 87u6dy b8ywaa kulv8n ntkkfs om050o qikrdu
+
+@codegraph/python.py	python	3qvfj9
+ 0itz6t	function	76-84	_absolute()	py:.:_absolute			pybq0f	The dotted module of `from <level dots><name> import ...` in `module`.
+ 5as8ll	function	192-202	_Resolver._class_of()	py:.:_Resolver._class_of	c52pel	kshaam	pybq0f	The class (module, class name) an annotation or a constructor call names.
+ 7aieys	function	204-206	_Resolver._member()	py:.:_Resolver._member	c52pel		pybq0f
+ 7kos0o	function	169-179	_Resolver._from()	py:.:_Resolver._from	c52pel	nftczp s5pvyo		`from base import attr`: a definition in `base`, or the module `base.attr`.
+ 8ni8q3	function	49-57	_group()	py:.:_group				The top package a file belongs to, else its folder.
+ aggmxa	function	262-278	_Resolver._statement()	py:.:_Resolver._statement	c52pel	5as8ll vtw34x wg8k7e	pybq0f
+ c52pel	class	161-306	_Resolver	py:.:_Resolver
+ ixwe2f	function	60-62	_doc()	py:.:_doc
+ kii5wz	function	162-163	_Resolver.__init__()	py:.:_Resolver.__init__	c52pel		l1w215
+ kshaam	function	208-227	_Resolver._expr()	py:.:_Resolver._expr	c52pel	7aieys 7kos0o s5pvyo	pybq0f	What `node` (a Name or an Attribute chain) points to, or None.
+ m502q5	function	87-126	build()	py:.:build		0itz6t 8ni8q3 c52pel cb6m20 ixwe2f mz16lh pybq0f uahky6 z5gbs1	l1w215
+ mz16lh	function	129-158	_define()	py:.:_define		4gvfhx c93y99 ixwe2f rkbd1g	l1w215 pybq0f	Adds the classes and functions in `body` as nodes, nested ones with a dotted name.
+ nftczp	function	166-167	_Resolver._target_module()	py:.:_Resolver._target_module	c52pel
+ pybq0f	class	65-73	_Module	py:.:_Module				What one file defines and imports.
+ s5pvyo	function	181-190	_Resolver._name()	py:.:_Resolver._name	c52pel	7kos0o nftczp	pybq0f
+ uahky6	function	33-38	files()	py:.:files
+ v6q90d	function	68-73	_Module.__init__()	py:.:_Module.__init__	pybq0f	ya2klg
+ vtw34x	function	280-306	_Resolver._uses()	py:.:_Resolver._uses	c52pel	c93y99? kshaam	pybq0f
+ wg8k7e	function	233-260	_Resolver._body()	py:.:_Resolver._body	c52pel	5as8ll aggmxa vtw34x	pybq0f
+ ya2klg	function	41-46	_module()	py:.:_module				`codegraph/query.py` -> `codegraph.query`, `pkg/__init__.py` -> `pkg`.
+ z5gbs1	function	230-231	_Resolver.module()	py:.:_Resolver.module	c52pel	wg8k7e	pybq0f
+
+@codegraph/query.py	python	00vmh2
+ 0ix2wq	function	195-226	run()	py:.:run		0ss9p5 2vn33r h8fydy hsanyg lyatbc ntkkfs om050o
+ 0p5mj6	function	65-75	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
+ 0ss9p5	function	89-105	Q.overview()	py:.:Q.overview	om050o	kulv8n
+ 2vn33r	function	107-114	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
+ 5ygpg6	function	143-149	Q._hops()	py:.:Q._hops	om050o	5w05fs
+ 9sxszj	function	32-38	Q.__init__()	py:.:Q.__init__	om050o		l1w215
+ h8fydy	function	159-166	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
+ hsanyg	function	116-141	Q.node()	py:.:Q.node	om050o	0p5mj6 k9qs4k xgxwox
+ k9qs4k	function	81-86	Q.listing()	py:.:Q.listing	om050o
+ lyatbc	function	168-192	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr kulv8n r8il25
+ om050o	class	31-192	Q	py:.:Q
+ qikrdu	function	41-63	Q.resolve()	py:.:Q.resolve	om050o
+ r8il25	function	151-157	Q._print_hops()	py:.:Q._print_hops	om050o
+ xgxwox	function	77-79	Q.short()	py:.:Q.short	om050o	y95zvv
+ y95zvv	function	27-28	handle()	py:.:handle
+
+@codegraph/repos.py	python	zc8vek
+ 04h7y5	function	24-38	load()	py:.:load		1a7sbb fvt5q9
+ 13ws7q	function	52-53	_same()	py:.:_same
+ 1a7sbb	function	19-21	config_file()	py:.:config_file
+ 1bon0p	function	89-113	by_key()	py:.:by_key		04h7y5		The path of the repository for a ticket prefix, using the project when the prefix
+ 2g1p5w	function	74-81	remove()	py:.:remove		04h7y5 ec0dkd qbyeah
+ dffd4n	function	56-71	add()	py:.:add		04h7y5 13ws7q qbyeah		Adds a repository, or adds keys and projects to the one already there.
+ ec0dkd	function	84-86	named()	py:.:named		04h7y5
+ fvt5q9	function	41-43	_clean()	py:.:_clean
+ qbyeah	function	46-49	save()	py:.:save		1a7sbb
+
+@codegraph/rust.py	python	9srjax
+ 021v3i	function	20-37	_kind()	py:.:_kind
+ 0dvxjm	function	40-54	_name()	py:.:_name				Readable name: `lang/run().` -> `run()`, `impl#[Server]start().` -> `Server.start()`,
+ 1ek0l5	function	62-66	index()	py:.:index
+ ta9xff	function	69-123	from_scip()	py:.:from_scip		021v3i 0dvxjm 4gvfhx c93y99 cb6m20 oxxwkt rkbd1g uldms2	l1w215
+ uldms2	function	57-59	_package()	py:.:_package
+
+@codegraph/scip.py	python	u4hw9u
+ 3uvxbm	function	53-64	_occurrence()	py:.:_occurrence		m29ne0 o3n5qy
+ m29ne0	function	43-50	_ints()	py:.:_ints		rcqmrb
+ o3n5qy	function	20-40	_fields()	py:.:_fields		rcqmrb		Yield (field number, wire type, value) for one message.
+ oxxwkt	function	83-102	read()	py:.:read		3uvxbm o3n5qy yxhf7j		Return the documents of a SCIP index: path, language, occurrences, symbols.
+ rcqmrb	function	9-17	_varint()	py:.:_varint
+ yxhf7j	function	67-80	_symbol_info()	py:.:_symbol_info		o3n5qy
+
+@codegraph/server.py	python	ksmbah
+ 0hr8pf	function	42-49	Jobs.start.run()	py:.:Jobs.start.run	or43h3	il6ffm	ph5kmi
+ 47v4np	function	54-55	Jobs.get()	py:.:Jobs.get	j9kqzv
+ 5wz6tf	function	107-108	make_handler.Handler._repos()	py:.:make_handler.Handler._repos	q1ihvb	gqgjgz
+ 8s7hng	function	96-102	make_handler.Handler._send()	py:.:make_handler.Handler._send	q1ihvb
+ crllyw	function	89-90	make_handler.Handler.log_message()	py:.:make_handler.Handler.log_message	q1ihvb
+ gqgjgz	function	58-64	entries()	py:.:entries		04h7y5 13ws7q		name -> path: the registered repositories, plus the one given or this folder.
+ grvvrk	function	110-139	make_handler.Handler.do_GET()	py:.:make_handler.Handler.do_GET	q1ihvb	04h7y5 677xti fpm9f3? uf1ott x40idn
+ huocon	function	87-154	make_handler()	py:.:make_handler
+ ihzssn	function	157-181	start()	py:.:start		04h7y5 13ws7q huocon il6ffm j9kqzv l35lrt tdoroy uf1ott		Serves until Ctrl+C. With a repository: builds it first and opens its graph.
+ j9kqzv	class	28-55	Jobs	py:.:Jobs				At most one build per repository at a time, with its log lines.
+ jtvjhv	function	92-94	make_handler.Handler._host_ok()	py:.:make_handler.Handler._host_ok	q1ihvb
+ or43h3	function	35-52	Jobs.start()	py:.:Jobs.start	j9kqzv
+ q1ihvb	class	88-152	make_handler.Handler	py:.:make_handler.Handler	huocon
+ r590is	function	141-152	make_handler.Handler.do_POST()	py:.:make_handler.Handler.do_POST	q1ihvb	fpm9f3? or43h3?
+ tdoroy	function	184-185	_in_git()	py:.:_in_git
+ x40idn	function	67-84	card()	py:.:card		677xti oq7g4o uf1ott x1noif
+ xtarti	function	31-33	Jobs.__init__()	py:.:Jobs.__init__	j9kqzv
+ zazfbo	function	104-105	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	fpm9f3?
+
+@codegraph/workflow.py	python	zi9ixf
+ 1znlha	function	92-102	write()	py:.:write		jkunmc x1noif
+ i40p42	function	17-21	_has_crate()	py:.:_has_crate
+ jkunmc	function	24-89	text()	py:.:text		fa5ezu i40p42 uahky6

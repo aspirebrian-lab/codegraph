@@ -1,0 +1,98 @@
+codegraph graph 1
+group tests
+
+@tests/__init__.py	python	m1k7hl
+
+@tests/test_cli.py	python	r3llqa
+ 1xfqbd	function	94-107	Cli.test_registered_name()	py:.:Cli.test_registered_name	kwunqh	b6jafq
+ 1yfdyv	function	109-112	Cli.test_version()	py:.:Cli.test_version	kwunqh	b6jafq
+ 3pqen8	function	55-57	Cli.tearDownClass()	py:.:Cli.tearDownClass	kwunqh
+ 9nlt6w	function	22-52	Cli.setUpClass()	py:.:Cli.setUpClass	kwunqh	b6jafq o7yfrz re0753
+ b1149b	function	70-80	Cli.test_page()	py:.:Cli.test_page	kwunqh
+ b6jafq	function	64-68	Cli.run_cli()	py:.:Cli.run_cli	kwunqh
+ fxo1vf	function	82-92	Cli.test_queries()	py:.:Cli.test_queries	kwunqh	b6jafq
+ kwunqh	class	20-112	Cli	py:.:Cli
+ o7yfrz	function	60-61	Cli.git()	py:.:Cli.git	kwunqh
+ re0753	function	15-17	write()	py:.:write
+
+@tests/test_export.py	python	fj39qm
+ 35rd5q	function	25-26	snapshot()	py:.:snapshot
+ 532hpk	function	35-45	WriteAndRead.test_round_trip_is_exact()	py:.:WriteAndRead.test_round_trip_is_exact	oh1ut1	4gvfhx 9ryzmm bbaeh4 k4ad17
+ 8r2i7g	function	69-80	WriteAndRead.test_shipped_graph_stands_in_for_a_missing_tool()	py:.:WriteAndRead.test_shipped_graph_stands_in_for_a_missing_tool	oh1ut1	4gvfhx bbaeh4 hamw0q l1w215 rkbd1g
+ bbaeh4	function	19-22	rust_graph()	py:.:rust_graph		l1w215 ta9xff	l1w215
+ f7cgjr	function	55-60	WriteAndRead.test_readable_and_without_machine_data()	py:.:WriteAndRead.test_readable_and_without_machine_data	oh1ut1	bbaeh4 k4ad17
+ gg56gt	function	62-67	WriteAndRead.test_keys_stay_when_symbols_are_added()	py:.:WriteAndRead.test_keys_stay_when_symbols_are_added	oh1ut1	usnx0l
+ inmdm3	function	95-97	FreshClone.test_clone_uses_the_export.run()	py:.:FreshClone.test_clone_uses_the_export.run	qaj28o
+ k15u7r	function	47-53	WriteAndRead.test_again_gives_the_same_bytes()	py:.:WriteAndRead.test_again_gives_the_same_bytes	oh1ut1	35rd5q 9ryzmm bbaeh4 k4ad17
+ oh1ut1	class	29-80	WriteAndRead	py:.:WriteAndRead
+ qaj28o	function	86-116	FreshClone.test_clone_uses_the_export()	py:.:FreshClone.test_clone_uses_the_export	r48qf4
+ r48qf4	class	83-116	FreshClone	py:.:FreshClone				Export, commit, clone: the clone builds from `.codegraph/` without indexing.
+ vkl6co	function	30-33	WriteAndRead.setUp()	py:.:WriteAndRead.setUp	oh1ut1
+
+@tests/test_keep_current.py	python	p5dt2y
+ 0igdkf	function	56-78	Check.test_missing_then_fresh_then_stale()	py:.:Check.test_missing_then_fresh_then_stale	k8pok3	0u3f68? xquqr5?
+ 0u3f68	function	50-52	Repo.cg()	py:.:Repo.cg	32k1q1
+ 13hmgx	function	17-33	Repo.setUp()	py:.:Repo.setUp	32k1q1	d0x3jt h2tu3u xquqr5
+ 32k1q1	class	16-52	Repo	py:.:Repo
+ 4nizw6	function	82-99	Merge.test_two_branches_that_both_export_merge_without_a_stop()	py:.:Merge.test_two_branches_that_both_export_merge_without_a_stop	x9n8yf	0u3f68? xquqr5?
+ 6yl66m	function	116-119	Workflow.test_for_codegraph_itself()	py:.:Workflow.test_for_codegraph_itself	9kjyhl	jkunmc
+ 9kjyhl	class	102-119	Workflow	py:.:Workflow
+ d0x3jt	function	38-41	Repo.write()	py:.:Repo.write	32k1q1
+ ghip11	function	103-114	Workflow.test_for_a_python_repository()	py:.:Workflow.test_for_a_python_repository	9kjyhl	jkunmc
+ h2tu3u	function	43-44	Repo.git()	py:.:Repo.git	32k1q1
+ k4yg4s	function	35-36	Repo.tearDown()	py:.:Repo.tearDown	32k1q1	h2tu3u
+ k8pok3	class	55-78	Check	py:.:Check			32k1q1
+ x9n8yf	class	81-99	Merge	py:.:Merge			32k1q1
+ xquqr5	function	46-48	Repo.commit()	py:.:Repo.commit	32k1q1	h2tu3u
+
+@tests/test_marteko.py	python	4lq99p
+ g3b4tp	function	22-23	MartekoWithoutServer.test_paths_use_slashes()	py:.:MartekoWithoutServer.test_paths_use_slashes	rre0ed
+ kp3ut1	function	25-28	MartekoWithoutServer.test_uses_by_name()	py:.:MartekoWithoutServer.test_uses_by_name	rre0ed
+ pa3je5	class	31-34	FileUris	py:.:FileUris
+ q5q54g	function	12-14	MartekoWithoutServer.setUpClass()	py:.:MartekoWithoutServer.setUpClass	rre0ed	l1w215 py54x6
+ qcdr7f	function	32-34	FileUris.test_round_trip()	py:.:FileUris.test_round_trip	pa3je5	ae6kfe
+ rre0ed	class	10-28	MartekoWithoutServer	py:.:MartekoWithoutServer
+ s2emng	function	16-20	MartekoWithoutServer.test_declarations()	py:.:MartekoWithoutServer.test_declarations	rre0ed
+
+@tests/test_python.py	python	lezd7w
+ 1y47e2	function	83-86	PythonAdapter.test_self_and_annotation()	py:.:PythonAdapter.test_self_and_annotation	aemyza	q3n7ua
+ 3ibrxg	function	59-68	PythonAdapter.setUpClass()	py:.:PythonAdapter.setUpClass	aemyza	l1w215 m502q5
+ aemyza	class	57-98	PythonAdapter	py:.:PythonAdapter
+ ii28qz	function	92-94	PythonAdapter.test_by_name_only_when_unique_and_not_common()	py:.:PythonAdapter.test_by_name_only_when_unique_and_not_common	aemyza	q3n7ua
+ j6d20v	function	77-81	PythonAdapter.test_nodes()	py:.:PythonAdapter.test_nodes	aemyza
+ k35v0o	function	88-90	PythonAdapter.test_imports_and_construction()	py:.:PythonAdapter.test_imports_and_construction	aemyza	q3n7ua
+ q3n7ua	function	74-75	PythonAdapter.edge()	py:.:PythonAdapter.edge	aemyza
+ uglq1l	function	96-98	PythonAdapter.test_broken_file_is_skipped()	py:.:PythonAdapter.test_broken_file_is_skipped	aemyza
+ ydonkm	function	71-72	PythonAdapter.tearDownClass()	py:.:PythonAdapter.tearDownClass	aemyza
+
+@tests/test_repos.py	python	vlnho6
+ 2p2h1z	function	70-72	RepoList.test_unknown_key()	py:.:RepoList.test_unknown_key	uzz9vf	1bon0p
+ 4y43xk	function	12-20	RepoList.setUp()	py:.:RepoList.setUp	uzz9vf	or43h3?
+ 9b6ssa	function	63-68	RepoList.test_repo_without_projects_takes_the_rest()	py:.:RepoList.test_repo_without_projects_takes_the_rest	uzz9vf	1bon0p dffd4n
+ f50ezj	function	44-52	RepoList.test_names()	py:.:RepoList.test_names	uzz9vf	04h7y5 2g1p5w dffd4n ec0dkd
+ gex9dh	function	30-36	RepoList.test_add_writes_the_new_format()	py:.:RepoList.test_add_writes_the_new_format	uzz9vf	dffd4n
+ labts7	function	38-42	RepoList.test_add_twice_merges()	py:.:RepoList.test_add_twice_merges	uzz9vf	04h7y5 dffd4n
+ uloeft	function	22-28	RepoList.test_old_format_is_read()	py:.:RepoList.test_old_format_is_read	uzz9vf	04h7y5 1bon0p
+ uzz9vf	class	11-72	RepoList	py:.:RepoList
+ wctdbo	function	54-61	RepoList.test_shared_key_needs_the_project()	py:.:RepoList.test_shared_key_needs_the_project	uzz9vf	1bon0p dffd4n
+
+@tests/test_rust.py	python	uu59g0
+ 6bp4tt	function	24-27	RustFromScip.test_calls_are_exact()	py:.:RustFromScip.test_calls_are_exact	fmikxw
+ fmikxw	class	11-27	RustFromScip	py:.:RustFromScip
+ surrwk	function	13-15	RustFromScip.setUpClass()	py:.:RustFromScip.setUpClass	fmikxw	l1w215 ta9xff
+ yv9lvg	function	17-22	RustFromScip.test_names_kinds_and_ranges()	py:.:RustFromScip.test_names_kinds_and_ranges	fmikxw
+
+@tests/test_server.py	python	a2pnzq
+ 0mvg98	function	36-38	StartPage.setUpClass.ready()	py:.:StartPage.setUpClass.ready	zj15no
+ 2wkb6q	class	19-100	StartPage	py:.:StartPage
+ 5pxkpw	function	66-69	StartPage.test_only_on_localhost()	py:.:StartPage.test_only_on_localhost	2wkb6q	lxxe0x
+ dxo590	function	71-73	StartPage.test_post_needs_the_header()	py:.:StartPage.test_post_needs_the_header	2wkb6q	lxxe0x
+ e8am61	function	53-56	StartPage.tearDownClass()	py:.:StartPage.tearDownClass	2wkb6q
+ gd7wnp	function	75-100	StartPage.test_index_then_open_and_go_back()	py:.:StartPage.test_index_then_open_and_go_back	2wkb6q	lxxe0x
+ lxxe0x	function	58-64	StartPage.ask()	py:.:StartPage.ask	2wkb6q	vv0h1y?
+ qtzq3r	function	40-45	StartPage.setUpClass.run()	py:.:StartPage.setUpClass.run	zj15no	ihzssn
+ zj15no	function	21-50	StartPage.setUpClass()	py:.:StartPage.setUpClass	2wkb6q	dffd4n or43h3?
+
+@tests/test_version.py	python	149d8z
+ 9s7v1x	class	11-16	OneVersion	py:.:OneVersion
+ tn7ea4	function	12-16	OneVersion.test_package_plugin_and_pyproject_agree()	py:.:OneVersion.test_package_plugin_and_pyproject_agree	9s7v1x		0y9oxx

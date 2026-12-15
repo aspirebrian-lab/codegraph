@@ -1,0 +1,10 @@
+codegraph graph 1
+group tests/fixtures/marteko/shop
+
+@tests/fixtures/marteko/shop/buy.mko	marteko	rtiz1r
+ usomhp	action	1-6	BuyPen	mko:.:1			bi5fkg? eyrr30?
+
+@tests/fixtures/marteko/shop/types.mko	marteko	7lckax
+ bi5fkg	class	6-6	PenRules	mko:.:6
+ eyrr30	type	2-4	Pen	mko:.:2
+ xp2309	function	7-10	PenRules.cheap	mko:.:7			eyrr30?
