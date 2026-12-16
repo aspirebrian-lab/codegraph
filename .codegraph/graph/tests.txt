@@ -123,30 +123,30 @@ group tests
  zirjrn	function	67-72	Bench.run_main()	py:.:Bench.run_main	3ex37t	7j9jp9	eym3ba?
 
 @tests/test_claudemd.py	python	oh0owy	i3hgix nyy51j qyq5n2
- 0spc3a	function	83-87	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j	v9fl8o?
- 1jy9p3	function	124-129	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
- 2ae2ph	function	89-93	Plan.test_missing_file()	py:.:Plan.test_missing_file	k129d9	qyq5n2
- 4auu4q	function	56-58	Apply.test_no_trailing_newline_and_empty()	py:.:Apply.test_no_trailing_newline_and_empty	c8lnpk	i3hgix
- 4dowva	function	38-40	Block.test_manual_line_only_for_manual()	py:.:Block.test_manual_line_only_for_manual	onnuve	nyy51j
- 5o4aoj	function	138-145	Cli.test_entry_fields_win()	py:.:Cli.test_entry_fields_win	y9ufyv	mi67dj qbyeah
- 5smhxd	function	30-36	Block.test_local_manual()	py:.:Block.test_local_manual	onnuve	nyy51j
- 80vcz0	function	60-65	Apply.test_replace_in_place_keeps_rest()	py:.:Apply.test_replace_in_place_keeps_rest	c8lnpk	i3hgix
- bww2fx	function	118-122	Cli.test_prints_diff_and_writes_nothing()	py:.:Cli.test_prints_diff_and_writes_nothing	y9ufyv	mi67dj
- c82ijy	function	48-50	Apply.setUp()	py:.:Apply.setUp	c8lnpk	nyy51j
- c8lnpk	class	47-79	Apply	py:.:Apply
- etp6sh	function	131-136	Cli.test_defaults()	py:.:Cli.test_defaults	y9ufyv	mi67dj
- gmfp5s	function	52-54	Apply.test_appended_with_blank_line()	py:.:Apply.test_appended_with_blank_line	c8lnpk	i3hgix
- k129d9	class	82-102	Plan	py:.:Plan
+ 0spc3a	function	85-89	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j	v9fl8o?
+ 1jy9p3	function	126-131	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
+ 2ae2ph	function	91-95	Plan.test_missing_file()	py:.:Plan.test_missing_file	k129d9	qyq5n2
+ 4auu4q	function	58-60	Apply.test_no_trailing_newline_and_empty()	py:.:Apply.test_no_trailing_newline_and_empty	c8lnpk	i3hgix
+ 4dowva	function	40-42	Block.test_manual_line_only_for_manual()	py:.:Block.test_manual_line_only_for_manual	onnuve	nyy51j
+ 5o4aoj	function	140-147	Cli.test_entry_fields_win()	py:.:Cli.test_entry_fields_win	y9ufyv	mi67dj qbyeah
+ 5smhxd	function	32-38	Block.test_local_manual()	py:.:Block.test_local_manual	onnuve	nyy51j
+ 80vcz0	function	62-67	Apply.test_replace_in_place_keeps_rest()	py:.:Apply.test_replace_in_place_keeps_rest	c8lnpk	i3hgix
+ bww2fx	function	120-124	Cli.test_prints_diff_and_writes_nothing()	py:.:Cli.test_prints_diff_and_writes_nothing	y9ufyv	mi67dj
+ c82ijy	function	50-52	Apply.setUp()	py:.:Apply.setUp	c8lnpk	nyy51j
+ c8lnpk	class	49-81	Apply	py:.:Apply
+ etp6sh	function	133-138	Cli.test_defaults()	py:.:Cli.test_defaults	y9ufyv	mi67dj
+ gmfp5s	function	54-56	Apply.test_appended_with_blank_line()	py:.:Apply.test_appended_with_blank_line	c8lnpk	i3hgix
+ k129d9	class	84-104	Plan	py:.:Plan
  mi67dj	function	14-18	run_cli()	py:.:run_cli		ki306u
- onnuve	class	21-44	Block	py:.:Block
- pfrl2n	function	95-97	Plan.test_no_change_gives_empty_diff()	py:.:Plan.test_no_change_gives_empty_diff	k129d9	i3hgix qyq5n2
- pzkyso	function	42-44	Block.test_bad_values()	py:.:Block.test_bad_values	onnuve	nyy51j
- vczdij	function	22-28	Block.test_repo_auto()	py:.:Block.test_repo_auto	onnuve	nyy51j
- vh1pwr	function	106-116	Cli.setUp()	py:.:Cli.setUp	y9ufyv	or43h3?	v9fl8o?
- vxttoa	function	67-70	Apply.test_idempotent()	py:.:Apply.test_idempotent	c8lnpk	i3hgix
- y1t5wj	function	72-79	Apply.test_crlf_kept()	py:.:Apply.test_crlf_kept	c8lnpk	i3hgix
- y9ufyv	class	105-145	Cli	py:.:Cli
- zma3ce	function	99-102	Plan.test_crlf_file_stays_crlf()	py:.:Plan.test_crlf_file_stays_crlf	k129d9	qyq5n2
+ onnuve	class	21-46	Block	py:.:Block
+ pfrl2n	function	97-99	Plan.test_no_change_gives_empty_diff()	py:.:Plan.test_no_change_gives_empty_diff	k129d9	i3hgix qyq5n2
+ pzkyso	function	44-46	Block.test_bad_values()	py:.:Block.test_bad_values	onnuve	nyy51j
+ vczdij	function	22-30	Block.test_repo_auto()	py:.:Block.test_repo_auto	onnuve	nyy51j
+ vh1pwr	function	108-118	Cli.setUp()	py:.:Cli.setUp	y9ufyv	or43h3?	v9fl8o?
+ vxttoa	function	69-72	Apply.test_idempotent()	py:.:Apply.test_idempotent	c8lnpk	i3hgix
+ y1t5wj	function	74-81	Apply.test_crlf_kept()	py:.:Apply.test_crlf_kept	c8lnpk	i3hgix
+ y9ufyv	class	107-147	Cli	py:.:Cli
+ zma3ce	function	101-104	Plan.test_crlf_file_stays_crlf()	py:.:Plan.test_crlf_file_stays_crlf	k129d9	qyq5n2
 
 @tests/test_cli.py	python	r3llqa
  1xfqbd	function	94-107	Cli.test_registered_name()	py:.:Cli.test_registered_name	kwunqh	b6jafq
@@ -261,10 +261,10 @@ group tests
  13hmgx	function	18-34	Repo.setUp()	py:.:Repo.setUp	32k1q1	d0x3jt h2tu3u xquqr5
  32k1q1	class	17-53	Repo	py:.:Repo
  4nizw6	function	106-123	Merge.test_two_branches_that_both_export_merge_without_a_stop()	py:.:Merge.test_two_branches_that_both_export_merge_without_a_stop	x9n8yf	0u3f68 d0x3jt h2tu3u xquqr5
- 6yl66m	function	141-144	Workflow.test_for_codegraph_itself()	py:.:Workflow.test_for_codegraph_itself	9kjyhl	jkunmc
- 9kjyhl	class	126-144	Workflow	py:.:Workflow
+ 6yl66m	function	143-146	Workflow.test_for_codegraph_itself()	py:.:Workflow.test_for_codegraph_itself	9kjyhl	jkunmc
+ 9kjyhl	class	126-146	Workflow	py:.:Workflow
  d0x3jt	function	39-42	Repo.write()	py:.:Repo.write	32k1q1
- ghip11	function	127-139	Workflow.test_for_a_python_repository()	py:.:Workflow.test_for_a_python_repository	9kjyhl	jkunmc
+ ghip11	function	127-141	Workflow.test_for_a_python_repository()	py:.:Workflow.test_for_a_python_repository	9kjyhl	jkunmc
  h2tu3u	function	44-45	Repo.git()	py:.:Repo.git	32k1q1
  k4yg4s	function	36-37	Repo.tearDown()	py:.:Repo.tearDown	32k1q1	h2tu3u
  k8pok3	class	56-79	Check	py:.:Check			32k1q1
@@ -318,15 +318,23 @@ group tests
  ydonkm	function	71-72	PythonAdapter.tearDownClass()	py:.:PythonAdapter.tearDownClass	aemyza
 
 @tests/test_rank.py	python	6fy45f		am89f8
- 5x6o1z	function	29-41	Brief.setUp()	py:.:Brief.setUp	wafs72	htpb9e r0d5jv	1kk2zo? wtjxyh?
- 7wec5a	function	43-46	Brief.brief()	py:.:Brief.brief	wafs72	g7cbum
- fgtdrk	function	59-60	Brief.test_files_without_symbols_are_found_by_their_text()	py:.:Brief.test_files_without_symbols_are_found_by_their_text	wafs72	7wec5a	1kk2zo?
+ 5r6c5d	function	72-75	Several.ask()	py:.:Several.ask	fnjn8k	0ix2wq	3t1mka
+ b0jevl	function	83-86	Several.test_one_wrong_name_does_not_hide_the_rest()	py:.:Several.test_one_wrong_name_does_not_hide_the_rest	fnjn8k	5r6c5d
+ fgtdrk	function	61-62	Brief.test_files_without_symbols_are_found_by_their_text()	py:.:Brief.test_files_without_symbols_are_found_by_their_text	wafs72	o5a1rc	1kk2zo?
+ fnjn8k	class	69-103	Several	py:.:Several			q253lg	The code of the picked functions in one call, instead of whole files.
  i9crdc	function	21-25	Words.test_tests_are_known()	py:.:Words.test_tests_are_known	unn96w		3kehgp
- l89f6b	function	48-53	Brief.test_finds_by_what_the_code_says()	py:.:Brief.test_finds_by_what_the_code_says	wafs72	7wec5a
- tcyxay	function	55-57	Brief.test_a_name_in_the_ticket_comes_first()	py:.:Brief.test_a_name_in_the_ticket_comes_first	wafs72	7wec5a
+ is36yo	function	102-103	Several.test_prime_gives_the_command_to_read_on()	py:.:Several.test_prime_gives_the_command_to_read_on	fnjn8k	o5a1rc
+ isszvz	function	77-81	Several.test_bodies_of_several_symbols_at_once()	py:.:Several.test_bodies_of_several_symbols_at_once	fnjn8k	5r6c5d
+ kpyjaz	function	88-92	Several.test_says_when_the_file_changed_since()	py:.:Several.test_says_when_the_file_changed_since	fnjn8k	5r6c5d	a2kftw?
+ l89f6b	function	50-55	Brief.test_finds_by_what_the_code_says()	py:.:Brief.test_finds_by_what_the_code_says	wafs72	o5a1rc
+ n2ii9g	function	94-100	Several.test_a_long_body_is_whole()	py:.:Several.test_a_long_body_is_whole	fnjn8k	5r6c5d r0d5jv
+ o5a1rc	function	43-46	Shop.brief()	py:.:Shop.brief	q253lg	g7cbum
+ q253lg	class	28-46	Shop	py:.:Shop			am89f8
+ tcyxay	function	57-59	Brief.test_a_name_in_the_ticket_comes_first()	py:.:Brief.test_a_name_in_the_ticket_comes_first	wafs72	o5a1rc
  unn96w	class	13-25	Words	py:.:Words
- v62e7q	function	62-64	Brief.test_limit_and_nothing_found()	py:.:Brief.test_limit_and_nothing_found	wafs72	7wec5a
- wafs72	class	28-64	Brief	py:.:Brief			am89f8
+ v62e7q	function	64-66	Brief.test_limit_and_nothing_found()	py:.:Brief.test_limit_and_nothing_found	wafs72	o5a1rc
+ wafs72	class	49-66	Brief	py:.:Brief			q253lg
+ x0aqjc	function	29-41	Shop.setUp()	py:.:Shop.setUp	q253lg	htpb9e r0d5jv	1kk2zo? wtjxyh?
  xhc1e2	function	14-19	Words.test_names_are_cut_and_forms_meet()	py:.:Words.test_names_are_cut_and_forms_meet	unn96w	74eft9 mn99pi
 
 @tests/test_repos.py	python	vlnho6

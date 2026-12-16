@@ -76,11 +76,11 @@ group codegraph
  m4xckz	function	96-101	shown()	py:.:shown				The changed nodes to count and list: symbols, and files where no symbol changed
 
 @codegraph/claudemd.py	python	bq323k
- i3hgix	function	57-72	apply()	py:.:apply				Replaces the old block between the markers, or adds the block at the end (blank line
- ki306u	function	98-127	main()	py:.:main		6ie2n7 d3fyjc nyy51j qyq5n2 xnmnm1	hdd68y? v9fl8o?	codegraph claude-md [repo|name] [--storage repo|local] [--scan auto|manual] [--write]
- nyy51j	function	22-54	block()	py:.:block				The rules, START..END included, with the commands of this storage and scan mode.
- qyq5n2	function	75-87	plan()	py:.:plan		i3hgix		(unified diff, new full text) for `path`; the diff is empty when nothing changes.
- xnmnm1	function	90-95	_entry()	py:.:_entry		mi5uie uf1ott		(repo root, name, raw repos.json entry or {}) for a path or a registered name.
+ i3hgix	function	59-74	apply()	py:.:apply				Replaces the old block between the markers, or adds the block at the end (blank line
+ ki306u	function	100-129	main()	py:.:main		6ie2n7 d3fyjc nyy51j qyq5n2 xnmnm1	hdd68y? v9fl8o?	codegraph claude-md [repo|name] [--storage repo|local] [--scan auto|manual] [--write]
+ nyy51j	function	22-56	block()	py:.:block				The rules, START..END included, with the commands of this storage and scan mode.
+ qyq5n2	function	77-89	plan()	py:.:plan		i3hgix		(unified diff, new full text) for `path`; the diff is empty when nothing changes.
+ xnmnm1	function	92-97	_entry()	py:.:_entry		mi5uie uf1ott		(repo root, name, raw repos.json entry or {}) for a path or a registered name.
 
 @codegraph/export.py	python	8zq2io		4gvfhx l1w215
  4bzzdf	function	110-113	check()	py:.:check		efqgjj	l1w215	What differs between `.codegraph/` and the graph: a list of lines, empty when current.
@@ -227,9 +227,9 @@ group codegraph
  quxomo	function	81-91	find_server()	py:.:find_server			py54x6
  vokitb	function	115-120	build.owner_of()	py:.:build.owner_of	py54x6
 
-@codegraph/prime.py	python	8ev8xi	0wp289 g7cbum	l1w215 om050o
+@codegraph/prime.py	python	8ev8xi	0wp289 g7cbum y95zvv	l1w215 om050o
  b8ywaa	function	32-35	git()	py:.:git
- g7cbum	function	78-138	main()	py:.:main		0wp289 1bon0p 3t1mka 87t2cr b8ywaa k2jwaf kulv8n ntkkfs om050o ymzfah	l1w215
+ g7cbum	function	78-141	main()	py:.:main		0wp289 1bon0p 3t1mka 87t2cr b8ywaa k2jwaf kulv8n ntkkfs om050o y95zvv ymzfah	l1w215
  k2jwaf	function	55-75	show()	py:.:show			om050o	Prints what was picked; the best ones with who uses them and what they use.
  ymzfah	function	41-52	pick()	py:.:pick		ttl0f4	om050o	(nodes, {id: words that led to it}): the code a ticket is about, best first, and then
 
@@ -257,22 +257,24 @@ group codegraph
  z5gbs1	function	230-231	_Resolver.module()	py:.:_Resolver.module	c52pel	wg8k7e	pybq0f
 
 @codegraph/query.py	python	00vmh2	0wp289	l1w215
- 0ix2wq	function	217-257	run()	py:.:run		0ss9p5 0wp289 2vn33r h8fydy hsanyg lyatbc ntkkfs om050o s4lfb5	l1w215
- 0p5mj6	function	65-75	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
- 0ss9p5	function	89-105	Q.overview()	py:.:Q.overview	om050o	kulv8n
- 2vn33r	function	107-114	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
- 5ygpg6	function	143-149	Q._hops()	py:.:Q._hops	om050o	5w05fs
- 9sxszj	function	32-38	Q.__init__()	py:.:Q.__init__	om050o		l1w215
- h8fydy	function	159-166	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
- hsanyg	function	116-141	Q.node()	py:.:Q.node	om050o	0p5mj6 k9qs4k xgxwox
- k9qs4k	function	81-86	Q.listing()	py:.:Q.listing	om050o
- lyatbc	function	187-214	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr kulv8n r8il25 tdapbh	05do45
- om050o	class	31-214	Q	py:.:Q
- qikrdu	function	41-63	Q.resolve()	py:.:Q.resolve	om050o
- r8il25	function	151-157	Q._print_hops()	py:.:Q._print_hops	om050o
- tdapbh	function	168-185	Q._print_added()	py:.:Q._print_added	om050o	1f335a h1em9s
- xgxwox	function	77-79	Q.short()	py:.:Q.short	om050o	y95zvv
- y95zvv	function	27-28	handle()	py:.:handle
+ 0ix2wq	function	237-282	run()	py:.:run		0ss9p5 0wp289 2vn33r epveic h8fydy hsanyg lyatbc ntkkfs om050o s4lfb5	l1w215
+ 0p5mj6	function	66-76	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
+ 0ss9p5	function	90-106	Q.overview()	py:.:Q.overview	om050o	kulv8n
+ 2vn33r	function	108-115	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
+ 5ygpg6	function	163-169	Q._hops()	py:.:Q._hops	om050o	5w05fs
+ 9sxszj	function	33-39	Q.__init__()	py:.:Q.__init__	om050o		l1w215
+ epveic	function	152-161	Q.bodies()	py:.:Q.bodies	om050o	0p5mj6 mg9lt1		Only the code of several symbols: what to read before a change, without whole files.
+ h8fydy	function	179-186	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
+ hsanyg	function	117-134	Q.node()	py:.:Q.node	om050o	0p5mj6 k9qs4k mg9lt1 xgxwox
+ k9qs4k	function	82-87	Q.listing()	py:.:Q.listing	om050o
+ lyatbc	function	207-234	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr kulv8n r8il25 tdapbh	05do45
+ mg9lt1	function	136-150	Q.body()	py:.:Q.body	om050o			The code of a symbol, as it is in the commit the graph is of.
+ om050o	class	32-234	Q	py:.:Q
+ qikrdu	function	42-64	Q.resolve()	py:.:Q.resolve	om050o
+ r8il25	function	171-177	Q._print_hops()	py:.:Q._print_hops	om050o
+ tdapbh	function	188-205	Q._print_added()	py:.:Q._print_added	om050o	1f335a h1em9s
+ xgxwox	function	78-80	Q.short()	py:.:Q.short	om050o	y95zvv
+ y95zvv	function	28-29	handle()	py:.:handle
 
 @codegraph/rank.py	python	3kehgp
  74eft9	function	35-36	parts()	py:.:parts		mn99pi
