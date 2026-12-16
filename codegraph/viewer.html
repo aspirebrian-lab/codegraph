@@ -6,15 +6,16 @@
 <title>codegraph · __TITLE__</title>
 <style>
   :root {
-    --bg: #111214; --panel: #17181b; --line: #26282d; --text: #e6e6e6; --muted: #8b8f98;
+    color-scheme: dark;
+    --bg: #10151d; --panel: #171f2b; --line: #2a3849; --text: #e7edf5; --muted: #9aaabd;
     --changed: #ff9f43; --new: #4ade80; --hop1: #ff4fa3; --hop2: #c84aa0; --hop3: #8f4a8c; --focus: #ffffff;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  #app { display: grid; grid-template-columns: 1fr 360px; grid-template-rows: auto 1fr; height: 100vh; }
-  header { grid-column: 1 / 3; display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: stretch; }
-  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; min-width: 150px; }
+  #app { display: grid; grid-template-columns: minmax(0, 1fr) 370px; grid-template-rows: auto minmax(0, 1fr); min-height: 100vh; height: 100dvh; }
+  header { grid-column: 1 / 3; display: flex; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); align-items: stretch; background: #121a25; }
+  .stat { background: linear-gradient(145deg, #1d2a39, #182330); border: 1px solid var(--line); border-radius: 9px; padding: 8px 14px; min-width: 150px; }
   .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
   .stat span { color: var(--muted); font-size: 12px; }
   #home { align-self: center; color: var(--muted); text-decoration: none; white-space: nowrap; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
@@ -22,12 +23,12 @@
   #fresh { color: var(--changed); }
   .title { display: flex; flex-direction: column; justify-content: center; margin-right: auto; }
   .title h1 { margin: 0; font-size: 16px; } .title div { color: var(--muted); font-size: 12px; }
-  #stage { position: relative; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; min-height: 0; background: radial-gradient(ellipse at center, #17212d, #10151d 74%); }
   canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   canvas.dragging { cursor: grabbing; }
   #tools { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
   #tools input { width: 260px; }
-  input, button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; }
+  input, button { background: #182432; color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; font: inherit; }
   button { cursor: pointer; } button:hover, button.on { border-color: #4b4f58; background: #1f2125; }
   #legend { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; color: var(--muted); font-size: 12px; background: rgba(17,18,20,.88); padding: 6px 8px; border-radius: 6px; }
   #legend input { width: 150px; padding: 3px 8px; font-size: 12px; }
@@ -42,8 +43,9 @@
   .by-coverage .chip .dot { display: none; } .by-coverage .legend-note { margin-left: 10px; }
   .dot.old { background: none; border: 1.5px solid #a3a8b2; }
   #tip { position: absolute; pointer-events: none; background: #1d1f23; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12px; display: none; max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  aside { border-left: 1px solid var(--line); overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  aside { border-left: 1px solid var(--line); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; background: #121923; }
+  .card { background: linear-gradient(145deg, #1a2532, #171f2a); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
   .card h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
   .muted { color: var(--muted); }
   .branch { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 8px; cursor: pointer; }
@@ -67,6 +69,45 @@
   .tokens td:first-child { text-align: left; padding-left: 0; } .tokens .below { color: var(--changed); }
   .tokens { font-size: 12px; } .tokens table { width: 100%; margin-bottom: 8px; } .tokens th, .tokens td { padding-left: 8px; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  @media (max-width: 900px) {
+    #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(54vh, 1fr) auto; height: auto; min-height: 100vh; }
+    header { grid-column: 1; flex-wrap: wrap; } .title { flex: 1 1 100%; }
+    .stat { flex: 1 1 140px; min-width: 0; }
+    aside { border-left: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-content: start; }
+  }
+  @media (max-width: 520px) { #tools { right: 10px; left: 10px; } #tools input { min-width: 0; width: auto; flex: 1; } #legend { max-height: 32vh; overflow: auto; } .legend-note { margin-left: 0; } }
+  :root { --bg:#0b0b20; --panel:#11152a; --line:#292b49; --text:#f0efff; --muted:#a4a6c1; --changed:#ffb85c; --focus:#53e9df; }
+  html,body { background:#0b0b20; }
+  #app { background:radial-gradient(ellipse at 42% -20%,#20234b 0,transparent 46%),#0b0b20; }
+  #app > header { background:rgba(11,11,32,.94); border-color:#292b49; padding:14px 20px; align-items:center; }
+  .stat { background:linear-gradient(145deg,rgba(24,25,55,.96),rgba(14,17,39,.96)); border-color:#34365e; border-radius:12px; box-shadow:0 6px 22px rgba(3,4,18,.18); }
+  .stat b { font-size:21px; letter-spacing:-.025em; }
+  #home { border-color:#38395e; border-radius:8px; background:#14172e; }
+  #home:hover { color:var(--text); border-color:#53e9df; box-shadow:0 5px 20px rgba(83,233,223,.12); }
+  .title h1 { font-size:19px; letter-spacing:-.025em; }
+  #stage { background:radial-gradient(ellipse at 48% 42%,#11162b,#0b0b20 78%); }
+  input,button { background:#14172e; border-color:#38395e; border-radius:8px; }
+  button:hover,button.on { border-color:#53e9df; background:#1b2140; box-shadow:0 4px 18px rgba(83,233,223,.1); }
+  #tools { top:16px; left:16px; gap:8px; }
+  #tools input { min-height:40px; }
+  #legend { background:rgba(11,11,32,.88); border:1px solid rgba(52,54,94,.8); border-radius:10px; padding:9px 11px; backdrop-filter:blur(12px); }
+  .chip { border-radius:7px; padding:4px 8px; }
+  .chip:hover { border-color:#45466f; background:#1b1b3a; }
+  #tip { background:#171934; border-color:#42446d; border-radius:9px; box-shadow:0 10px 30px rgba(0,0,0,.32); }
+  aside { background:rgba(12,13,31,.96); border-color:#292b49; padding:18px; gap:14px; }
+  .card { background:linear-gradient(145deg,rgba(24,25,55,.98),rgba(14,17,39,.98)); border:1px solid #34365e; border-radius:13px; padding:15px; box-shadow:0 7px 22px rgba(3,4,18,.16); transition:transform .18s,border-color .18s,box-shadow .18s; }
+  .card:hover { transform:translateY(-2px); border-color:#555681; box-shadow:0 12px 30px rgba(3,4,18,.3); }
+  .card h2 { font-size:14px; letter-spacing:-.01em; }
+  .branch { background:rgba(15,17,41,.75); border-color:#34365e; border-radius:10px; transition:background .18s,border-color .18s,transform .18s; }
+  .branch:hover { transform:translateY(-1px); }
+  .branch:hover,.branch.on { border-color:var(--changed); background:rgba(255,184,92,.08); }
+  .row { border-color:rgba(164,166,193,.14); }
+  .item { border-radius:6px; }
+  .item:hover { background:#202142; }
+  .warn { background:rgba(255,184,92,.08); border-color:rgba(255,184,92,.3); border-radius:8px; }
+  .peek { border-color:#45466f; border-radius:9px; }
+  @media(max-width:900px) { #app > header { grid-column:1; } aside { background:#0e1028; } }
+  @media(prefers-reduced-motion:reduce) { .card,.branch,input,button { transition:none; } }
 </style>
 </head>
 <body>
