@@ -4,38 +4,39 @@ group codegraph
 @codegraph/__init__.py	python	0y9oxx
 
 @codegraph/__main__.py	python	ph5kmi	0wp289 7q6c4f 9q8kjg a6h3oq fa5ezu gzi2lb uahky6 wcr8mi	l1w215
- 1327s0	function	471-504	refresh_command()	py:.:refresh_command		08hbq6 677xti 6ie2n7 6vqnyt bgtngf c3sy0i uf1ott v9hqmu		codegraph refresh [repo|name]: fetch, scan what changed, then write the graph to the
- 1w8520	function	601-627	update_branches()	py:.:update_branches		0wp289 2q55bm 677xti an2lxw b9yr0w ivmbe5 ntkkfs uf1ott	l1w215	Lays the branches of now over the graph that was last built, without indexing: seconds,
- 2ebmtk	function	224-238	describe()	py:.:describe		677xti 6ie2n7 d3fyjc kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
- 2wdztw	function	186-221	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w 5whu3e 6ie2n7 d3fyjc dffd4n mi5uie uf1ott	4uqvs5	codegraph add | remove | repos
- 3t1mka	function	175-183	locate()	py:.:locate		677xti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
+ 1327s0	function	481-514	refresh_command()	py:.:refresh_command		08hbq6 677xti 6ie2n7 6vqnyt bgtngf c3sy0i uf1ott v9hqmu		codegraph refresh [repo|name]: fetch, scan what changed, then write the graph to the
+ 1w8520	function	611-637	update_branches()	py:.:update_branches		0wp289 2q55bm 677xti an2lxw b9yr0w ivmbe5 ntkkfs uf1ott	l1w215	Lays the branches of now over the graph that was last built, without indexing: seconds,
+ 2ebmtk	function	225-239	describe()	py:.:describe		677xti 6ie2n7 d3fyjc kulv8n uf1ott x1noif		One line: name, path, keys, base, last indexed commit, incoming branches.
+ 2wdztw	function	187-222	manage()	py:.:manage		04h7y5 2ebmtk 2g1p5w 5whu3e 6ie2n7 d3fyjc dffd4n mi5uie uf1ott	4uqvs5	codegraph add | remove | repos
+ 3t1mka	function	175-184	locate()	py:.:locate		677xti d4ilti oq7g4o uf1ott x1noif		(repo root, cache folder, base name, base commit) for a path inside a repository,
  677xti	function	170-172	cache_of()	py:.:cache_of
- 6gknhh	function	373-415	export_command()	py:.:export_command		0wp289 1znlha 3t1mka 4bzzdf 7rcudz hth5u6 ivmbe5 k4ad17 kralr5 mi5uie ntkkfs oq7g4o t8my4u uf1ott w2zv7g	8zq2io l1w215	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
- 6vqnyt	function	452-468	refresh()	py:.:refresh		0wp289 3t1mka 5w5s3h 6ie2n7 fxmzyf hth5u6 il6ffm mi5uie ntkkfs	l1w215	Scans the base (build). With storage "local" it writes the graph and STATUS.md to
+ 6gknhh	function	383-425	export_command()	py:.:export_command		0wp289 1znlha 3t1mka 4bzzdf 7rcudz hth5u6 ivmbe5 k4ad17 kralr5 mi5uie ntkkfs oq7g4o t8my4u uf1ott w2zv7g	8zq2io l1w215	codegraph export [repo] [--base B]: the graph of the base into <repo>/.codegraph/.
+ 6vqnyt	function	462-478	refresh()	py:.:refresh		0wp289 3t1mka 5w5s3h 6ie2n7 fxmzyf hth5u6 il6ffm mi5uie ntkkfs	l1w215	Scans the base (build). With storage "local" it writes the graph and STATUS.md to
  9q8kjg	function	93-97	adapter()	py:.:adapter		yml7nh
- an2lxw	function	596-598	refs_of()	py:.:refs_of		oq7g4o		Every branch head, local and fetched: when this changes, the incoming work may have.
- b9yr0w	function	579-593	write_page()	py:.:write_page		677xti ck156t cn5ub7 laojyp	39b7xp? l1w215	The self-contained graph page: the base graph with the branches laid over it.
+ an2lxw	function	606-608	refs_of()	py:.:refs_of		oq7g4o		Every branch head, local and fetched: when this changes, the incoming work may have.
+ b9yr0w	function	589-603	write_page()	py:.:write_page		677xti ck156t cn5ub7 laojyp	39b7xp? l1w215	The self-contained graph page: the base graph with the branches laid over it.
  fa8t51	function	65-73	_behind()	py:.:_behind		oq7g4o		True when `remote` has commits that `local` lacks and `local` has none of its own.
  g41kik	function	129-131	_python()	py:.:_python		9q8kjg fpr4ig m502q5 uahky6	l35lrt
  g9j10n	function	119-125	_marteko()	py:.:_marteko		9q8kjg fa5ezu py54x6 quxomo	ksmbah l35lrt
- gzi2lb	function	257-310	main()	py:.:main		0ix2wq 1327s0 1zfuxh 2wdztw 6gknhh g7cbum ihzssn il6ffm ki306u	00vmh2 3t1mka cqrkhu of6psu
+ gzi2lb	function	259-266	main()	py:.:main		k9528d wtr44f
  h1yjcv	function	151-153	_files()	py:.:_files		9q8kjg dipudm	l35lrt
- hamw0q	function	356-370	use_shipped()	py:.:use_shipped		c93y99	l1w215 m4251r	Replaces what the adapter found for `lang` with the exported graph, except in the
- hth5u6	function	418-429	stable_commit()	py:.:stable_commit		u6amim		Committing the export moves the base, but no source changed: keep the commit the stored
- il6ffm	function	537-576	build()	py:.:build		0wp289 2q55bm 3t1mka 7rcudz an2lxw b9yr0w ivmbe5 l35lrt ntkkfs t8my4u	6vqnyt l1w215	Indexes the base (or reuses the cache), compares the branches, and writes the page.
- ivmbe5	function	432-449	summarize()	py:.:summarize		2q55bm l35lrt	l1w215	What a scan found, for summary.json and STATUS.md: counts, branches, notes.
+ hamw0q	function	366-380	use_shipped()	py:.:use_shipped		c93y99	l1w215 m4251r	Replaces what the adapter found for `lang` with the exported graph, except in the
+ hth5u6	function	428-439	stable_commit()	py:.:stable_commit		u6amim		Committing the export moves the base, but no source changed: keep the commit the stored
+ il6ffm	function	547-586	build()	py:.:build		0wp289 2q55bm 3t1mka 7rcudz an2lxw b9yr0w ivmbe5 l35lrt ntkkfs t8my4u	6vqnyt l1w215	Indexes the base (or reuses the cache), compares the branches, and writes the page.
+ ivmbe5	function	442-459	summarize()	py:.:summarize		2q55bm l35lrt	l1w215	What a scan found, for summary.json and STATUS.md: counts, branches, notes.
  jeg7xl	function	140-141	_typescript()	py:.:_typescript		7nu5s5 9q8kjg wcr8mi	l35lrt
+ k9528d	function	269-320	command()	py:.:command		0ix2wq 1327s0 1zfuxh 22o61z 2wdztw 6gknhh g7cbum ihzssn il6ffm ki306u	00vmh2 3t1mka cqrkhu of6psu
  l35lrt	function	32-37	log()	py:.:log
  oq7g4o	function	40-42	git()	py:.:git
  qde7ug	function	145-147	_javascript()	py:.:_javascript		7q6c4f 9q8kjg oincwk	l35lrt
- s4lfb5	function	507-516	head_of()	py:.:head_of		oq7g4o x1noif		(name, commit, cache folder) of the checked-out branch when it has commits the base
+ s4lfb5	function	517-526	head_of()	py:.:head_of		oq7g4o x1noif		(name, commit, cache folder) of the checked-out branch when it has commits the base
  shfygb	function	135-136	_csharp()	py:.:_csharp		0dcmi2 9q8kjg	a6h3oq l35lrt
- t8my4u	function	322-353	index_base()	py:.:index_base		6ie2n7 fxmzyf hamw0q ja5w48 l1w215 l35lrt mi5uie tytiy8 u6amim z065xm	6vqnyt 8zq2io l1w215 l35lrt m4251r	The graph of the base commit: from `.codegraph/` when no source changed since it was
+ t8my4u	function	332-363	index_base()	py:.:index_base		6ie2n7 fxmzyf hamw0q ja5w48 l1w215 l35lrt mi5uie tytiy8 u6amim z065xm	6vqnyt 8zq2io l1w215 l35lrt m4251r	The graph of the base commit: from `.codegraph/` when no source changed since it was
  tytiy8	function	76-87	worktree()	py:.:worktree		oq7g4o		A clean checkout of the base commit, reused between runs.
- u6amim	function	313-319	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
+ u6amim	function	323-329	changed_since()	py:.:changed_since		oq7g4o	8zq2io	Source files that differ between two commits, `.codegraph/` left out; None if unknown.
  uf1ott	function	156-167	root_of()	py:.:root_of		ec0dkd oq7g4o		The top folder of a repository, from a path inside it or a name from `codegraph repos`.
  uj8t5p	function	101-115	_rust()	py:.:_rust		9q8kjg l35lrt nrstuy ta9xff		Each adapter returns True when it indexed with its full tools, so the graph in
- v9hqmu	function	519-534	index_head()	py:.:index_head		0wp289 677xti 7rcudz s4lfb5 t8my4u		Indexes the checked-out branch, unless its last commit already is (force: also then).
+ v9hqmu	function	529-544	index_head()	py:.:index_head		0wp289 677xti 7rcudz s4lfb5 t8my4u		Indexes the checked-out branch, unless its last commit already is (force: also then).
  x1noif	function	45-62	default_base()	py:.:default_base		fa8t51 oq7g4o
  yml7nh	function	94-96	adapter.wrap()	py:.:adapter.wrap	9q8kjg
 
@@ -54,12 +55,12 @@ group codegraph
  gnruf7	function	125-139	_python()	py:.:_python		367h9p 824hj2 l1w215 mz16lh pybq0f rwf92i
  gve6bz	function	230-232	_lines()	py:.:_lines		367h9p
  h1em9s	function	415-464	by_branch()	py:.:by_branch		186dtr 4fy8cb 4gvfhx 7ldwml 8anq0s hs2q7y lkn6xf n75gbi n7vj7d tow1hc ttslwc yke8c1	1f335a	{"nodes": what the branch adds, "edges": their links}. A new file that declares something
- hs2q7y	function	344-377	links()	py:.:links		4fy8cb or43h3? tow1hc yke8c1 z1s82p	1f335a 7ldwml	(source id, target id, kind) for each name in the file that means one node, where the
+ hs2q7y	function	344-377	links()	py:.:links		4fy8cb tow1hc yke8c1 z1s82p	1f335a 7ldwml	(source id, target id, kind) for each name in the file that means one node, where the
  ib4hxv	function	262-272	Names.__init__()	py:.:Names.__init__	1f335a	tow1hc yke8c1	l1w215
  lkn6xf	function	284-288	Names.at()	py:.:Names.at	1f335a	4fy8cb tow1hc	367h9p	The base node of a declaration that was there already, or None.
  n75gbi	function	382-393	_changed_files()	py:.:_changed_files		rtgkm3		[(path in the base or None, path on the branch)] of the files a branch adds or changes.
  n7vj7d	function	274-282	Names.group()	py:.:Names.group	1f335a	ugow6u yke8c1		The group of a file: its own, else that of its neighbours, else its top folder.
- qxkvz5	function	106-122	_blank_rust()	py:.:_blank_rust		or43h3?
+ qxkvz5	function	106-122	_blank_rust()	py:.:_blank_rust
  rtgkm3	function	59-65	language()	py:.:language			m4251r	The language of a path when its declarations can be read, else None.
  rwf92i	function	95-96	_blank()	py:.:_blank
  tow1hc	function	53-54	short()	py:.:short		4fy8cb
@@ -83,11 +84,11 @@ group codegraph
  xnmnm1	function	92-97	_entry()	py:.:_entry		mi5uie uf1ott		(repo root, name, raw repos.json entry or {}) for a path or a registered name.
 
 @codegraph/covering.py	python	sc0nuo		4gvfhx l1w215 w0g4dg?
- 1wxhwu	function	526-536	Tests._around()	py:.:Tests._around	vl7gum	kz1xn1 or43h3? qxkvz5 siseku u6pn55		The `mod` or `namespace` names around a symbol, outermost first.
+ 1wxhwu	function	526-536	Tests._around()	py:.:Tests._around	vl7gum	kz1xn1 qxkvz5 siseku u6pn55		The `mod` or `namespace` names around a symbol, outermost first.
  3rzto2	function	163-164	Tests._lay_over.name()	py:.:Tests._lay_over.name	m7c4oy	c75sl4
  3w8a9c	function	595-598	Tests._project()	py:.:Tests._project	vl7gum
  3yr2ew	function	538-544	Tests._above()	py:.:Tests._above	vl7gum			The nearest folder above a file for which `wanted(folder)` gives something, with that.
- 4esh5e	function	248-264	Tests._attribute()	py:.:Tests._attribute	vl7gum	c75sl4 kz1xn1 or43h3?		The attribute that makes a Rust or C# function a test, or "".
+ 4esh5e	function	248-264	Tests._attribute()	py:.:Tests._attribute	vl7gum	c75sl4 kz1xn1		The attribute that makes a Rust or C# function a test, or "".
  5566gf	function	51-52	words()	py:.:words
  62iqhk	function	405-408	Tests._python_file.origin()	py:.:Tests._python_file.origin	d1joi8
  7jdgs8	function	114-131	Tests.__init__()	py:.:Tests.__init__	vl7gum	9cmwf5 cad0d0 fdbl4j m7c4oy
@@ -164,12 +165,15 @@ group codegraph
  tq74ao	function	93-102	innermost()	py:.:innermost				The smallest definition whose body holds (line, col). `defs` holds
 
 @codegraph/home.html	javascript	pv48tq	6t2qm0? tl2z0y?
- 6t2qm0	function	95-98	load()	js:.:load		g6fyl3?
- g6fyl3	function	81-93	render()	js:.:render		ogrwy9? tl2z0y? vndcuk?
- ogrwy9	function	40-40	$()	js:.:$
- tl2z0y	function	100-107	watch()	js:.:watch		6t2qm0?
- vndcuk	function	44-79	body()	js:.:body		x0g3kp?
- x0g3kp	function	41-41	esc()	js:.:esc
+ 5vge1l	function	112-115	tokens()	js:.:tokens		6hgjzg? ogrwy9?
+ 6hgjzg	function	102-110	tokensCard()	js:.:tokensCard		x0g3kp?
+ 6t2qm0	function	117-121	load()	js:.:load		5vge1l? g6fyl3?
+ g6fyl3	function	88-100	render()	js:.:render		ogrwy9? tl2z0y? vndcuk?
+ ogrwy9	function	47-47	$()	js:.:$
+ rftvrr	function	103-103	tokensCard.n()	js:.:tokensCard.n	6hgjzg
+ tl2z0y	function	123-130	watch()	js:.:watch		6t2qm0?
+ vndcuk	function	51-86	body()	js:.:body		x0g3kp?
+ x0g3kp	function	48-48	esc()	js:.:esc
 
 @codegraph/hook.py	python	7ft2w6
  4t94wu	function	25-30	lands()	py:.:lands				A shell command that lands work, or a ticket that was set to done.
@@ -211,7 +215,7 @@ group codegraph
  nrstuy	function	43-50	find()	py:.:find		49jn0d		The path of a tool, or None. `dotnet tool` and rustup install outside PATH on many machines.
  pbe3mz	function	288-290	_Source.line()	py:.:_Source.line	34swxe
  rxbqky	function	140-150	qualified()	py:.:qualified		37i0h1		(dotted name, suffix, overload) of a type or member, None for anything else: a module, a
- u6pn55	function	212-231	blank_csharp()	py:.:blank_csharp		k89xbh or43h3?		The code with comments, strings, characters and `#` lines blanked, lines kept. Plain
+ u6pn55	function	212-231	blank_csharp()	py:.:blank_csharp		k89xbh		The code with comments, strings, characters and `#` lines blanked, lines kept. Plain
  wcr8mi	function	556-559	typescript_projects()	py:.:typescript_projects		2g6751		The folders with a `tsconfig.json` (or `jsconfig.json`).
  xf2qsj	function	602-633	merge_python()	py:.:merge_python		bd33vp c93y99 ly8lrv	l1w215
 
@@ -223,23 +227,24 @@ group codegraph
  8fh1si	function	214-215	declarations.close()	py:.:declarations.close	zi8ut5
  9ti5cd	function	193-207	function_value()	py:.:function_value		qw9x7x sx4l6d zy8awm		Where the function ends that starts at `k` (`function (...) {`, `(...) =>`, `x =>`), or None.
  em95kf	function	48-49	_blank()	py:.:_blank
- gpvmww	function	241-254	nested()	py:.:nested		or43h3? zi8ut5		The declarations in order of start, each with its dotted name (`qual`), its lines and the
- j1s9px	function	52-62	script_only()	py:.:script_only		em95kf or43h3?		The HTML with everything but its inline scripts blanked, lines kept.
+ gpvmww	function	241-254	nested()	py:.:nested		zi8ut5		The declarations in order of start, each with its dotted name (`qual`), its lines and the
+ j1s9px	function	52-62	script_only()	py:.:script_only		em95kf		The HTML with everything but its inline scripts blanked, lines kept.
  nu7quy	function	307-313	build.owner()	py:.:build.owner	oincwk			The innermost declaration around `pos`, else the file.
- oincwk	function	273-327	build()	py:.:build		45derp 4gvfhx 5qtin8 7q6c4f c93y99 cb6m20 gpvmww j1s9px nu7quy or43h3? rkbd1g ugow6u	l1w215
+ oincwk	function	273-327	build()	py:.:build		45derp 4gvfhx 5qtin8 7q6c4f c93y99 cb6m20 gpvmww j1s9px nu7quy rkbd1g ugow6u	l1w215
  qw9x7x	function	195-196	function_value.close()	py:.:function_value.close	9ti5cd
- siseku	function	135-145	_pairs()	py:.:_pairs		or43h3?		{index of an opening bracket: index just after the one that closes it}.
+ siseku	function	135-145	_pairs()	py:.:_pairs				{index of an opening bracket: index just after the one that closes it}.
  sx4l6d	function	148-158	_statement_end()	py:.:_statement_end				For `x => expr`: the end of the expression, at `;` or a line end outside brackets.
- zi8ut5	function	210-238	declarations()	py:.:declarations		1vjgpr 8fh1si 9ti5cd or43h3? siseku zy8awm		[(name, kind, start, end, name_at)] with start/end as offsets in `code`.
+ zi8ut5	function	210-238	declarations()	py:.:declarations		1vjgpr 8fh1si 9ti5cd siseku zy8awm		[(name, kind, start, end, name_at)] with start/end as offsets in `code`.
  zy8awm	function	161-190	_body()	py:.:_body				Where the body starts (its `{`) of a function whose parameters open at `paren`, past a
 
 @codegraph/live.py	python	a2kftw	0wp289
- 08hbq6	function	67-97	catch_up()	py:.:catch_up		1w8520 677xti 6vqnyt bgtngf c3sy0i cuja3e fhcpkq t063pl v9hqmu	ph5kmi	Fetches and does only what is needed. Prints nothing; the last run is in auto.log in
- bgtngf	function	101-115	alone()	py:.:alone		qcxagh		One scan per repository at a time, across processes. The system holds the lock, so it is
+ 08hbq6	function	75-105	catch_up()	py:.:catch_up		1w8520 677xti 6vqnyt bgtngf c3sy0i cuja3e fhcpkq t063pl v9hqmu	ph5kmi	Fetches and does only what is needed. Prints nothing; the last run is in auto.log in
+ bgtngf	function	109-123	alone()	py:.:alone		qcxagh		One scan per repository at a time, across processes. The system holds the lock, so it is
  c3sy0i	function	27-31	fetch()	py:.:fetch				`git fetch`, so work pushed or merged elsewhere shows up. Never asks, never fails.
- cuja3e	function	38-55	moved()	py:.:moved		0wp289 677xti an2lxw fhcpkq oq7g4o t063pl x1noif		What a scan of now would change: "base" (index again; only with scan auto), "branches"
- fhcpkq	function	58-64	_busy()	py:.:_busy		oq7g4o		Mid-merge or mid-rebase: the branches are in flux, look again later.
- qcxagh	function	118-127	_lock()	py:.:_lock
+ cuja3e	function	38-55	moved()	py:.:moved		0wp289 677xti an2lxw fhcpkq gm4kqe oq7g4o t063pl x1noif		What a scan of now would change: "base" (index again; only with scan auto), "branches"
+ fhcpkq	function	66-72	_busy()	py:.:_busy		oq7g4o		Mid-merge or mid-rebase: the branches are in flux, look again later.
+ gm4kqe	function	58-63	_old_page()	py:.:_old_page			39b7xp?	The page was written before this codegraph was installed: it misses what is new in it.
+ qcxagh	function	126-135	_lock()	py:.:_lock
  t063pl	function	34-35	scans()	py:.:scans		d3fyjc mi5uie
 
 @codegraph/loads.py	python	gofbw7		l1w215
@@ -261,14 +266,14 @@ group codegraph
  lrk33l	function	40-51	Client._read()	py:.:Client._read	p8kpqu
  p8kpqu	class	24-106	Client	py:.:Client
  t0ylra	function	25-33	Client.__init__()	py:.:Client.__init__	p8kpqu	l2i8d5 vv0h1y
- vv0h1y	function	56-78	Client.request()	py:.:Client.request	p8kpqu	fpm9f3 i7gk5z or43h3?
+ vv0h1y	function	56-78	Client.request()	py:.:Client.request	p8kpqu	fpm9f3 i7gk5z
 
 @codegraph/marteko.py	python	qj1ees		4gvfhx l1w215
  1jy5jz	function	71-78	labelled()	py:.:labelled		9h7bj6		The declarations of a file as (keyword, name, label, first line, last line), lines 0-based.
  9h7bj6	function	49-68	_declarations()	py:.:_declarations				(keyword, name, first line, last line), lines 0-based.
  fa5ezu	function	31-36	files()	py:.:files
  kbol7w	function	39-46	_app()	py:.:_app				The app folder a file belongs to: the nearest folder with Marteko.toml or app.settings.
- py54x6	function	94-176	build()	py:.:build		1jy5jz 3tkz3q 4gvfhx 8scbga c93y99 cb6m20 fa5ezu kbol7w lpfwvd or43h3? p8kpqu quxomo rkbd1g vokitb	l1w215
+ py54x6	function	94-176	build()	py:.:build		1jy5jz 3tkz3q 4gvfhx 8scbga c93y99 cb6m20 fa5ezu kbol7w lpfwvd p8kpqu quxomo rkbd1g vokitb	l1w215
  quxomo	function	81-91	find_server()	py:.:find_server			py54x6
  vokitb	function	115-120	build.owner_of()	py:.:build.owner_of	py54x6
 
@@ -302,30 +307,30 @@ group codegraph
  z5gbs1	function	230-231	_Resolver.module()	py:.:_Resolver.module	c52pel	wg8k7e	pybq0f
 
 @codegraph/query.py	python	00vmh2	0wp289	l1w215
- 0ix2wq	function	340-394	run()	py:.:run		0ss9p5 0wp289 2vn33r epveic h8fydy hsanyg laojyp lyatbc npxbpc ntkkfs om050o s4lfb5 y2lu4n	l1w215
+ 0ix2wq	function	341-395	run()	py:.:run		0ss9p5 0wp289 2vn33r epveic h8fydy hsanyg laojyp lyatbc npxbpc ntkkfs om050o s4lfb5 y2lu4n	l1w215
  0p5mj6	function	69-79	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
  0ss9p5	function	93-109	Q.overview()	py:.:Q.overview	om050o	kulv8n
- 1vjfra	function	295-309	Q._print_tests()	py:.:Q._print_tests	om050o	y3z671? y95zvv
+ 1vjfra	function	296-310	Q._print_tests()	py:.:Q._print_tests	om050o	y3z671? y95zvv
  2vn33r	function	111-118	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
- 5ygpg6	function	169-175	Q._hops()	py:.:Q._hops	om050o	5w05fs
- 8jq5he	function	312-337	Q.coverage_of_branch()	py:.:Q.coverage_of_branch	om050o	87t2cr gufwr0? n39aab s40w18 vl7gum xkinev y95zvv	05do45	What a branch changes or adds, outside the tests, with the lines that never ran.
+ 5ygpg6	function	170-176	Q._hops()	py:.:Q._hops	om050o	5w05fs
+ 8jq5he	function	313-338	Q.coverage_of_branch()	py:.:Q.coverage_of_branch	om050o	87t2cr gufwr0? n39aab s40w18 vl7gum xkinev y95zvv	05do45	What a branch changes or adds, outside the tests, with the lines that never ran.
  9sxszj	function	35-42	Q.__init__()	py:.:Q.__init__	om050o		l1w215
- epveic	function	158-167	Q.bodies()	py:.:Q.bodies	om050o	0p5mj6 mg9lt1		Only the code of several symbols: what to read before a change, without whole files.
- h8fydy	function	185-192	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
+ epveic	function	159-168	Q.bodies()	py:.:Q.bodies	om050o	0p5mj6 mg9lt1		Only the code of several symbols: what to read before a change, without whole files.
+ h8fydy	function	186-193	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
  hsanyg	function	120-140	Q.node()	py:.:Q.node	om050o	0p5mj6 gufwr0? k9qs4k mg9lt1 xgxwox
  k9qs4k	function	85-90	Q.listing()	py:.:Q.listing	om050o
- lyatbc	function	235-253	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr r8il25 s40w18 tdapbh xkinev	05do45
- mg9lt1	function	142-156	Q.body()	py:.:Q.body	om050o			The code of a symbol, as it is in the commit the graph is of.
- npxbpc	function	266-289	Q.tests_of_branch()	py:.:Q.tests_of_branch	om050o	1vjfra 87t2cr b5rxvg n39aab n9mzx5 s40w18 sx1ust vl7gum xkinev y95zvv	05do45
- om050o	class	34-337	Q	py:.:Q
+ lyatbc	function	236-254	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr r8il25 s40w18 tdapbh xkinev	05do45
+ mg9lt1	function	142-157	Q.body()	py:.:Q.body	om050o	d4frk0		The code of a symbol, as it is in the commit the graph is of.
+ npxbpc	function	267-290	Q.tests_of_branch()	py:.:Q.tests_of_branch	om050o	1vjfra 87t2cr b5rxvg n39aab n9mzx5 s40w18 sx1ust vl7gum xkinev y95zvv	05do45
+ om050o	class	34-338	Q	py:.:Q
  qikrdu	function	45-67	Q.resolve()	py:.:Q.resolve	om050o
- r8il25	function	177-183	Q._print_hops()	py:.:Q._print_hops	om050o
- s40w18	function	213-220	Q._pick()	py:.:Q._pick	om050o	kulv8n		The one branch that `name` means, or None after naming the branches there are.
- sx1ust	function	292-293	Q._within()	py:.:Q._within	om050o
- tdapbh	function	194-211	Q._print_added()	py:.:Q._print_added	om050o	1f335a h1em9s
+ r8il25	function	178-184	Q._print_hops()	py:.:Q._print_hops	om050o
+ s40w18	function	214-221	Q._pick()	py:.:Q._pick	om050o	kulv8n		The one branch that `name` means, or None after naming the branches there are.
+ sx1ust	function	293-294	Q._within()	py:.:Q._within	om050o
+ tdapbh	function	195-212	Q._print_added()	py:.:Q._print_added	om050o	1f335a h1em9s
  xgxwox	function	81-83	Q.short()	py:.:Q.short	om050o	y95zvv
- xkinev	function	222-233	Q._changed()	py:.:Q._changed	om050o			{path: the symbols that the changed lines are in, the most specific ones}.
- y2lu4n	function	255-264	Q.tests()	py:.:Q.tests	om050o	0p5mj6 1vjfra n9mzx5 oy9ubw sx1ust vl7gum y95zvv
+ xkinev	function	223-234	Q._changed()	py:.:Q._changed	om050o			{path: the symbols that the changed lines are in, the most specific ones}.
+ y2lu4n	function	256-265	Q.tests()	py:.:Q.tests	om050o	0p5mj6 1vjfra n9mzx5 oy9ubw sx1ust vl7gum y95zvv
  y95zvv	function	30-31	handle()	py:.:handle
 
 @codegraph/rank.py	python	3kehgp
@@ -390,29 +395,29 @@ group codegraph
  yxhf7j	function	67-84	_symbol_info()	py:.:_symbol_info		o3n5qy
 
 @codegraph/server.py	python	ksmbah
- 0hr8pf	function	45-53	Jobs.start.run()	py:.:Jobs.start.run	or43h3	677xti 6vqnyt bgtngf uf1ott	ph5kmi
- 47v4np	function	58-59	Jobs.get()	py:.:Jobs.get	j9kqzv
- 5wz6tf	function	160-161	make_handler.Handler._repos()	py:.:make_handler.Handler._repos	q1ihvb	gqgjgz
- 6sxlqa	function	77-82	Watcher.run()	py:.:Watcher.run	r2bztq	rqs2ae	ph5kmi
- 8s7hng	function	149-155	make_handler.Handler._send()	py:.:make_handler.Handler._send	q1ihvb
- crllyw	function	142-143	make_handler.Handler.log_message()	py:.:make_handler.Handler.log_message	q1ihvb
- g7za69	function	72-75	Watcher.__init__()	py:.:Watcher.__init__	r2bztq
- gqgjgz	function	108-114	entries()	py:.:entries		04h7y5 13ws7q		name -> path: the registered repositories, plus the one given or this folder.
- grvvrk	function	163-192	make_handler.Handler.do_GET()	py:.:make_handler.Handler.do_GET	q1ihvb	04h7y5 5wz6tf 677xti 8s7hng fpm9f3? jtvjhv uf1ott x40idn zazfbo	pv48tq?
- huocon	function	140-207	make_handler()	py:.:make_handler			q1ihvb
- ihzssn	function	210-238	start()	py:.:start		04h7y5 13ws7q huocon il6ffm j9kqzv l35lrt or43h3? r2bztq tdoroy uf1ott	6sxlqa	Serves until Ctrl+C. With a repository: builds it first and opens its graph.
- j9kqzv	class	31-59	Jobs	py:.:Jobs				At most one build per repository at a time, with its log lines.
- jtvjhv	function	145-147	make_handler.Handler._host_ok()	py:.:make_handler.Handler._host_ok	q1ihvb
- or43h3	function	38-56	Jobs.start()	py:.:Jobs.start	j9kqzv	0hr8pf
- q1ihvb	class	141-205	make_handler.Handler	py:.:make_handler.Handler	huocon
- r2bztq	class	62-105	Watcher	py:.:Watcher				Keeps every card's incoming work live while the page is served. Every LOOK seconds a
- r590is	function	194-205	make_handler.Handler.do_POST()	py:.:make_handler.Handler.do_POST	q1ihvb	5wz6tf 8s7hng fpm9f3? jtvjhv or43h3? zazfbo
- rqs2ae	function	84-90	Watcher.tick()	py:.:Watcher.tick	r2bztq	gqgjgz u1ga4w
- tdoroy	function	241-242	_in_git()	py:.:_in_git
- u1ga4w	function	92-105	Watcher.check()	py:.:Watcher.check	r2bztq	1w8520 c3sy0i cuja3e or43h3? uf1ott
- x40idn	function	117-137	card()	py:.:card		677xti 6ie2n7 d3fyjc mi5uie oq7g4o uf1ott x1noif
- xtarti	function	34-36	Jobs.__init__()	py:.:Jobs.__init__	j9kqzv
- zazfbo	function	157-158	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	8s7hng fpm9f3?
+ 0hr8pf	function	46-54	Jobs.start.run()	py:.:Jobs.start.run	or43h3	677xti 6vqnyt bgtngf uf1ott	ph5kmi
+ 47v4np	function	59-60	Jobs.get()	py:.:Jobs.get	j9kqzv
+ 5wz6tf	function	161-162	make_handler.Handler._repos()	py:.:make_handler.Handler._repos	q1ihvb	gqgjgz
+ 6sxlqa	function	78-83	Watcher.run()	py:.:Watcher.run	r2bztq	rqs2ae	ph5kmi
+ 8s7hng	function	150-156	make_handler.Handler._send()	py:.:make_handler.Handler._send	q1ihvb
+ crllyw	function	143-144	make_handler.Handler.log_message()	py:.:make_handler.Handler.log_message	q1ihvb
+ g7za69	function	73-76	Watcher.__init__()	py:.:Watcher.__init__	r2bztq
+ gqgjgz	function	109-115	entries()	py:.:entries		04h7y5 13ws7q		name -> path: the registered repositories, plus the one given or this folder.
+ grvvrk	function	164-198	make_handler.Handler.do_GET()	py:.:make_handler.Handler.do_GET	q1ihvb	04h7y5 5wz6tf 677xti 8s7hng fpm9f3? jtvjhv llktea uf1ott x40idn zazfbo	pv48tq?
+ huocon	function	141-213	make_handler()	py:.:make_handler			q1ihvb
+ ihzssn	function	216-244	start()	py:.:start		04h7y5 13ws7q huocon il6ffm j9kqzv l35lrt r2bztq tdoroy uf1ott	6sxlqa	Serves until Ctrl+C. With a repository: builds it first and opens its graph.
+ j9kqzv	class	32-60	Jobs	py:.:Jobs				At most one build per repository at a time, with its log lines.
+ jtvjhv	function	146-148	make_handler.Handler._host_ok()	py:.:make_handler.Handler._host_ok	q1ihvb
+ or43h3	function	39-57	Jobs.start()	py:.:Jobs.start	j9kqzv	0hr8pf
+ q1ihvb	class	142-211	make_handler.Handler	py:.:make_handler.Handler	huocon
+ r2bztq	class	63-106	Watcher	py:.:Watcher				Keeps every card's incoming work live while the page is served. Every LOOK seconds a
+ r590is	function	200-211	make_handler.Handler.do_POST()	py:.:make_handler.Handler.do_POST	q1ihvb	5wz6tf 8s7hng fpm9f3? jtvjhv zazfbo
+ rqs2ae	function	85-91	Watcher.tick()	py:.:Watcher.tick	r2bztq	gqgjgz u1ga4w
+ tdoroy	function	247-248	_in_git()	py:.:_in_git
+ u1ga4w	function	93-106	Watcher.check()	py:.:Watcher.check	r2bztq	1w8520 c3sy0i cuja3e uf1ott
+ x40idn	function	118-138	card()	py:.:card		677xti 6ie2n7 d3fyjc mi5uie oq7g4o uf1ott x1noif
+ xtarti	function	35-37	Jobs.__init__()	py:.:Jobs.__init__	j9kqzv
+ zazfbo	function	158-159	make_handler.Handler._json()	py:.:make_handler.Handler._json	q1ihvb	8s7hng fpm9f3?
 
 @codegraph/setup.py	python	cfvka9	0wp289	hdd68y?
  01b2u2	function	48-49	languages()	py:.:languages		gn46ku
@@ -457,50 +462,81 @@ group codegraph
  w2zv7g	function	73-83	write_status()	py:.:write_status		fr5ivh	8zq2io	Writes STATUS.md as bytes with "\n" line ends. A scan that changes nothing except the
  z065xm	function	58-60	read()	py:.:read		8946u9 fxmzyf		(graph, meta) from wherever the storage says, or (None, None).
 
-@codegraph/viewer.html	javascript	39b7xp	2mjbnh? 3fx6s1? 40cxvf? 4yxp9o? 7eci7q? 81j3yp? hllf67? i4vzqd? ih1rws? iu87t6? kgqzfh? pem26y? utx6c4? yok1uu?
- 0m8v7q	function	448-452	drawNames.cells()	js:.:drawNames.cells	txdkkv
- 0tf7gb	function	454-454	drawNames.take()	js:.:drawNames.take	txdkkv	0m8v7q?
- 12tp7k	function	453-453	drawNames.free()	js:.:drawNames.free	txdkkv	0m8v7q?
- 1k9nk3	function	623-623	filters.sync()	js:.:filters.sync	2mjbnh
- 1kvfga	function	181-181	packFixtures.free()	js:.:packFixtures.free	34gfuz
- 2mjbnh	function	603-641	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
- 34gfuz	function	163-190	packFixtures()	js:.:packFixtures
- 3fx6s1	function	580-602	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? lglbmm? pem26y? yok1uu?
- 3m9lr4	function	300-309	impactOf()	js:.:impactOf
- 40cxvf	function	105-113	connect()	js:.:connect
- 4yxp9o	function	503-503	$()	js:.:$
- 576oqa	function	398-398	draw.hopColor()	js:.:draw.hopColor	pem26y
- 57p9tk	function	525-554	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? ih1rws? k9snim? pem26y?
- 685uhv	function	457-469	drawNames.place()	js:.:drawNames.place	txdkkv	0tf7gb? 7iy36k? snx2dp? vsymqq?
- 7003sx	function	555-579	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
- 7eci7q	function	647-654	release()	js:.:release		81j3yp? lglbmm? pem26y? yok1uu?
- 7iy36k	function	441-441	nameOf()	js:.:nameOf
- 81j3yp	function	642-646	select()	js:.:select		pem26y? yok1uu?
- 8s9ed1	function	486-489	line()	js:.:line		snx2dp? vsymqq?
- c4eeu0	function	533-533	detail.item()	js:.:detail.item	57p9tk	k9snim?
- c57ibl	function	512-524	peekOf()	js:.:peekOf		ih1rws? k9snim?
- dfok7u	function	379-379	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
- hllf67	function	333-339	fit()	js:.:fit		pem26y? z03zcc?
- i4vzqd	function	329-332	resize()	js:.:resize		pem26y?
- ih1rws	function	128-132	ranText()	js:.:ranText
- iu87t6	function	492-500	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
- k9snim	function	504-504	esc()	js:.:esc
- kgqzfh	function	191-191	radius()	js:.:radius
- lglbmm	function	290-297	lay()	js:.:lay		40cxvf? wqqvlc?
- pem26y	function	375-437	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? txdkkv? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
- pzh7rf	function	561-561	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
- r0hl0q	function	428-433	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
- snx2dp	function	340-340	sx()	js:.:sx
- txdkkv	function	443-485	drawNames()	js:.:drawNames		0tf7gb? 685uhv? dfok7u? z03zcc?
- u64bqu	function	312-326	overlay()	js:.:overlay
- utx6c4	function	153-157	fixtureFolder()	js:.:fixtureFolder
- vsymqq	function	340-340	sy()	js:.:sy
- wqqvlc	function	289-289	shownBranch()	js:.:shownBranch
- xm103f	function	192-246	layout()	js:.:layout		34gfuz?
- yok1uu	function	507-511	panel()	js:.:panel		57p9tk? 7003sx?
- z03zcc	function	298-298	visible()	js:.:visible
- z0o7xo	function	341-344	colorOf()	js:.:colorOf
- zqd63w	function	345-374	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
+@codegraph/tokens.py	python	26q7u5
+ 07ndtc	function	195-207	_records()	py:.:_records		jdc55l nftjwd	nftjwd	The lines that can be read; a broken one is passed over.
+ 22o61z	function	240-265	main()	py:.:main		jdc55l kfv47v ui2op5
+ 5wkap3	function	76-77	Counted.__getattr__()	py:.:Counted.__getattr__	9kxrmf
+ 6t65dk	function	71-74	Counted.write()	py:.:Counted.write	9kxrmf
+ 8stn68	function	88-94	_wanted()	py:.:_wanted		olc101		Only inside Claude Code. Not `tokens` itself, and not the web app: that is for a person.
+ 94yidh	function	43-44	estimate()	py:.:estimate
+ 9kxrmf	class	65-77	Counted	py:.:Counted				A stream that also counts what is written to it.
+ as7ewk	function	68-69	Counted.__init__()	py:.:Counted.__init__	9kxrmf		wjqeg5
+ d4frk0	function	126-129	showed()	py:.:showed				The running command showed code of this file; `text` is the whole file.
+ d4ilti	function	120-123	about()	py:.:about				The repository that the running command is about.
+ hbuk9r	function	61-62	Tally.__init__()	py:.:Tally.__init__	wjqeg5
+ jdc55l	function	47-48	store()	py:.:store		1a7sbb
+ kfv47v	function	268-281	_print()	py:.:_print		llktea uf1ott
+ l08l19	function	144-150	_keep()	py:.:_keep		94yidh n9u0su nhnjq7 qlc96w	wjqeg5
+ llktea	function	230-236	card()	py:.:card		olc101 rerdsj	d4ilti	What the pages show; `rows` is None when nothing was counted yet.
+ n9u0su	function	153-164	_append()	py:.:_append		jdc55l y3ergx		One write at the end of the file, so commands at the same time do not lose each other's
+ nftjwd	function	191-192	_number()	py:.:_number
+ nhnjq7	function	136-141	repo_key()	py:.:repo_key		j9frwh qlc96w		One per repository: a linked worktree counts for its main repository.
+ olc101	function	55-56	is_on()	py:.:is_on		ui2op5
+ qlc96w	function	132-133	_hash()	py:.:_hash
+ rerdsj	function	210-227	totals()	py:.:totals		07ndtc nhnjq7		{period: {"given", "whole", "saved"}} of one repository, or of everything together.
+ ui2op5	function	51-52	_switch()	py:.:_switch		1a7sbb
+ vc2d8d	function	80-85	_thrown_away()	py:.:_thrown_away				Goes to /dev/null: nobody reads it. (On Windows a pipe looks the same as NUL.)
+ wjqeg5	class	60-62	Tally	py:.:Tally
+ wtr44f	function	98-117	counting()	py:.:counting		8stn68 9kxrmf l08l19 vc2d8d wjqeg5		Counts what the command inside prints, and keeps it when the command is done.
+ y3ergx	function	168-187	_alone()	py:.:_alone				Windows only: there, going to the end and writing are two steps. Elsewhere O_APPEND does.
+
+@codegraph/viewer.html	javascript	39b7xp	2mjbnh? 3fx6s1? 40cxvf? 4yxp9o? 7eci7q? 81j3yp? a6was0? hllf67? i4vzqd? ih1rws? iu87t6? kgqzfh? pem26y? utx6c4? yok1uu?
+ 0m8v7q	function	454-458	drawNames.cells()	js:.:drawNames.cells	txdkkv
+ 0tf7gb	function	460-460	drawNames.take()	js:.:drawNames.take	txdkkv	0m8v7q?
+ 12tp7k	function	459-459	drawNames.free()	js:.:drawNames.free	txdkkv	0m8v7q?
+ 1k9nk3	function	629-629	filters.sync()	js:.:filters.sync	2mjbnh
+ 1kvfga	function	187-187	packFixtures.free()	js:.:packFixtures.free	34gfuz
+ 2mjbnh	function	609-647	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
+ 34gfuz	function	169-196	packFixtures()	js:.:packFixtures
+ 3fx6s1	function	586-608	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? lglbmm? pem26y? yok1uu?
+ 3m9lr4	function	306-315	impactOf()	js:.:impactOf
+ 40cxvf	function	111-119	connect()	js:.:connect
+ 4yxp9o	function	509-509	$()	js:.:$
+ 5004bz	function	718-718	tokensCard.n()	js:.:tokensCard.n	ci4aao
+ 576oqa	function	404-404	draw.hopColor()	js:.:draw.hopColor	pem26y
+ 57p9tk	function	531-560	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? ih1rws? k9snim? pem26y?
+ 685uhv	function	463-475	drawNames.place()	js:.:drawNames.place	txdkkv	0tf7gb? 7iy36k? snx2dp? vsymqq?
+ 7003sx	function	561-585	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
+ 7eci7q	function	653-660	release()	js:.:release		81j3yp? lglbmm? pem26y? yok1uu?
+ 7iy36k	function	447-447	nameOf()	js:.:nameOf
+ 81j3yp	function	648-652	select()	js:.:select		pem26y? yok1uu?
+ 8s9ed1	function	492-495	line()	js:.:line		snx2dp? vsymqq?
+ a6was0	function	730-733	tokens()	js:.:tokens		4yxp9o? ci4aao?
+ c4eeu0	function	539-539	detail.item()	js:.:detail.item	57p9tk	k9snim?
+ c57ibl	function	518-530	peekOf()	js:.:peekOf		ih1rws? k9snim?
+ ci4aao	function	717-725	tokensCard()	js:.:tokensCard		k9snim?
+ dfok7u	function	385-385	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
+ hllf67	function	339-345	fit()	js:.:fit		pem26y? z03zcc?
+ i4vzqd	function	335-338	resize()	js:.:resize		pem26y?
+ ih1rws	function	134-138	ranText()	js:.:ranText
+ iu87t6	function	498-506	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
+ k9snim	function	510-510	esc()	js:.:esc
+ kgqzfh	function	197-197	radius()	js:.:radius
+ lglbmm	function	296-303	lay()	js:.:lay		40cxvf? wqqvlc?
+ pem26y	function	381-443	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? txdkkv? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
+ pzh7rf	function	567-567	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
+ r0hl0q	function	434-439	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
+ snx2dp	function	346-346	sx()	js:.:sx
+ txdkkv	function	449-491	drawNames()	js:.:drawNames		0tf7gb? 685uhv? dfok7u? z03zcc?
+ u64bqu	function	318-332	overlay()	js:.:overlay
+ utx6c4	function	159-163	fixtureFolder()	js:.:fixtureFolder
+ vsymqq	function	346-346	sy()	js:.:sy
+ wqqvlc	function	295-295	shownBranch()	js:.:shownBranch
+ xm103f	function	198-252	layout()	js:.:layout		34gfuz?
+ yok1uu	function	513-517	panel()	js:.:panel		57p9tk? 7003sx?
+ z03zcc	function	304-304	visible()	js:.:visible
+ z0o7xo	function	347-350	colorOf()	js:.:colorOf
+ zqd63w	function	351-380	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
 
 @codegraph/workflow.py	python	zi9ixf
  1znlha	function	103-113	write()	py:.:write		jkunmc x1noif	hdd68y?

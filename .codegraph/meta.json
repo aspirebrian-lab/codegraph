@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "commit": "3b61e1c577616c6bc61d12c6a11560206d480d30",
+  "commit": "017ed572a469caa0ad8df9d43fa806cfba72c07b",
   "languages": [
     "files",
     "javascript",
@@ -8,5 +8,5 @@
     "python"
   ],
   "reads": 3,
-  "codegraph": "0.6.1"
+  "codegraph": "0.7.0"
 }
