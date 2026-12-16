@@ -82,6 +82,8 @@ pushed by someone else within about two minutes (it runs `git fetch`), and a mer
 
 ![The start page: one card per repository, with its incoming branches](docs/start-page.png)
 
+The start page groups repositories in a responsive card grid, with search and status filters beside the repository heading. Token totals sit in a right-hand comparison panel on wide screens and move below the cards on narrow screens. Both pages use a self-contained night-sky theme; the start page adds a softly animated polygon landscape behind the cards.
+
 **Click a repository** to open its graph. Then:
 
 - **Hover a branch** under *Incoming work* to see what it changes (orange), what it adds (green) and what that could
@@ -90,6 +92,8 @@ pushed by someone else within about two minutes (it runs `git fetch`), and a mer
 - **Filter groups** at the bottom: click to hide a package, Alt-click to show only that one.
 
 ![A branch kept highlighted: its changes, what they affect, and its files](docs/graph-branch.png)
+
+The graph page shares the same dark indigo panels and cyan focus styling. Graph colors retain their meanings: orange marks changes, green marks new code, and pink marks affected symbols.
 
 `/codegraph:open my-repo` opens one repository's graph directly. From a terminal:
 `codegraph --open`.
