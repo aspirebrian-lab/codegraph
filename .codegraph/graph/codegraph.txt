@@ -164,16 +164,18 @@ group codegraph
  rkbd1g	function	50-51	Graph.add()	py:.:Graph.add	l1w215		4gvfhx
  tq74ao	function	93-102	innermost()	py:.:innermost				The smallest definition whose body holds (line, col). `defs` holds
 
-@codegraph/home.html	javascript	pv48tq	6t2qm0? tl2z0y?
- 5vge1l	function	112-115	tokens()	js:.:tokens		6hgjzg? ogrwy9?
- 6hgjzg	function	102-110	tokensCard()	js:.:tokensCard		x0g3kp?
- 6t2qm0	function	117-121	load()	js:.:load		5vge1l? g6fyl3?
- g6fyl3	function	88-100	render()	js:.:render		ogrwy9? tl2z0y? vndcuk?
- ogrwy9	function	47-47	$()	js:.:$
- rftvrr	function	103-103	tokensCard.n()	js:.:tokensCard.n	6hgjzg
- tl2z0y	function	123-130	watch()	js:.:watch		6t2qm0?
- vndcuk	function	51-86	body()	js:.:body		x0g3kp?
- x0g3kp	function	48-48	esc()	js:.:esc
+@codegraph/home.html	javascript	pv48tq	6t2qm0? ded9hl? g6fyl3? ogrwy9? tl2z0y?
+ 5vge1l	function	247-250	tokens()	js:.:tokens		6hgjzg? ogrwy9?
+ 6hgjzg	function	237-245	tokensCard()	js:.:tokensCard		x0g3kp?
+ 6t2qm0	function	252-256	load()	js:.:load		5vge1l? g6fyl3?
+ ded9hl	function	276-295	wanderMonkey()	js:.:wanderMonkey		ogrwy9?
+ g6fyl3	function	219-235	render()	js:.:render		ogrwy9? tl2z0y? vndcuk?
+ ogrwy9	function	175-175	$()	js:.:$
+ rftvrr	function	238-238	tokensCard.n()	js:.:tokensCard.n	6hgjzg
+ tkhpfn	function	281-293	wanderMonkey.step()	js:.:wanderMonkey.step	ded9hl
+ tl2z0y	function	258-265	watch()	js:.:watch		6t2qm0?
+ vndcuk	function	180-217	body()	js:.:body		x0g3kp?
+ x0g3kp	function	176-176	esc()	js:.:esc
 
 @codegraph/hook.py	python	7ft2w6
  4t94wu	function	25-30	lands()	py:.:lands				A shell command that lands work, or a ticket that was set to done.
@@ -491,52 +493,52 @@ group codegraph
  y3ergx	function	168-187	_alone()	py:.:_alone				Windows only: there, going to the end and writing are two steps. Elsewhere O_APPEND does.
 
 @codegraph/viewer.html	javascript	39b7xp	2mjbnh? 3fx6s1? 40cxvf? 4yxp9o? 7eci7q? 81j3yp? a6was0? hllf67? i4vzqd? ih1rws? iu87t6? kgqzfh? pem26y? utx6c4? yok1uu?
- 0m8v7q	function	454-458	drawNames.cells()	js:.:drawNames.cells	txdkkv
- 0tf7gb	function	460-460	drawNames.take()	js:.:drawNames.take	txdkkv	0m8v7q?
- 12tp7k	function	459-459	drawNames.free()	js:.:drawNames.free	txdkkv	0m8v7q?
- 1k9nk3	function	629-629	filters.sync()	js:.:filters.sync	2mjbnh
- 1kvfga	function	187-187	packFixtures.free()	js:.:packFixtures.free	34gfuz
- 2mjbnh	function	609-647	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
- 34gfuz	function	169-196	packFixtures()	js:.:packFixtures
- 3fx6s1	function	586-608	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? lglbmm? pem26y? yok1uu?
- 3m9lr4	function	306-315	impactOf()	js:.:impactOf
- 40cxvf	function	111-119	connect()	js:.:connect
- 4yxp9o	function	509-509	$()	js:.:$
- 5004bz	function	718-718	tokensCard.n()	js:.:tokensCard.n	ci4aao
- 576oqa	function	404-404	draw.hopColor()	js:.:draw.hopColor	pem26y
- 57p9tk	function	531-560	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? ih1rws? k9snim? pem26y?
- 685uhv	function	463-475	drawNames.place()	js:.:drawNames.place	txdkkv	0tf7gb? 7iy36k? snx2dp? vsymqq?
- 7003sx	function	561-585	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
- 7eci7q	function	653-660	release()	js:.:release		81j3yp? lglbmm? pem26y? yok1uu?
- 7iy36k	function	447-447	nameOf()	js:.:nameOf
- 81j3yp	function	648-652	select()	js:.:select		pem26y? yok1uu?
- 8s9ed1	function	492-495	line()	js:.:line		snx2dp? vsymqq?
- a6was0	function	730-733	tokens()	js:.:tokens		4yxp9o? ci4aao?
- c4eeu0	function	539-539	detail.item()	js:.:detail.item	57p9tk	k9snim?
- c57ibl	function	518-530	peekOf()	js:.:peekOf		ih1rws? k9snim?
- ci4aao	function	717-725	tokensCard()	js:.:tokensCard		k9snim?
- dfok7u	function	385-385	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
- hllf67	function	339-345	fit()	js:.:fit		pem26y? z03zcc?
- i4vzqd	function	335-338	resize()	js:.:resize		pem26y?
- ih1rws	function	134-138	ranText()	js:.:ranText
- iu87t6	function	498-506	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
- k9snim	function	510-510	esc()	js:.:esc
- kgqzfh	function	197-197	radius()	js:.:radius
- lglbmm	function	296-303	lay()	js:.:lay		40cxvf? wqqvlc?
- pem26y	function	381-443	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? txdkkv? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
- pzh7rf	function	567-567	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
- r0hl0q	function	434-439	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
- snx2dp	function	346-346	sx()	js:.:sx
- txdkkv	function	449-491	drawNames()	js:.:drawNames		0tf7gb? 685uhv? dfok7u? z03zcc?
- u64bqu	function	318-332	overlay()	js:.:overlay
- utx6c4	function	159-163	fixtureFolder()	js:.:fixtureFolder
- vsymqq	function	346-346	sy()	js:.:sy
- wqqvlc	function	295-295	shownBranch()	js:.:shownBranch
- xm103f	function	198-252	layout()	js:.:layout		34gfuz?
- yok1uu	function	513-517	panel()	js:.:panel		57p9tk? 7003sx?
- z03zcc	function	304-304	visible()	js:.:visible
- z0o7xo	function	347-350	colorOf()	js:.:colorOf
- zqd63w	function	351-380	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
+ 0m8v7q	function	495-499	drawNames.cells()	js:.:drawNames.cells	txdkkv
+ 0tf7gb	function	501-501	drawNames.take()	js:.:drawNames.take	txdkkv	0m8v7q?
+ 12tp7k	function	500-500	drawNames.free()	js:.:drawNames.free	txdkkv	0m8v7q?
+ 1k9nk3	function	670-670	filters.sync()	js:.:filters.sync	2mjbnh
+ 1kvfga	function	228-228	packFixtures.free()	js:.:packFixtures.free	34gfuz
+ 2mjbnh	function	650-688	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
+ 34gfuz	function	210-237	packFixtures()	js:.:packFixtures
+ 3fx6s1	function	627-649	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? lglbmm? pem26y? yok1uu?
+ 3m9lr4	function	347-356	impactOf()	js:.:impactOf
+ 40cxvf	function	152-160	connect()	js:.:connect
+ 4yxp9o	function	550-550	$()	js:.:$
+ 5004bz	function	759-759	tokensCard.n()	js:.:tokensCard.n	ci4aao
+ 576oqa	function	445-445	draw.hopColor()	js:.:draw.hopColor	pem26y
+ 57p9tk	function	572-601	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? ih1rws? k9snim? pem26y?
+ 685uhv	function	504-516	drawNames.place()	js:.:drawNames.place	txdkkv	0tf7gb? 7iy36k? snx2dp? vsymqq?
+ 7003sx	function	602-626	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
+ 7eci7q	function	694-701	release()	js:.:release		81j3yp? lglbmm? pem26y? yok1uu?
+ 7iy36k	function	488-488	nameOf()	js:.:nameOf
+ 81j3yp	function	689-693	select()	js:.:select		pem26y? yok1uu?
+ 8s9ed1	function	533-536	line()	js:.:line		snx2dp? vsymqq?
+ a6was0	function	771-774	tokens()	js:.:tokens		4yxp9o? ci4aao?
+ c4eeu0	function	580-580	detail.item()	js:.:detail.item	57p9tk	k9snim?
+ c57ibl	function	559-571	peekOf()	js:.:peekOf		ih1rws? k9snim?
+ ci4aao	function	758-766	tokensCard()	js:.:tokensCard		k9snim?
+ dfok7u	function	426-426	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
+ hllf67	function	380-386	fit()	js:.:fit		pem26y? z03zcc?
+ i4vzqd	function	376-379	resize()	js:.:resize		pem26y?
+ ih1rws	function	175-179	ranText()	js:.:ranText
+ iu87t6	function	539-547	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
+ k9snim	function	551-551	esc()	js:.:esc
+ kgqzfh	function	238-238	radius()	js:.:radius
+ lglbmm	function	337-344	lay()	js:.:lay		40cxvf? wqqvlc?
+ pem26y	function	422-484	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? txdkkv? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
+ pzh7rf	function	608-608	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
+ r0hl0q	function	475-480	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
+ snx2dp	function	387-387	sx()	js:.:sx
+ txdkkv	function	490-532	drawNames()	js:.:drawNames		0tf7gb? 685uhv? dfok7u? z03zcc?
+ u64bqu	function	359-373	overlay()	js:.:overlay
+ utx6c4	function	200-204	fixtureFolder()	js:.:fixtureFolder
+ vsymqq	function	387-387	sy()	js:.:sy
+ wqqvlc	function	336-336	shownBranch()	js:.:shownBranch
+ xm103f	function	239-293	layout()	js:.:layout		34gfuz?
+ yok1uu	function	554-558	panel()	js:.:panel		57p9tk? 7003sx?
+ z03zcc	function	345-345	visible()	js:.:visible
+ z0o7xo	function	388-391	colorOf()	js:.:colorOf
+ zqd63w	function	392-421	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
 
 @codegraph/workflow.py	python	zi9ixf
  1znlha	function	103-113	write()	py:.:write		jkunmc x1noif	hdd68y?
