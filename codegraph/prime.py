@@ -56,6 +56,46 @@ def keywords(text: str) -> list:
     return [k for k, _ in found.most_common(25)]
 
 
+def words_of(text: str, repo: str) -> list:
+    return [w for w in keywords(text) if w.lower() not in (repo.lower(), repo.lower() + "s")]
+
+
+def pick(q: Q, text: str, repo: str, limit: int = 8):
+    """(nodes, {id: word that led to it}): the code a ticket is about. bench/prime.py measures it."""
+    picked, why = [], {}
+    for w in words_of(text, repo):
+        hits = q.resolve(w)
+        if not hits and "/" in w:
+            hits = [n for n in q.g.nodes.values() if n.kind == "file" and n.file.endswith(w)]
+        hits = [h for h in hits if h.kind not in ("module", "field", "const")]
+        hits.sort(key=lambda n: (-len(q.inn[n.id]), n.file))
+        for h in hits[:2]:
+            if h.id not in why and len(picked) < limit:
+                picked.append(h)
+                why[h.id] = w
+    return picked, why
+
+
+def show(q: Q, picked: list, why: dict) -> None:
+    """Prints what was picked, with who uses it and what it uses."""
+    g = q.g
+    if not picked:
+        print("no matching symbols: the ticket may be about new code; use `find` with other words")
+    for n in picked:
+        users = sorted({s for s, _, _ in q.inn[n.id]}, key=lambda s: (g.nodes[s].file, g.nodes[s].line, s))
+        uses = sorted({d for d, _, _ in q.out[n.id] if g.nodes[d].kind not in ("module", "field")},
+                      key=lambda d: (-len(q.inn[d]), d))
+        span = f"{n.file}:{n.line}-{n.end}" if n.line else n.file
+        print(f"- {n.name} [{n.kind}] {span} (via `{why[n.id]}`)" + (f" — {n.doc[:110]}" if n.doc else ""))
+        if users:
+            print(f"    used by {len(users)}: " + ", ".join(g.nodes[s].name for s in users[:4]))
+        if uses:
+            print("    uses: " + ", ".join(g.nodes[d].name for d in uses[:5]))
+        if n.kind == "file":
+            inside = [m.name for m in g.nodes.values() if m.file == n.file and m.kind in ("function", "type", "class")]
+            print(f"    defines {len(inside)}: " + ", ".join(inside[:8]))
+
+
 def main(argv=None) -> None:
     from .__main__ import locate
 
@@ -104,34 +144,9 @@ def main(argv=None) -> None:
     groups = Counter((n.group or "(root)") for n in g.nodes.values() if n.kind != "file")
     print(f"\n## code ({len(g.nodes)} nodes) groups: " + ", ".join(f"{k} {v}" for k, v in groups.most_common(10)))
 
-    words = [w for w in keywords(text) if w.lower() not in (root.name.lower(), root.name.lower() + "s")]
-    picked, why = [], {}
-    for w in words:
-        hits = q.resolve(w)
-        if not hits and "/" in w:
-            hits = [n for n in g.nodes.values() if n.kind == "file" and n.file.endswith(w)]
-        hits = [h for h in hits if h.kind not in ("module", "field", "const")]
-        hits.sort(key=lambda n: (-len(q.inn[n.id]), n.file))
-        for h in hits[:2]:
-            if h.id not in why and len(picked) < a.symbols:
-                picked.append(h)
-                why[h.id] = w
-    print(f"keywords: {', '.join(words[:12])}")
-    if not picked:
-        print("no matching symbols: the ticket may be about new code; use `find` with other words")
-    for n in picked:
-        users = sorted({s for s, _, _ in q.inn[n.id]}, key=lambda s: g.nodes[s].file)
-        uses = sorted({d for d, _, _ in q.out[n.id] if g.nodes[d].kind not in ("module", "field")},
-                      key=lambda d: -len(q.inn[d]))
-        span = f"{n.file}:{n.line}-{n.end}" if n.line else n.file
-        print(f"- {n.name} [{n.kind}] {span} (via `{why[n.id]}`)" + (f" — {n.doc[:110]}" if n.doc else ""))
-        if users:
-            print(f"    used by {len(users)}: " + ", ".join(g.nodes[s].name for s in users[:4]))
-        if uses:
-            print(f"    uses: " + ", ".join(g.nodes[d].name for d in uses[:5]))
-        if n.kind == "file":
-            inside = [m.name for m in g.nodes.values() if m.file == n.file and m.kind in ("function", "type", "class")]
-            print(f"    defines {len(inside)}: " + ", ".join(inside[:8]))
+    print(f"keywords: {', '.join(words_of(text, root.name)[:12])}")
+    picked, why = pick(q, text, root.name, a.symbols)
+    show(q, picked, why)
 
     # ---- branches that touch the same code ----
     files = {n.file for n in picked}
