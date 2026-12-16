@@ -387,6 +387,49 @@ group tests
  x0aqjc	function	29-41	Shop.setUp()	py:.:Shop.setUp	q253lg	htpb9e r0d5jv	1kk2zo? wtjxyh?
  xhc1e2	function	14-19	Words.test_names_are_cut_and_forms_meet()	py:.:Words.test_names_are_cut_and_forms_meet	unn96w	74eft9 mn99pi
 
+@tests/test_report.py	python	y4iqzm	4bsh6j	4gvfhx 7ohvam
+ 3nevjy	function	39-47	cobertura()	py:.:cobertura
+ 5gm00n	function	162-167	Command.run_cli()	py:.:Command.run_cli	fgx2xk
+ 8hy2ho	function	174-177	Command.report()	py:.:Command.report	fgx2xk		qlvb1a
+ 9noix5	function	150-152	Paths.test_a_name_that_fits_two_files_is_named()	py:.:Paths.test_a_name_that_fits_two_files_is_named	f2v9zf	nx6lm9
+ 9sfqku	function	135-137	Paths.test_both_folders_differ()	py:.:Paths.test_both_folders_differ	f2v9zf	nx6lm9
+ arqe1h	function	157-160	Command.setUp()	py:.:Command.setUp	fgx2xk	qpvrbo wm1v4f wt3iug
+ blwwvs	function	259-274	Command.test_the_page_has_it_only_when_there_is_a_report()	py:.:Command.test_the_page_has_it_only_when_there_is_a_report	fgx2xk	8hy2ho hjoinp mgoz41 wm1v4f
+ cfe8pr	function	276-279	Command.test_arguments_that_do_not_go_together()	py:.:Command.test_arguments_that_do_not_go_together	fgx2xk	5gm00n
+ cmodra	function	104-107	Formats.test_windows_line_ends_byte_order_mark_and_backslashes()	py:.:Formats.test_windows_line_ends_byte_order_mark_and_backslashes	uduung	3nevjy qlvb1a yf5e7l
+ e1yv9l	function	90-93	Symbol.test_rounding_never_says_all_or_none_when_it_is_not()	py:.:Symbol.test_rounding_never_says_all_or_none_when_it_is_not	e5mvjg	5ji9t5 jfnwqk
+ e5mvjg	class	74-93	Symbol	py:.:Symbol
+ e62dng	function	143-148	Paths.test_a_file_of_a_library_is_named_and_not_taken_for_ours()	py:.:Paths.test_a_file_of_a_library_is_named_and_not_taken_for_ours	f2v9zf	nx6lm9
+ esw0ai	function	87-88	Symbol.test_a_file_has_all_its_lines()	py:.:Symbol.test_a_file_has_all_its_lines	e5mvjg	d1ygxa jfnwqk
+ f0e5nh	function	59-71	PerSymbol.test_lcov_and_cobertura_give_the_same_per_symbol()	py:.:PerSymbol.test_lcov_and_cobertura_give_the_same_per_symbol	wnybqn	3nevjy a9eyek ls0ulu ofohfz qlvb1a yf5e7l
+ f2v9zf	class	117-152	Paths	py:.:Paths			1kk2zo? cfvka9?
+ fgx2xk	class	155-286	Command	py:.:Command			7ohvam	`codegraph coverage` and then `codegraph node`, as a user runs them.
+ gsqgxi	function	127-130	Paths.test_absolute_here_and_on_another_computer()	py:.:Paths.test_absolute_here_and_on_another_computer	f2v9zf	nx6lm9	cfvka9?
+ hjoinp	function	255-257	Command.page()	py:.:Command.page	fgx2xk
+ i37jp6	function	84-85	Symbol.test_only_its_own_lines_and_a_line_that_ran_splits_the_range()	py:.:Symbol.test_only_its_own_lines_and_a_line_that_ran_splits_the_range	e5mvjg	d1ygxa jfnwqk
+ i38fjj	function	248-253	Command.test_a_branch_that_cannot_be_read_or_is_not_there()	py:.:Command.test_a_branch_that_cannot_be_read_or_is_not_there	fgx2xk	8hy2ho mgoz41 wm1v4f
+ i3inkx	function	281-286	Command.test_no_report()	py:.:Command.test_no_report	fgx2xk	5gm00n
+ ir7wyi	function	214-220	Command.test_a_path_without_a_place_is_named()	py:.:Command.test_a_path_without_a_place_is_named	fgx2xk	5gm00n 8hy2ho wm1v4f
+ iy4bo8	function	139-141	Paths.test_more_than_one_source()	py:.:Paths.test_more_than_one_source	f2v9zf	nx6lm9
+ jfnwqk	function	75-76	Symbol.of()	py:.:Symbol.of	e5mvjg	4gvfhx ofohfz
+ k7hmnl	function	78-82	Symbol.test_no_line_in_the_report_is_no_data_and_not_zero()	py:.:Symbol.test_no_line_in_the_report_is_no_data_and_not_zero	e5mvjg	4gvfhx jfnwqk ofohfz
+ l260g8	function	109-114	Formats.test_something_else_is_refused()	py:.:Formats.test_something_else_is_refused	uduung	3nevjy yf5e7l
+ l5gu4t	function	97-102	Formats.test_a_line_that_ran_in_one_of_the_records_ran()	py:.:Formats.test_a_line_that_ran_in_one_of_the_records_ran	uduung	3nevjy yf5e7l
+ nx6lm9	function	120-122	Paths.match()	py:.:Paths.match	f2v9zf	ls0ulu qj9fcs
+ q3kv3o	function	198-204	Command.test_measured_before_the_commit()	py:.:Command.test_measured_before_the_commit	fgx2xk	4bsh6j 8hy2ho wm1v4f
+ qlvb1a	function	31-36	lcov()	py:.:lcov
+ rk811z	function	179-187	Command.test_node_shows_it_and_nothing_is_written_in_the_repository()	py:.:Command.test_node_shows_it_and_nothing_is_written_in_the_repository	fgx2xk	4bsh6j 8hy2ho wm1v4f	3nevjy qlvb1a
+ rwde7b	class	50-55	Files	py:.:Files
+ s8mcae	function	222-246	Command.test_of_a_branch_least_covered_first()	py:.:Command.test_of_a_branch_least_covered_first	fgx2xk	5gm00n 8hy2ho mgoz41 wm1v4f
+ uduung	class	96-114	Formats	py:.:Formats			rwde7b
+ wm1v4f	function	169-172	Command.ok()	py:.:Command.ok	fgx2xk	5gm00n
+ wnybqn	class	58-71	PerSymbol	py:.:PerSymbol			7ohvam rwde7b
+ xgrozq	function	124-125	Paths.test_as_in_the_repository()	py:.:Paths.test_as_in_the_repository	f2v9zf	nx6lm9	cfvka9?
+ yf5e7l	function	51-55	Files.read()	py:.:Files.read	rwde7b	s0ch5b
+ yr8ixe	function	132-133	Paths.test_from_a_folder_in_the_repository()	py:.:Paths.test_from_a_folder_in_the_repository	f2v9zf	nx6lm9
+ zb52l7	function	189-196	Command.test_a_file_that_changed_since_is_out_of_date_and_another_is_not()	py:.:Command.test_a_file_that_changed_since_is_out_of_date_and_another_is_not	fgx2xk	8hy2ho qpvrbo wm1v4f
+ zzd2mr	function	206-212	Command.test_the_report_of_another_commit()	py:.:Command.test_the_report_of_another_commit	fgx2xk	4bsh6j 5gm00n 8hy2ho qpvrbo wm1v4f
+
 @tests/test_repos.py	python	vlnho6
  2p2h1z	function	70-72	RepoList.test_unknown_key()	py:.:RepoList.test_unknown_key	uzz9vf	1bon0p
  4y43xk	function	12-20	RepoList.setUp()	py:.:RepoList.setUp	uzz9vf	or43h3?
