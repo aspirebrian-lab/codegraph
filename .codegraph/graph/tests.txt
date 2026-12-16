@@ -286,6 +286,18 @@ group tests
  uglq1l	function	96-98	PythonAdapter.test_broken_file_is_skipped()	py:.:PythonAdapter.test_broken_file_is_skipped	aemyza
  ydonkm	function	71-72	PythonAdapter.tearDownClass()	py:.:PythonAdapter.tearDownClass	aemyza
 
+@tests/test_rank.py	python	6fy45f		am89f8
+ 5x6o1z	function	29-41	Brief.setUp()	py:.:Brief.setUp	wafs72	htpb9e r0d5jv	1kk2zo? wtjxyh?
+ 7wec5a	function	43-46	Brief.brief()	py:.:Brief.brief	wafs72	g7cbum
+ fgtdrk	function	59-60	Brief.test_files_without_symbols_are_found_by_their_text()	py:.:Brief.test_files_without_symbols_are_found_by_their_text	wafs72	7wec5a	1kk2zo?
+ i9crdc	function	21-25	Words.test_tests_are_known()	py:.:Words.test_tests_are_known	unn96w		3kehgp
+ l89f6b	function	48-53	Brief.test_finds_by_what_the_code_says()	py:.:Brief.test_finds_by_what_the_code_says	wafs72	7wec5a
+ tcyxay	function	55-57	Brief.test_a_name_in_the_ticket_comes_first()	py:.:Brief.test_a_name_in_the_ticket_comes_first	wafs72	7wec5a
+ unn96w	class	13-25	Words	py:.:Words
+ v62e7q	function	62-64	Brief.test_limit_and_nothing_found()	py:.:Brief.test_limit_and_nothing_found	wafs72	7wec5a
+ wafs72	class	28-64	Brief	py:.:Brief			am89f8
+ xhc1e2	function	14-19	Words.test_names_are_cut_and_forms_meet()	py:.:Words.test_names_are_cut_and_forms_meet	unn96w	74eft9 mn99pi
+
 @tests/test_repos.py	python	vlnho6
  2p2h1z	function	70-72	RepoList.test_unknown_key()	py:.:RepoList.test_unknown_key	uzz9vf	1bon0p
  4y43xk	function	12-20	RepoList.setUp()	py:.:RepoList.setUp	uzz9vf	or43h3?
