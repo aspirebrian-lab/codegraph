@@ -1,0 +1,10 @@
+codegraph graph 1
+group .agents
+
+@.agents/skills/codegraph-guide/SKILL.md	files	ddxbrv
+
+@.agents/skills/codegraph-open/SKILL.md	files	opug66
+
+@.agents/skills/codegraph-prime/SKILL.md	files	lmiy3l
+
+@.agents/skills/codegraph-setup/SKILL.md	files	yfv4r8

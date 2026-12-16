@@ -5,6 +5,8 @@ group (root)
 
 @.gitignore	files	cjglec
 
+@AGENTS.md	files	xa5ja1
+
 @CLAUDE.md	files	v9fl8o
 
 @LICENSE	files	ohdh1i
