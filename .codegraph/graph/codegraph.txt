@@ -458,43 +458,49 @@ group codegraph
  z065xm	function	58-60	read()	py:.:read		8946u9 fxmzyf		(graph, meta) from wherever the storage says, or (None, None).
 
 @codegraph/viewer.html	javascript	39b7xp	2mjbnh? 3fx6s1? 40cxvf? 4yxp9o? 7eci7q? 81j3yp? hllf67? i4vzqd? ih1rws? iu87t6? kgqzfh? pem26y? utx6c4? yok1uu?
- 1k9nk3	function	578-578	filters.sync()	js:.:filters.sync	2mjbnh
+ 0m8v7q	function	448-452	drawNames.cells()	js:.:drawNames.cells	txdkkv
+ 0tf7gb	function	454-454	drawNames.take()	js:.:drawNames.take	txdkkv	0m8v7q?
+ 12tp7k	function	453-453	drawNames.free()	js:.:drawNames.free	txdkkv	0m8v7q?
+ 1k9nk3	function	623-623	filters.sync()	js:.:filters.sync	2mjbnh
  1kvfga	function	181-181	packFixtures.free()	js:.:packFixtures.free	34gfuz
- 2mjbnh	function	558-596	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
- 34gfuz	function	163-190	packFixtures()	js:.:packFixtures		1kvfga?
- 3fx6s1	function	535-557	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? lglbmm? pem26y? yok1uu?
+ 2mjbnh	function	603-641	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
+ 34gfuz	function	163-190	packFixtures()	js:.:packFixtures
+ 3fx6s1	function	580-602	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? lglbmm? pem26y? yok1uu?
  3m9lr4	function	300-309	impactOf()	js:.:impactOf
  40cxvf	function	105-113	connect()	js:.:connect
- 4yxp9o	function	458-458	$()	js:.:$
- 576oqa	function	394-394	draw.hopColor()	js:.:draw.hopColor	pem26y
- 57p9tk	function	480-509	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? ih1rws? k9snim? pem26y?
- 7003sx	function	510-534	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
- 7eci7q	function	602-609	release()	js:.:release		81j3yp? lglbmm? pem26y? yok1uu?
- 81j3yp	function	597-601	select()	js:.:select		pem26y? yok1uu?
- 8s9ed1	function	441-444	line()	js:.:line		snx2dp? vsymqq?
- c4eeu0	function	488-488	detail.item()	js:.:detail.item	57p9tk	k9snim?
- c57ibl	function	467-479	peekOf()	js:.:peekOf		ih1rws? k9snim?
- dfok7u	function	375-375	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
+ 4yxp9o	function	503-503	$()	js:.:$
+ 576oqa	function	398-398	draw.hopColor()	js:.:draw.hopColor	pem26y
+ 57p9tk	function	525-554	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? ih1rws? k9snim? pem26y?
+ 685uhv	function	457-469	drawNames.place()	js:.:drawNames.place	txdkkv	0tf7gb? 7iy36k? snx2dp? vsymqq?
+ 7003sx	function	555-579	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
+ 7eci7q	function	647-654	release()	js:.:release		81j3yp? lglbmm? pem26y? yok1uu?
+ 7iy36k	function	441-441	nameOf()	js:.:nameOf
+ 81j3yp	function	642-646	select()	js:.:select		pem26y? yok1uu?
+ 8s9ed1	function	486-489	line()	js:.:line		snx2dp? vsymqq?
+ c4eeu0	function	533-533	detail.item()	js:.:detail.item	57p9tk	k9snim?
+ c57ibl	function	512-524	peekOf()	js:.:peekOf		ih1rws? k9snim?
+ dfok7u	function	379-379	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
  hllf67	function	333-339	fit()	js:.:fit		pem26y? z03zcc?
  i4vzqd	function	329-332	resize()	js:.:resize		pem26y?
  ih1rws	function	128-132	ranText()	js:.:ranText
- iu87t6	function	447-455	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
- k9snim	function	459-459	esc()	js:.:esc
+ iu87t6	function	492-500	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
+ k9snim	function	504-504	esc()	js:.:esc
  kgqzfh	function	191-191	radius()	js:.:radius
  lglbmm	function	290-297	lay()	js:.:lay		40cxvf? wqqvlc?
- pem26y	function	371-440	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
- pzh7rf	function	516-516	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
- r0hl0q	function	424-429	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
+ pem26y	function	375-437	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? txdkkv? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
+ pzh7rf	function	561-561	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
+ r0hl0q	function	428-433	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
  snx2dp	function	340-340	sx()	js:.:sx
+ txdkkv	function	443-485	drawNames()	js:.:drawNames		0tf7gb? 685uhv? dfok7u? z03zcc?
  u64bqu	function	312-326	overlay()	js:.:overlay
  utx6c4	function	153-157	fixtureFolder()	js:.:fixtureFolder
  vsymqq	function	340-340	sy()	js:.:sy
  wqqvlc	function	289-289	shownBranch()	js:.:shownBranch
  xm103f	function	192-246	layout()	js:.:layout		34gfuz?
- yok1uu	function	462-466	panel()	js:.:panel		57p9tk? 7003sx?
+ yok1uu	function	507-511	panel()	js:.:panel		57p9tk? 7003sx?
  z03zcc	function	298-298	visible()	js:.:visible
  z0o7xo	function	341-344	colorOf()	js:.:colorOf
- zqd63w	function	345-370	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
+ zqd63w	function	345-374	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
 
 @codegraph/workflow.py	python	zi9ixf
  1znlha	function	103-113	write()	py:.:write		jkunmc x1noif	hdd68y?
