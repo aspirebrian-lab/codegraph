@@ -49,4 +49,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: python bench/prime.py -v --min 3
+      - run: python bench/prime.py -v --min 35
