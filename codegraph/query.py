@@ -18,7 +18,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import branches as br
+from . import added, branches as br
 from .graph import Graph, cached
 
 COMMANDS = ("overview", "find", "node", "impact", "branch")
@@ -165,6 +165,25 @@ class Q:
               f"{len({self.g.nodes[i].file for i in hit})} files within {depth} hops")
         self._print_hops(by_hop)
 
+    def _print_added(self, b: dict) -> None:
+        new = added.by_branch(added.Names(self.g), self.repo, self.g.base, b)
+        symbols = [n for n in new["nodes"] if n["kind"] != "file"]
+        if not symbols:
+            return
+        name = {**{i: n.name for i, n in self.g.nodes.items()}, **{n["id"]: n["name"] for n in new["nodes"]}}
+        uses, users = defaultdict(list), defaultdict(list)
+        for src, dst, kind, _ in new["edges"]:
+            if kind != "contains":
+                uses[src].append(name[dst])
+                users[dst].append(name[src])
+        print(f"new symbols ({len(symbols)}), links by name:")
+        for n in symbols[:self.limit]:
+            links = [f"{word} {', '.join(sorted(set(found[n['id']]))[:5])}"
+                     for word, found in (("uses", uses), ("used by", users)) if found[n["id"]]]
+            print(f"  {n['file']}:{n['line']} {n['name']} [{n['kind']}]" + (" " + " · ".join(links) if links else ""))
+        if len(symbols) > self.limit:
+            print(f"  ... {len(symbols) - self.limit} more (--limit)")
+
     def branch(self, name: str, depth: int) -> None:
         options = br.branches(self.repo, self.g.base)
         pick = [b for b in options if b["name"] == name] or [b for b in options if name in b["name"]]
@@ -189,6 +208,7 @@ class Q:
                 changed.add("file:" + path)
             names = ", ".join(n.name for n in keep[:10]) or ("new file" if status == "added" else "outside symbols")
             print(f"  {path} [{status}, {len(lines)} base lines, +{added}]: {names}")
+        self._print_added(b)
         hit, by_hop = self._hops(changed, depth, branch=True)
         print(f"affected: {len(hit)} nodes in {len({self.g.nodes[i].file for i in hit})} files within {depth} hops")
         self._print_hops(by_hop)

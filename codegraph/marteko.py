@@ -68,6 +68,16 @@ def _declarations(text: str):
     return found
 
 
+def labelled(text: str):
+    """The declarations of a file as (keyword, name, label, first line, last line), lines 0-based.
+    A function after a class belongs to it: its label is `Class.function`."""
+    owner = None
+    for key, name, first, last in _declarations(text):
+        if key == "class":
+            owner = name
+        yield key, name, f"{owner}.{name}" if key == "function" and owner else name, first, last
+
+
 def find_server(repo: Path):
     explicit = os.environ.get("CODEGRAPH_MARTEKO")
     if explicit:
@@ -93,14 +103,8 @@ def build(graph: Graph, repo: Path, use_lsp: bool = True, log=print) -> None:
         text = p.read_text(encoding="utf-8", errors="replace")
         texts[p] = text
         fid = graph.file_node(rel, "marteko", app)
-        owner = None
         decls[p] = []
-        for key, name, first, last in _declarations(text):
-            label = name
-            if key == "class":
-                owner = name
-            elif key == "function" and owner:
-                label = f"{owner}.{name}"
+        for key, name, label, first, last in labelled(text):
             nid = f"mko:{rel}:{first + 1}"
             graph.add(Node(nid, label, KIND[key], "marteko", rel, first + 1, last + 1, group=app))
             graph.link(fid, nid, "contains")

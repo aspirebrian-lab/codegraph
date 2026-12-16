@@ -238,6 +238,22 @@ def declarations(code: str) -> list:
     return found
 
 
+def nested(code: str) -> list:
+    """The declarations in order of start, each with its dotted name (`qual`), its lines and the
+    declaration around it (`up`)."""
+    ends = [m.start() for m in re.finditer("\n", code)]
+    nodes = []
+    for name, kind, start, end, at in sorted(declarations(code), key=lambda d: (d[2], -d[3])):
+        parent = nodes[-1] if nodes else None
+        while parent and not (parent["start"] < start and end <= parent["end"]):
+            parent = parent["up"]
+        nodes.append({"name": name, "qual": (parent["qual"] + "." if parent else "") + name,
+                      "kind": "class" if kind == "class" else "function", "start": start, "end": end, "at": at,
+                      "line": bisect_left(ends, start) + 1, "last": bisect_left(ends, max(start, end - 1)) + 1,
+                      "up": parent})
+    return nodes
+
+
 def _depths(body: str) -> list:
     depth, out = 0, []
     for ch in body:
@@ -276,24 +292,16 @@ def build(graph: Graph, repo: Path, log=print) -> None:
         code, strings = scan(text)
         group = files_mod.group_of(rel)
         fid = graph.file_node(rel, lang, group)
-        decls = sorted(declarations(code), key=lambda d: (d[2], -d[3]))
         # Innermost enclosing declaration gives the dotted name and the `contains` parent.
-        ends = [m.start() for m in re.finditer("\n", code)]
-        nodes, starts, own = [], [], {}
-        for name, kind, start, end, at in decls:
-            parent = nodes[-1] if nodes else None
-            while parent and not (parent["start"] < start and end <= parent["end"]):
-                parent = parent["up"]
-            qual = (parent["qual"] + "." if parent else "") + name
-            nid = f"js:{rel}:{qual}"
-            line, last = bisect_left(ends, start) + 1, bisect_left(ends, max(start, end - 1)) + 1
-            graph.add(Node(nid, qual if kind == "class" else qual + "()", "class" if kind == "class" else "function",
-                           lang, rel, line, last, "", group))
-            graph.link(parent["id"] if parent else fid, nid, "contains")
-            nodes.append({"id": nid, "qual": qual, "start": start, "end": end, "at": at, "up": parent})
-            starts.append(start)
-            own.setdefault(name, set()).add(nid)
-            by_name.setdefault(name, set()).add(nid)
+        nodes, own = nested(code), {}
+        starts = [d["start"] for d in nodes]
+        for d in nodes:
+            nid = d["id"] = f"js:{rel}:{d['qual']}"
+            graph.add(Node(nid, d["qual"] if d["kind"] == "class" else d["qual"] + "()", d["kind"],
+                           lang, rel, d["line"], d["last"], "", group))
+            graph.link(d["up"]["id"] if d["up"] else fid, nid, "contains")
+            own.setdefault(d["name"], set()).add(nid)
+            by_name.setdefault(d["name"], set()).add(nid)
         parsed.append((fid, code, nodes, starts, own, strings))
 
     def owner(nodes, starts, fid, pos):

@@ -7,7 +7,7 @@
 <style>
   :root {
     --bg: #111214; --panel: #17181b; --line: #26282d; --text: #e6e6e6; --muted: #8b8f98;
-    --changed: #ff9f43; --hop1: #ff4fa3; --hop2: #c84aa0; --hop3: #8f4a8c; --focus: #ffffff;
+    --changed: #ff9f43; --new: #4ade80; --hop1: #ff4fa3; --hop2: #c84aa0; --hop3: #8f4a8c; --focus: #ffffff;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
@@ -93,13 +93,22 @@
 "use strict";
 const DATA = JSON.parse(document.getElementById("data").textContent);
 const N = DATA.nodes, E = DATA.edges, B = DATA.branches;
+// What a branch adds comes after the base: nodes and links that are only there while that
+// branch is shown (hovered or kept).
+const BASE = N.length, ownerOf = new Map();  // node -> the branch that adds it
+for (const b of B) for (const n of b.nodes) { ownerOf.set(N.length, b); N.push(n); }
 const index = new Map(N.map((n, i) => [n.id, i]));
 const out = N.map(() => []), inn = N.map(() => []);
-for (const [s, d, kind, res] of E) {
-  const a = index.get(s), b = index.get(d);
-  if (a === undefined || b === undefined) continue;
-  out[a].push([b, kind, res]); inn[b].push([a, kind, res]);
+function connect(edges) {
+  const made = [];
+  for (const [s, d, kind, res] of edges) {
+    const a = index.get(s), b = index.get(d);
+    if (a === undefined || b === undefined) continue;
+    out[a].push([b, kind, res]); inn[b].push([a, kind, res]); made.push([a, b]);
+  }
+  return made;
 }
+connect(E);
 const PALETTE = ["#6aa9ff","#57c785","#e6c84f","#b38bff","#4fc4c4","#ff7f6e","#9ccc65","#f0a35e","#7986cb","#e57399","#4db6ac","#c0ca33"];
 const groups = [...new Set(N.map(n => n.group || "(root)"))];
 const groupColor = new Map(groups.map((g, i) => [g, PALETTE[i % PALETTE.length]]));
@@ -109,10 +118,20 @@ let hideTests = false;
 const shownGroup = new Set(groups);
 
 // ---------- layout: files by force, symbols in a sunflower around their file ----------
-const files = N.map((n, i) => n.kind === "file" ? i : -1).filter(i => i >= 0);
+const files = N.map((n, i) => n.kind === "file" && i < BASE ? i : -1).filter(i => i >= 0);
 const fileOf = N.map(n => index.get("file:" + n.file));
+for (const b of B) {  // a new symbol stands at its file, also when the branch adds or renames that
+  const own = new Map(b.nodes.filter(n => n.kind === "file").map(n => [n.file, index.get(n.id)]));
+  const up = new Map(b.edges.filter(e => e[2] === "contains").map(e => [e[1], e[0]]));
+  for (const n of b.nodes) {
+    if (n.kind === "file") continue;
+    let top = n.id;
+    while (up.has(top)) top = up.get(top);
+    fileOf[index.get(n.id)] = own.get(n.file) ?? (index.has(top) ? fileOf[index.get(top)] ?? index.get(top) : undefined);
+  }
+}
 const members = new Map(files.map(f => [f, []]));
-N.forEach((n, i) => { if (n.kind !== "file" && fileOf[i] !== undefined) members.get(fileOf[i]).push(i); });
+N.forEach((n, i) => { if (i < BASE && n.kind !== "file" && fileOf[i] !== undefined) members.get(fileOf[i]).push(i); });
 const fx = new Float64Array(N.length), fy = new Float64Array(N.length);
 // Sample code for tests (fixtures, testdata): drawn inside a dashed folder box, so it is not
 // mistaken for the repository's own code. The box spans the folder up to that segment.
@@ -209,8 +228,40 @@ const radius = f => 6 + Math.sqrt(members.get(f).length) * 4.2;
       fx[m] = fx[f] + Math.cos(a) * r; fy[m] = fy[f] + Math.sin(a) * r;
     });
   });
-  N.forEach((n, i) => { if (n.kind !== "file" && fileOf[i] === undefined) { fx[i] = (Math.random() - .5) * 400; fy[i] = (Math.random() - .5) * 400; } });
+  N.forEach((n, i) => { if (i < BASE && n.kind !== "file" && fileOf[i] === undefined) { fx[i] = (Math.random() - .5) * 400; fy[i] = (Math.random() - .5) * 400; } });
 })();
+// New nodes take the free spots, so the base keeps its place: a symbol the next one around its
+// file, a new file the nearest room to what it is linked with, else to its group.
+for (const b of B) {
+  const mine = b.nodes.map(n => index.get(n.id)), count = new Map();
+  for (const i of mine) if (N[i].kind !== "file") count.set(fileOf[i], (count.get(fileOf[i]) || 0) + 1);
+  const taken = files.map(f => [fx[f], fy[f], radius(f)]);
+  for (const i of mine.filter(i => N[i].kind === "file")) {
+    const r = 6 + Math.sqrt(count.get(i) || 0) * 4.2, linked = [];
+    for (const [s, d, kind] of b.edges) {
+      if (kind === "contains") continue;
+      const u = index.get(s), v = index.get(d);
+      if (fileOf[u] === i && v < BASE) linked.push(v);
+      if (fileOf[v] === i && u < BASE) linked.push(u);
+    }
+    const near = linked.length ? linked : files.filter(f => N[f].group === N[i].group);
+    const cx = near.reduce((t, j) => t + fx[j], 0) / (near.length || 1), cy = near.reduce((t, j) => t + fy[j], 0) / (near.length || 1);
+    let x = cx, y = cy;
+    for (let n = 1; taken.some(([a, c, q]) => Math.hypot(a - x, c - y) < q + r + 8); n++) {
+      x = cx + Math.cos(n * 2.399963) * 6 * Math.sqrt(n); y = cy + Math.sin(n * 2.399963) * 6 * Math.sqrt(n);
+    }
+    fx[i] = x; fy[i] = y; taken.push([x, y, r]);
+  }
+  const placed = new Map();
+  for (const i of mine) {
+    const f = fileOf[i];
+    if (N[i].kind === "file" || f === undefined) continue;
+    const j = (f < BASE ? members.get(f).length : 0) + (placed.get(f) || 0);
+    placed.set(f, (placed.get(f) || 0) + 1);
+    const a = (j + 1) * 2.399963, r = 4.2 * Math.sqrt(j + 1);
+    fx[i] = fx[f] + Math.cos(a) * r; fy[i] = fy[f] + Math.sin(a) * r;
+  }
+}
 const size = N.map((n, i) => n.kind === "file" ? 3.2 : 1.1 + Math.min(3, Math.sqrt(inn[i].length) * 0.35));
 
 // ---------- state ----------
@@ -219,7 +270,18 @@ let hover = -1, picked = -1,  // picked: the pinned node, kept until another cli
 let match = null;
 const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
 let view = { x: 0, y: 0, k: 1 };
-const visible = i => shownLang.has(N[i].lang) && shownGroup.has(N[i].group || "(root)") && !(hideTests && /(^|\/)tests?(\/|\.rs$|_tests\.rs$)|_test\.|(^|\/)test_[^\/]*\.py$|\btests?\b/.test(N[i].file));
+// The branch on show; its links are added to the base's, those of the one before taken out.
+let laid = null, laidLinks = [];
+const shownBranch = () => branchHover || branchPicked;
+function lay() {
+  const b = shownBranch();
+  if (b === laid) return;
+  for (const [a, c] of laidLinks.reverse()) { out[a].pop(); inn[c].pop(); }
+  laid = b; laidLinks = b ? connect(b.edges) : [];
+  if (hover >= BASE && ownerOf.get(hover) !== b) hover = -1;
+  if (picked >= BASE && ownerOf.get(picked) !== branchPicked && !branchHover) picked = -1;
+}
+const visible = i => (i < BASE || ownerOf.get(i) === laid) && shownLang.has(N[i].lang) && shownGroup.has(N[i].group || "(root)") && !(hideTests && /(^|\/)tests?(\/|\.rs$|_tests\.rs$)|_test\.|(^|\/)test_[^\/]*\.py$|\btests?\b/.test(N[i].file));
 
 function impactOf(start, maxHops) {
   const seen = new Map(start.map(s => [s, 0])), q = [...start];
@@ -237,6 +299,7 @@ function overlay() {
   const o = {}, b = branchHover || branchPicked;
   if (b) {
     o.changed = new Set(b.changed.map(id => index.get(id)).filter(i => i !== undefined));
+    o.added = new Set(b.nodes.map(n => index.get(n.id)));
     o.hit = new Map(Object.entries(b.impact).map(([id, h]) => [index.get(id), h]).filter(([i]) => i !== undefined));
   }
   const f = picked >= 0 ? picked : b ? -1 : hover;
@@ -298,6 +361,12 @@ function draw() {
   if (o && o.changed) {
     for (const [i] of o.hit) for (const [j, kind] of out[i]) if (kind !== "contains" && (o.changed.has(j) || o.hit.has(j))) line(i, j, "rgba(255,79,163,.28)");
   }
+  if (o && o.added) {
+    for (const i of o.added) {
+      for (const [j, kind, res] of out[i]) if (kind !== "contains" && visible(i) && visible(j)) line(i, j, "rgba(74,222,128,.55)", res);
+      for (const [j, kind, res] of inn[i]) if (kind !== "contains" && !o.added.has(j) && visible(i) && visible(j)) line(j, i, "rgba(74,222,128,.55)", res);
+    }
+  }
   if (o && o.near) {
     for (const [j, kind, res] of out[o.focus]) if (kind !== "contains" && visible(j)) line(o.focus, j, "rgba(110,170,255,.55)", res);
     for (const [j, kind, res] of inn[o.focus]) if (kind !== "contains" && visible(j)) line(j, o.focus, "rgba(255,79,163,.55)", res);
@@ -312,12 +381,13 @@ function draw() {
     if (o) {
       alpha = 0.12;
       if (o.changed) {
-        if (o.changed.has(i)) { col = "#ff9f43"; alpha = 1; r += 1.5; }
+        if (o.added.has(i)) { col = "#4ade80"; alpha = 1; r += 1.5; }
+        else if (o.changed.has(i)) { col = "#ff9f43"; alpha = 1; r += 1.5; }
         else if (o.hit.has(i) && o.hit.get(i) <= depth) { col = hopColor(o.hit.get(i)); alpha = 1; r += 0.6; }
       }
       if (o.near && o.near.has(i)) {  // a pinned node keeps its branch colour; the ring marks it
         alpha = 1;
-        if (i === o.focus) { r += 2; if (!(o.changed && (o.changed.has(i) || o.hit.get(i) <= depth))) col = "#fff"; }
+        if (i === o.focus) { r += 2; if (!(o.changed && (o.added.has(i) || o.changed.has(i) || o.hit.get(i) <= depth))) col = "#fff"; }
       }
       if (i === o.peek) { alpha = 1; r += 1.5; }
     }
@@ -341,7 +411,7 @@ function draw() {
   ctx.font = "11px -apple-system, sans-serif"; ctx.fillStyle = "#cfd3da";
   for (let i = 0; i < N.length; i++) {
     if (!visible(i) || !onScreen(i)) continue;
-    const important = o && (o.focus === i || o.peek === i || (o.near && o.near.has(i) && view.k > 0.8) || (o.changed && o.changed.has(i)) || (o.hit && o.hit.get(i) === 1 && view.k > 1));
+    const important = o && (o.focus === i || o.peek === i || (o.near && o.near.has(i) && view.k > 0.8) || (o.changed && (o.changed.has(i) || o.added.has(i))) || (o.hit && o.hit.get(i) === 1 && view.k > 1));
     const show = important || (N[i].kind === "file" && view.k > 0.9) || (view.k > 3.2) || (match && match.has(i) && match.size < 40);
     if (show) ctx.fillText(N[i].kind === "file" ? N[i].file.split("/").slice(-2).join("/") : N[i].name, sx(i) + 5, sy(i) - 4);
   }
@@ -394,7 +464,7 @@ function detail(i, peek = -1) {
   const parent = (inn[i].find(x => x[1] === "contains" && N[x[0]].kind !== "file") || [-1])[0];
   const item = (j, h) => `<div class="item" data-i="${j}"><span>${esc(N[j].name)}</span><span class="h">${h}</span></div>`;
   const sorted = [...hit].sort((a, b) => a[1] - b[1]).slice(0, 200);
-  el.innerHTML = `<h2>${esc(n.name)}${i === picked ? ' <span class="muted" style="font-weight:400">· pinned (Esc to release)</span>' : ""}</h2>
+  el.innerHTML = `<h2>${esc(n.name)}${i >= BASE ? ` <span style="color:var(--new)">new</span>` : ""}${i === picked ? ' <span class="muted" style="font-weight:400">· pinned (Esc to release)</span>' : ""}</h2>
     <div class="row"><span class="k">kind</span><span class="v">${esc(n.kind)} · ${esc(n.lang)}</span></div>
     <div class="row"><span class="k">path</span><span class="v"><code>${esc(n.file)}${n.line ? ":" + n.line : ""}</code></span></div>
     ${parent >= 0 ? `<div class="row"><span class="k">inside</span><span class="v">${esc(N[parent].name)}</span></div>` : ""}
@@ -402,6 +472,7 @@ function detail(i, peek = -1) {
     <div class="row"><span class="k">connections</span><span class="v">${calls.length + users.length} · ${users.length} in · ${calls.length} out</span></div>
     ${n.doc ? `<div class="muted" style="margin-top:6px">${esc(n.doc)}</div>` : ""}
     ${peekOf(i, peek)}
+    ${i >= BASE ? `<div class="warn">Only on <b>${esc(ownerOf.get(i).name)}</b>. Its links are found by name.</div>` : ""}
     ${touching.length ? `<div class="warn">Touched by ${touching.map(b => `<b>${esc(b.name)}</b>` + (b.changed.includes(n.id) ? " (changed)" : ` (${b.impact[n.id]} hop${b.impact[n.id] > 1 ? "s" : ""})`)).join(", ")}</div>` : ""}
     <h2 style="margin-top:12px">What a change could affect</h2>
     <div class="depth">${[1, 2, 3].map(d => `<button data-d="${d}" class="${d === depth ? "on" : ""}">${d}</button>`).join("")}</div>
@@ -417,6 +488,7 @@ function branchPanel(b) {
   const ch = b.shown.map(id => index.get(id)).filter(i => i !== undefined);
   const hit = Object.entries(b.impact).map(([id, h]) => [index.get(id), h]).filter(([i, h]) => i !== undefined && h <= depth).sort((a, c) => a[1] - c[1]);
   const files = new Set(hit.map(([i]) => N[i].file));
+  const fresh = b.nodes.filter(n => n.kind !== "file").map(n => index.get(n.id));
   const item = (j, h) => `<div class="item" data-i="${j}"><span>${esc(N[j].name)}</span><span class="h">${h}</span></div>`;
   el.innerHTML = `<h2>${esc(b.name)}</h2>
     <div class="muted">${esc(b.subject)}</div>
@@ -427,6 +499,8 @@ function branchPanel(b) {
     <div class="warn"><b>${hit.length}</b> nodes in ${files.size} files could be affected within ${depth} hop${depth > 1 ? "s" : ""}.</div>
     <h2 style="margin-top:12px"><span class="dot" style="background:var(--changed)"></span>Changed (${ch.length})</h2>
     <div class="list">${ch.map(j => item(j, N[j].file.split("/").pop())).join("") || '<div class="muted">Only new code or files outside the graph.</div>'}</div>
+    ${fresh.length ? `<h2 style="margin-top:12px"><span class="dot" style="background:var(--new)"></span>New (${fresh.length})</h2>
+    <div class="list">${fresh.map(j => item(j, N[j].file.split("/").pop())).join("")}</div>` : ""}
     <h2 style="margin-top:12px"><span class="dot" style="background:var(--hop1)"></span>Affected</h2>
     <div class="list">${hit.slice(0, 300).map(([j, h]) => item(j, h + " hop" + (h > 1 ? "s" : ""))).join("")}</div>
     <h2 style="margin-top:12px">Files</h2>
@@ -441,14 +515,17 @@ function branches() {
       <div class="name">${esc(b.name)}</div><div class="muted">${esc(b.subject)}</div>
       <div class="nums"><span><span class="dot" style="background:var(--changed)"></span>${b.shown.length} changed</span>
       <span><span class="dot" style="background:var(--hop1)"></span>${Object.keys(b.impact).length} affected</span>
+      ${b.nodes.some(n => n.kind !== "file") ? `<span><span class="dot" style="background:var(--new)"></span>${b.nodes.filter(n => n.kind !== "file").length} new</span>` : ""}
       ${b.new ? `<span class="muted">${b.new} new file${b.new > 1 ? "s" : ""}</span>` : ""}
       <span class="muted">${b.ahead} commit${b.ahead > 1 ? "s" : ""}</span></div></div>`).join("");
   el.querySelectorAll(".branch").forEach(x => {
     const b = B[+x.dataset.k];
-    x.onmouseenter = () => { branchHover = b; branchPanel(b); draw(); };
-    x.onmouseleave = () => { branchHover = null; panel(); draw(); };
+    x.onmouseenter = () => { branchHover = b; lay(); branchPanel(b); draw(); };
+    x.onmouseleave = () => { branchHover = null; lay(); panel(); draw(); };
     x.onclick = () => {
       branchPicked = branchPicked === b ? null : b;
+      if (picked >= BASE && ownerOf.get(picked) !== branchPicked) picked = -1;  // its node goes
+      lay();
       el.querySelectorAll(".branch").forEach(y => y.classList.toggle("on", branchPicked === B[+y.dataset.k]));
       draw();
     };
@@ -461,12 +538,12 @@ function filters() {
     const l = b.dataset.l; shownLang.has(l) ? shownLang.delete(l) : shownLang.add(l); b.classList.toggle("on"); draw();
   });
   $("tests").onclick = e => { hideTests = !hideTests; e.target.classList.toggle("on"); draw(); };
-  const count = new Map(); N.forEach(n => { const g = n.group || "(root)"; count.set(g, (count.get(g) || 0) + 1); });
-  const order = [...groups].sort((a, b) => count.get(b) - count.get(a));
+  const count = new Map(); N.slice(0, BASE).forEach(n => { const g = n.group || "(root)"; count.set(g, (count.get(g) || 0) + 1); });
+  const order = [...groups].sort((a, b) => (count.get(b) || 0) - (count.get(a) || 0));
   $("legend").innerHTML = '<input id="gsearch" placeholder="Filter groups" autocomplete="off">' +
     '<span class="chip" id="gall" title="Show all groups">all</span>' +
-    order.map(g => `<span class="chip" data-g="${esc(g)}" title="Click: show or hide · Alt-click: only this one · ${count.get(g)} nodes"><span class="dot" style="background:${groupColor.get(g)}"></span>${esc(g)}</span>`).join("") +
-    '<span class="legend-note">' + (fixtureFolders.length ? '<span><span class="box"></span>test fixtures</span>' : '') + '<span><span class="dot" style="background:var(--changed)"></span>changed</span><span><span class="dot" style="background:var(--hop1)"></span>affected</span></span>';
+    order.map(g => `<span class="chip" data-g="${esc(g)}" title="Click: show or hide · Alt-click: only this one · ${count.get(g) || 0} nodes"><span class="dot" style="background:${groupColor.get(g)}"></span>${esc(g)}</span>`).join("") +
+    '<span class="legend-note">' + (fixtureFolders.length ? '<span><span class="box"></span>test fixtures</span>' : '') + '<span><span class="dot" style="background:var(--changed)"></span>changed</span><span><span class="dot" style="background:var(--new)"></span>new</span><span><span class="dot" style="background:var(--hop1)"></span>affected</span></span>';
   const chips = [...document.querySelectorAll("#legend [data-g]")];
   const sync = () => chips.forEach(c => c.classList.toggle("off", !shownGroup.has(c.dataset.g)));
   chips.forEach(c => c.onclick = e => {
@@ -496,6 +573,7 @@ function release() {  // Escape or a click on empty canvas: first the pinned nod
   if (picked >= 0) return select(-1);
   if (!branchPicked) return;
   branchPicked = null;
+  lay();
   document.querySelectorAll(".branch").forEach(y => y.classList.remove("on"));
   panel(); draw();
 }
@@ -538,7 +616,7 @@ canvas.addEventListener("wheel", e => {
 }, { passive: false });
 $("search").addEventListener("input", e => {
   const q = e.target.value.trim().toLowerCase();
-  match = q ? new Set(N.map((n, i) => (n.name.toLowerCase().includes(q) || n.file.toLowerCase().includes(q)) ? i : -1).filter(i => i >= 0)) : null;
+  match = q ? new Set(N.map((n, i) => (i < BASE || ownerOf.get(i) === laid) && (n.name.toLowerCase().includes(q) || n.file.toLowerCase().includes(q)) ? i : -1).filter(i => i >= 0)) : null;
   draw();
 });
 $("search").addEventListener("keydown", e => { if (e.key === "Enter" && match && match.size) select([...match][0], true); });
@@ -550,7 +628,7 @@ addEventListener("resize", resize);
 $("repo").textContent = DATA.repo;
 $("home").hidden = !location.pathname.startsWith("/r/");  // served by the start page
 $("meta").textContent = `base ${DATA.base} @ ${DATA.commit.slice(0, 7)} · built ${DATA.built} · ${langs.join(", ")}`;
-$("sNodes").textContent = N.length.toLocaleString();
+$("sNodes").textContent = BASE.toLocaleString();
 $("sEdges").textContent = E.filter(e => e[2] !== "contains").length.toLocaleString();
 $("sBranches").textContent = B.length;
 branches(); filters(); resize(); fit();
