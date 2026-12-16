@@ -102,7 +102,8 @@ With the `CLAUDE.md` block in place, Claude uses the graph by itself. What that 
 |---|---|---|
 | Start a ticket | Claude gets the context from the graph: the code the ticket is about and the branches that touch it, before reading files | `/codegraph:prime ABC-123` |
 | Before a change | Claude checks what could break | ask: *"what does changing `connect` affect?"* (`codegraph impact connect`) |
-| After the PR | Claude runs `codegraph export --base HEAD` and commits `.codegraph/` into the PR (storage **repo**) | |
+| Read the code | Claude reads the functions it chose, in one call, not whole files | `codegraph node connect Server.start --body` |
+| After the PR | With the GitHub Action: nothing, it updates `.codegraph/` after the merge. Without it (storage **repo**): Claude runs `codegraph export --base HEAD` and commits `.codegraph/` into the PR | |
 | Review | Claude reads what a branch changes and affects | `codegraph branch feat/login` |
 
 You can ask in plain words too: *"where is the login handled?"*, *"who calls `Server.start`?"*.
@@ -179,7 +180,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `codegraph --open` / `codegraph <repo> --open` | the web app (start page / one graph) |
 | `codegraph overview` | what this repository is: parts, languages, branches |
 | `codegraph find <name>` | where something is defined |
-| `codegraph node <name> [--body]` | what it is, who uses it, what it uses |
+| `codegraph node <name> ... [--body]` | what it is, who uses it, what it uses; several names with `--body`: only their code |
 | `codegraph impact <name>` | what could break if it changes |
 | `codegraph branch <name>` | what a branch changes, adds and affects |
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |

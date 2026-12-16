@@ -18,7 +18,7 @@ from pathlib import Path
 from . import branches as br
 from . import rank, repos
 from .graph import Graph, cached
-from .query import Q
+from .query import Q, handle
 
 STOP = set("""a an the and or of to in on for with without by from at as is are be been it its this that
 these those when then than but not no yes so if do does did done can could should would will must may
@@ -135,7 +135,10 @@ def main(argv=None) -> None:
         if overlap:
             touching.append(f"{b['name']} (+{b['ahead']}): {', '.join(overlap[:4])}")
     print("\n## open branches touching this code: " + ("; ".join(touching) if touching else "none"))
-    print("next: `codegraph node <name> --body` for code, `codegraph impact <name>` before changing it")
+    best = " ".join(handle(n) for n in picked if n.kind != "file" and not n.file.count(" "))
+    first = " ".join(best.split()[:DETAIL]) or "<name or path:line> ..."
+    print("next: choose from the list what the ticket really needs and read only that code, in one call, e.g. "
+          f"`codegraph node {first} --body`; `codegraph impact <name>` before changing it")
 
 
 if __name__ == "__main__":

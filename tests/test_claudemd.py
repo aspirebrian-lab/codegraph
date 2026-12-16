@@ -20,12 +20,14 @@ def run_cli(*argv):
 
 class Block(unittest.TestCase):
     def test_repo_auto(self):
-        b = block("repo", "auto", "app", "ASP")
+        self.assertIn("leave `.codegraph/` out of the PR", block("repo", "auto", "app", "ASP"))
+        b = block("repo", "auto", "app", "ASP", workflow=False)
         self.assertTrue(b.startswith(START) and b.endswith(END))
         self.assertLessEqual(len(b.splitlines()), 15)
         self.assertIn("codegraph export --base HEAD", b)
         self.assertIn("/codegraph:prime ASP-123", b)
         self.assertNotIn("codegraph refresh", b)
+        self.assertIn("... --body", b)
 
     def test_local_manual(self):
         b = block("local", "manual", "app")

@@ -200,7 +200,7 @@ class Workflow(SetupCase):
         r = self.json("--workflow", "yes", "--claude-md", "yes")
         self.assertTrue((self.repo / ".github" / "workflows" / "codegraph.yml").exists())
         self.assertIn("wrote .github/workflows/codegraph.yml", r["actions"])
-        self.assertIn("the GitHub workflow writes it clean", (self.repo / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertIn("the GitHub workflow writes it after the merge", (self.repo / "CLAUDE.md").read_text(encoding="utf-8"))
         self.assertTrue(any("codegraph.yml" in line for line in r["commit"]), r["commit"])
         self.assertIn("all set", self.setup("--claude-md", "yes"))  # on stays on, nothing asked
         r = self.json("--workflow", "no", "--claude-md", "yes")

@@ -1,3 +1,3 @@
 """codegraph: a local code graph with the unmerged branches of a repository as incoming work."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

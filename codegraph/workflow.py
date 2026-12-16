@@ -68,9 +68,9 @@ def text(repo: Path, base: str = "main") -> str:
         run: |
           git add .codegraph
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git -c user.name="github-actions[bot]" \\
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \\
-              commit -m "Update .codegraph [skip ci]"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update .codegraph [skip ci]"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME\"""")
     return f"""# Keeps .codegraph/ (the code graph, see `codegraph export`) current: after every push to
