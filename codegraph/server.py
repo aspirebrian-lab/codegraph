@@ -5,6 +5,7 @@
     /api/repos           the cards as JSON
     POST /api/index/<n>  index a repository in the background
     /api/job/<name>      its progress
+    /api/tokens[/<name>] the Tokens card: of everything together, or of one repository
 
 While it runs, a watcher keeps the incoming work live (see Watcher).
 
@@ -23,7 +24,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 from . import __main__ as cli
-from . import live, repos, storage
+from . import live, repos, storage, tokens
 
 HERE = Path(__file__).parent
 
@@ -172,6 +173,11 @@ def make_handler(state: dict):
                                    for n, p in self._repos().items()])
             if path.startswith("/api/job/"):
                 return self._json(state["jobs"].get(unquote(path[9:])) or {"state": "none"})
+            if path == "/api/tokens":
+                return self._json(tokens.card())
+            if path.startswith("/api/tokens/"):
+                where = self._repos().get(unquote(path[12:]))
+                return self._json(tokens.card(where) if where else {"error": "no such repository"}, 200 if where else 404)
             if path.startswith("/r/"):
                 name = unquote(path[3:].split("/", 1)[0])
                 where = self._repos().get(name)

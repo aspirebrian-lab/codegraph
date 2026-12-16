@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, export, files, indexers, javascript, live, loads, marteko, python, query, report, repos, rust, storage
+from . import branches, export, files, indexers, javascript, live, loads, marteko, python, query, report, repos, rust, storage, tokens
 from .graph import READS, Graph, cached
 
 HERE = Path(__file__).parent
@@ -180,6 +180,7 @@ def locate(repo_arg: str, base_arg=None):
     commit = git(repo, "rev-parse", base)
     cache = cache_of(repo)
     cache.mkdir(parents=True, exist_ok=True)
+    tokens.about(repo)
     return repo, cache, base, commit
 
 
@@ -244,6 +245,7 @@ codegraph overview | find | node | impact | branch | tests ...   compact answers
 codegraph coverage <report> [--commit C]   keep an lcov or Cobertura report; `codegraph node` then shows which lines never ran
 codegraph coverage --branch B              what a branch changes or adds, least covered first
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
+codegraph tokens [repo] [--reset | --off | --on]         the tokens codegraph gave Claude, and an estimate of what it saved
 codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--workflow yes|no] [--key ABC] [--yes] [--json]   guide a repository in
 codegraph doctor                         check every repository in the list
 codegraph claude-md [repo] [--storage S] [--scan M] [--write]   the rules block for CLAUDE.md (diff; --write saves)
@@ -260,6 +262,11 @@ def main() -> None:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+    with tokens.counting(sys.argv[1:]):
+        command()
+
+
+def command() -> None:
     if len(sys.argv) > 1 and sys.argv[1] in query.COMMANDS:
         query.run(sys.argv[1:], locate)
         return
@@ -286,6 +293,9 @@ def main() -> None:
     if len(sys.argv) > 1 and sys.argv[1] == "prime":
         from . import prime
         prime.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "tokens":
+        tokens.main(sys.argv[2:])
         return
     p = argparse.ArgumentParser(prog="codegraph", usage=USAGE)
     p.add_argument("repo", nargs="?", help="path or registered name (default: this folder; "

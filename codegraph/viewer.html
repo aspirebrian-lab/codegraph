@@ -61,6 +61,11 @@
   .peek { border: 1px dashed #4b4f58; border-radius: 6px; padding: 8px; margin-top: 10px; }
   .depth { display: inline-flex; gap: 4px; } .depth button { padding: 2px 8px; }
   .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tokens table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .tokens th, .tokens td { text-align: right; padding: 3px 0 3px 14px; font-weight: 400; }
+  .tokens th { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .tokens td:first-child { text-align: left; padding-left: 0; } .tokens .below { color: var(--changed); }
+  .tokens { font-size: 12px; } .tokens table { width: 100%; margin-bottom: 8px; } .tokens th, .tokens td { padding-left: 8px; }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 </style>
 </head>
@@ -89,6 +94,7 @@
     </div>
     <div class="card" id="detail"><h2>Details</h2><div class="muted">Hover a node, or click one to keep it.</div></div>
     <div class="card"><h2>Show</h2><div class="filters" id="filters"></div></div>
+    <div class="card tokens" id="tokens" hidden></div>
   </aside>
 </div>
 <script id="data" type="application/json">__DATA__</script>
@@ -708,11 +714,27 @@ $("sEdges").textContent = E.filter(e => e[2] !== "contains").length.toLocaleStri
 $("sBranches").textContent = B.length;
 branches(); filters(); resize(); fit();
 
-// Served by the start page: say when newer incoming work is there, without reloading under the user.
+function tokensCard(t) {
+  const n = v => `<td class="${v < 0 ? "below" : ""}">${v.toLocaleString("en-US")}</td>`;
+  return "<h2>Tokens</h2>" + (t.rows
+    ? `<table><tr><th></th>${t.periods.map(p => `<th>${esc(p)}</th>`).join("")}</tr>`
+      + t.rows.map(r => `<tr title="${esc(r.about)}"><td>${esc(r.label)}</td>${r.numbers.map(n).join("")}</tr>`).join("")
+      + `</table><div class="muted">${esc(t.note)}</div>`
+    : `<div class="muted">Nothing counted yet. The numbers start when Claude uses codegraph.</div>`)
+    + (t.on ? "" : `<div class="muted">Counting is off: <code>codegraph tokens --on</code></div>`);
+}
+
+// Served by the start page: show the tokens, and say when newer incoming work is there, without reloading under the user.
 if (location.pathname.startsWith("/r/")) {
   const me = decodeURIComponent(location.pathname.split("/")[2]);
+  const tokens = async () => {
+    $("tokens").innerHTML = tokensCard(await (await fetch(`/api/tokens/${encodeURIComponent(me)}`)).json());
+    $("tokens").hidden = false;
+  };
+  tokens().catch(() => {});
   setInterval(async () => {
     try {
+      await tokens();
       const card = (await (await fetch("/api/repos")).json()).find(c => c.name === me);
       const s = card && card.summary;
       if (s && s.updated && DATA.updated && s.updated !== DATA.updated && !$("fresh")) {

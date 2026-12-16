@@ -52,7 +52,15 @@ def moved(root) -> str:
     old = head != summary["commit"] or not cached(cache, summary["commit"]).exists()
     if old and scans(root):
         return "base"
-    return "branches" if cli.refs_of(root) != summary.get("refs") else ""
+    return "branches" if cli.refs_of(root) != summary.get("refs") or _old_page(cache) else ""
+
+
+def _old_page(cache: Path) -> bool:
+    """The page was written before this codegraph was installed: it misses what is new in it."""
+    try:
+        return (cache / "index.html").stat().st_mtime < Path(__file__).with_name("viewer.html").stat().st_mtime
+    except OSError:
+        return False
 
 
 def _busy(root) -> bool:
