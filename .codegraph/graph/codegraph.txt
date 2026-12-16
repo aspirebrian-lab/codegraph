@@ -77,11 +77,11 @@ group codegraph
  m4xckz	function	96-101	shown()	py:.:shown				The changed nodes to count and list: symbols, and files where no symbol changed
 
 @codegraph/claudemd.py	python	bq323k
- i3hgix	function	59-74	apply()	py:.:apply				Replaces the old block between the markers, or adds the block at the end (blank line
- ki306u	function	100-129	main()	py:.:main		6ie2n7 d3fyjc nyy51j qyq5n2 xnmnm1	hdd68y? v9fl8o?	codegraph claude-md [repo|name] [--storage repo|local] [--scan auto|manual] [--write]
- nyy51j	function	22-56	block()	py:.:block				The rules, START..END included, with the commands of this storage and scan mode.
- qyq5n2	function	77-89	plan()	py:.:plan		i3hgix		(unified diff, new full text) for `path`; the diff is empty when nothing changes.
- xnmnm1	function	92-97	_entry()	py:.:_entry		mi5uie uf1ott		(repo root, name, raw repos.json entry or {}) for a path or a registered name.
+ i3hgix	function	57-72	apply()	py:.:apply				Replaces the old block between the markers, or adds the block at the end (blank line
+ ki306u	function	98-127	main()	py:.:main		6ie2n7 d3fyjc nyy51j qyq5n2 xnmnm1	hdd68y? v9fl8o?	codegraph claude-md [repo|name] [--storage repo|local] [--scan auto|manual] [--write]
+ nyy51j	function	23-54	block()	py:.:block				The rules, START..END included, with the commands of this storage and scan mode.
+ qyq5n2	function	75-87	plan()	py:.:plan		i3hgix		(unified diff, new full text) for `path`; the diff is empty when nothing changes.
+ xnmnm1	function	90-95	_entry()	py:.:_entry		mi5uie uf1ott		(repo root, name, raw repos.json entry or {}) for a path or a registered name.
 
 @codegraph/covering.py	python	sc0nuo		4gvfhx l1w215 w0g4dg?
  1wxhwu	function	526-536	Tests._around()	py:.:Tests._around	vl7gum	kz1xn1 qxkvz5 siseku u6pn55		The `mod` or `namespace` names around a symbol, outermost first.
@@ -317,7 +317,7 @@ group codegraph
  5ygpg6	function	170-176	Q._hops()	py:.:Q._hops	om050o	5w05fs
  8jq5he	function	313-338	Q.coverage_of_branch()	py:.:Q.coverage_of_branch	om050o	87t2cr gufwr0? n39aab s40w18 vl7gum xkinev y95zvv	05do45	What a branch changes or adds, outside the tests, with the lines that never ran.
  9sxszj	function	35-42	Q.__init__()	py:.:Q.__init__	om050o		l1w215
- epveic	function	159-168	Q.bodies()	py:.:Q.bodies	om050o	0p5mj6 mg9lt1		Only the code of several symbols: what to read before a change, without whole files.
+ epveic	function	159-168	Q.bodies()	py:.:Q.bodies	om050o	0p5mj6 mg9lt1		Only the code of several symbols: in one answer.
  h8fydy	function	186-193	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
  hsanyg	function	120-140	Q.node()	py:.:Q.node	om050o	0p5mj6 gufwr0? k9qs4k mg9lt1 xgxwox
  k9qs4k	function	85-90	Q.listing()	py:.:Q.listing	om050o

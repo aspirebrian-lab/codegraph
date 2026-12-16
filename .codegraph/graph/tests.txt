@@ -123,30 +123,30 @@ group tests
  zirjrn	function	67-72	Bench.run_main()	py:.:Bench.run_main	3ex37t	7j9jp9	eym3ba?
 
 @tests/test_claudemd.py	python	oh0owy	i3hgix nyy51j qyq5n2
- 0spc3a	function	85-89	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j	v9fl8o?
- 1jy9p3	function	126-131	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
- 2ae2ph	function	91-95	Plan.test_missing_file()	py:.:Plan.test_missing_file	k129d9	qyq5n2
- 4auu4q	function	58-60	Apply.test_no_trailing_newline_and_empty()	py:.:Apply.test_no_trailing_newline_and_empty	c8lnpk	i3hgix
- 4dowva	function	40-42	Block.test_manual_line_only_for_manual()	py:.:Block.test_manual_line_only_for_manual	onnuve	nyy51j
- 5o4aoj	function	140-147	Cli.test_entry_fields_win()	py:.:Cli.test_entry_fields_win	y9ufyv	mi67dj qbyeah
- 5smhxd	function	32-38	Block.test_local_manual()	py:.:Block.test_local_manual	onnuve	nyy51j
- 80vcz0	function	62-67	Apply.test_replace_in_place_keeps_rest()	py:.:Apply.test_replace_in_place_keeps_rest	c8lnpk	i3hgix
- bww2fx	function	120-124	Cli.test_prints_diff_and_writes_nothing()	py:.:Cli.test_prints_diff_and_writes_nothing	y9ufyv	mi67dj
- c82ijy	function	50-52	Apply.setUp()	py:.:Apply.setUp	c8lnpk	nyy51j
- c8lnpk	class	49-81	Apply	py:.:Apply
- etp6sh	function	133-138	Cli.test_defaults()	py:.:Cli.test_defaults	y9ufyv	mi67dj
- gmfp5s	function	54-56	Apply.test_appended_with_blank_line()	py:.:Apply.test_appended_with_blank_line	c8lnpk	i3hgix
- k129d9	class	84-104	Plan	py:.:Plan
+ 0spc3a	function	86-90	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j	v9fl8o?
+ 1jy9p3	function	127-132	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
+ 2ae2ph	function	92-96	Plan.test_missing_file()	py:.:Plan.test_missing_file	k129d9	qyq5n2
+ 4auu4q	function	59-61	Apply.test_no_trailing_newline_and_empty()	py:.:Apply.test_no_trailing_newline_and_empty	c8lnpk	i3hgix
+ 4dowva	function	41-43	Block.test_manual_line_only_for_manual()	py:.:Block.test_manual_line_only_for_manual	onnuve	nyy51j
+ 5o4aoj	function	141-148	Cli.test_entry_fields_win()	py:.:Cli.test_entry_fields_win	y9ufyv	mi67dj qbyeah
+ 5smhxd	function	33-39	Block.test_local_manual()	py:.:Block.test_local_manual	onnuve	nyy51j
+ 80vcz0	function	63-68	Apply.test_replace_in_place_keeps_rest()	py:.:Apply.test_replace_in_place_keeps_rest	c8lnpk	i3hgix
+ bww2fx	function	121-125	Cli.test_prints_diff_and_writes_nothing()	py:.:Cli.test_prints_diff_and_writes_nothing	y9ufyv	mi67dj
+ c82ijy	function	51-53	Apply.setUp()	py:.:Apply.setUp	c8lnpk	nyy51j
+ c8lnpk	class	50-82	Apply	py:.:Apply
+ etp6sh	function	134-139	Cli.test_defaults()	py:.:Cli.test_defaults	y9ufyv	mi67dj
+ gmfp5s	function	55-57	Apply.test_appended_with_blank_line()	py:.:Apply.test_appended_with_blank_line	c8lnpk	i3hgix
+ k129d9	class	85-105	Plan	py:.:Plan
  mi67dj	function	14-18	run_cli()	py:.:run_cli		ki306u
- onnuve	class	21-46	Block	py:.:Block
- pfrl2n	function	97-99	Plan.test_no_change_gives_empty_diff()	py:.:Plan.test_no_change_gives_empty_diff	k129d9	i3hgix qyq5n2
- pzkyso	function	44-46	Block.test_bad_values()	py:.:Block.test_bad_values	onnuve	nyy51j
- vczdij	function	22-30	Block.test_repo_auto()	py:.:Block.test_repo_auto	onnuve	nyy51j
- vh1pwr	function	108-118	Cli.setUp()	py:.:Cli.setUp	y9ufyv		v9fl8o?
- vxttoa	function	69-72	Apply.test_idempotent()	py:.:Apply.test_idempotent	c8lnpk	i3hgix
- y1t5wj	function	74-81	Apply.test_crlf_kept()	py:.:Apply.test_crlf_kept	c8lnpk	i3hgix
- y9ufyv	class	107-147	Cli	py:.:Cli
- zma3ce	function	101-104	Plan.test_crlf_file_stays_crlf()	py:.:Plan.test_crlf_file_stays_crlf	k129d9	qyq5n2
+ onnuve	class	21-47	Block	py:.:Block
+ pfrl2n	function	98-100	Plan.test_no_change_gives_empty_diff()	py:.:Plan.test_no_change_gives_empty_diff	k129d9	i3hgix qyq5n2
+ pzkyso	function	45-47	Block.test_bad_values()	py:.:Block.test_bad_values	onnuve	nyy51j
+ vczdij	function	22-31	Block.test_repo_auto()	py:.:Block.test_repo_auto	onnuve	nyy51j
+ vh1pwr	function	109-119	Cli.setUp()	py:.:Cli.setUp	y9ufyv		v9fl8o?
+ vxttoa	function	70-73	Apply.test_idempotent()	py:.:Apply.test_idempotent	c8lnpk	i3hgix
+ y1t5wj	function	75-82	Apply.test_crlf_kept()	py:.:Apply.test_crlf_kept	c8lnpk	i3hgix
+ y9ufyv	class	108-148	Cli	py:.:Cli
+ zma3ce	function	102-105	Plan.test_crlf_file_stays_crlf()	py:.:Plan.test_crlf_file_stays_crlf	k129d9	qyq5n2
 
 @tests/test_cli.py	python	r3llqa
  1xfqbd	function	94-107	Cli.test_registered_name()	py:.:Cli.test_registered_name	kwunqh	b6jafq
@@ -372,7 +372,7 @@ group tests
  5r6c5d	function	72-75	Several.ask()	py:.:Several.ask	fnjn8k	0ix2wq	3t1mka
  b0jevl	function	83-86	Several.test_one_wrong_name_does_not_hide_the_rest()	py:.:Several.test_one_wrong_name_does_not_hide_the_rest	fnjn8k	5r6c5d
  fgtdrk	function	61-62	Brief.test_files_without_symbols_are_found_by_their_text()	py:.:Brief.test_files_without_symbols_are_found_by_their_text	wafs72	o5a1rc	1kk2zo?
- fnjn8k	class	69-103	Several	py:.:Several			q253lg	The code of the picked functions in one call, instead of whole files.
+ fnjn8k	class	69-103	Several	py:.:Several			q253lg	The code of the picked functions in one call.
  i9crdc	function	21-25	Words.test_tests_are_known()	py:.:Words.test_tests_are_known	unn96w		3kehgp
  is36yo	function	102-103	Several.test_prime_gives_the_command_to_read_on()	py:.:Several.test_prime_gives_the_command_to_read_on	fnjn8k	o5a1rc
  isszvz	function	77-81	Several.test_bodies_of_several_symbols_at_once()	py:.:Several.test_bodies_of_several_symbols_at_once	fnjn8k	5r6c5d
