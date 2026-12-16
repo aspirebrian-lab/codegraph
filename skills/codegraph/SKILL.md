@@ -23,10 +23,13 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 | What breaks if X changes | `codegraph impact <name> [--depth 2]` | grouped per file |
 | What a branch changes, adds and affects | `codegraph branch <name or fragment>` | per file + hops |
 | Which tests to run for X, or for a branch | `codegraph tests <name> [--depth 3]`, `codegraph tests --branch <name> [--depth 3]` | 1 line per test + the command |
+| Which lines of X never ran | `codegraph coverage <report>` once (lcov or Cobertura XML), then `codegraph node <name>` | 1 line extra |
+| What a branch leaves uncovered | `codegraph coverage [<report>] --branch <name>` | 1 line per symbol, least covered first |
 
 Rules that keep tokens low:
 - Start with `find` or `node`, not with reading whole files. Read code with `--body`, several symbols in one call, instead of `cat`, `sed` or Read on a file. Open a file only for what the graph does not hold (markup, styles, config, uncommitted code) or to edit it, and then only those lines.
 - `tests` follows every link, so a central function is reached by most tests: `--depth 3` keeps the nearest. It says which tests *lead to* a symbol, not which lines ran, and it cannot see a test that starts the program as another process. `[by name]` is a link that can be wrong. "No test reaches X" means that the graph knows no link. Code reached through a registry, `getattr` or HTTP has none; a function that is only passed on by its bare name (`key=rank`), not called, can miss one on a branch (not in Python). The command of `--branch` is for a checkout of that branch.
+- `coverage` reads a report that the test tool wrote; it runs no tests. It is of the files as they are now, or of `--commit <commit>`; for `--branch`, use a report made on that branch. "no coverage data" is not 0%: the report does not have that symbol. "out of date" means that its file in the graph is not the measured one: make a new report. In Python the `def` line runs on import, so a function that no test calls is often a little above 0%: look at the lines that never ran.
 - An ambiguous name returns `path:line` handles: pass one back as the target.
 - Through the ticket flow: (1) once the goal is clear, ask the graph (`/codegraph:prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, the status file: storage repo with the GitHub workflow (`.github/workflows/codegraph.yml`): leave `.codegraph/` out of the PR, the workflow writes it after the merge; storage repo without it: `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local: `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
 - `codegraph claude-md [--write]` puts these rules in the repo's CLAUDE.md.
@@ -41,7 +44,7 @@ codegraph [repo] [--base main] [--depth 3] [--refresh] [--no-lsp] [--open]
 
 - Builds or reuses the graph, prints the path of a self-contained `index.html` (in `~/.cache/codegraph/<repo>-<hash>/`). Progress on stderr.
 - `/codegraph:open` starts it for the user. `codegraph --open` (no repo) serves the **start page** on `127.0.0.1` only: one card per registered repository (base and commit, size, languages, incoming branches with changed/affected counts, warnings such as a missing `rust-analyzer`), a button to index one or index it again, and a click opens its graph with a way back. `codegraph <repo> --open` builds that repo first and opens its graph on the same server. `--port N` picks the port; in Claude's Browser pane open the printed address.
-- Page: clusters per file coloured per crate/app; legend chips toggle groups (Alt-click = only that one) and can be filtered; **Incoming work** cards: hover = changed (orange) and affected up to 1–3 hops (pink), click keeps it; hover a node for details, impact and the branches that touch it; `/` searches, Escape clears.
+- Page: clusters per file coloured per crate/app; legend chips toggle groups (Alt-click = only that one) and can be filtered; **Incoming work** cards: hover = changed (orange) and affected up to 1–3 hops (pink), click keeps it; hover a node for details, impact and the branches that touch it; **Color by coverage** (only when `codegraph coverage` kept a report) colours by the lines that ran, with a legend; `/` searches, Escape clears.
 
 ## `.codegraph/` in the repository
 

@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import branches, export, files, indexers, javascript, live, loads, marteko, python, query, repos, rust, storage
+from . import branches, export, files, indexers, javascript, live, loads, marteko, python, query, report, repos, rust, storage
 from .graph import READS, Graph, cached
 
 HERE = Path(__file__).parent
@@ -241,6 +241,8 @@ def describe(e: dict) -> str:
 USAGE = """codegraph --open                         the start page: every repository, on 127.0.0.1
 codegraph [repo] [--base B] [--open]   build the graph page for a repository
 codegraph overview | find | node | impact | branch | tests ...   compact answers (see `codegraph find -h`)
+codegraph coverage <report> [--commit C]   keep an lcov or Cobertura report; `codegraph node` then shows which lines never ran
+codegraph coverage --branch B              what a branch changes or adds, least covered first
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
 codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--workflow yes|no] [--key ABC] [--yes] [--json]   guide a repository in
 codegraph doctor                         check every repository in the list
@@ -277,6 +279,9 @@ def main() -> None:
     if len(sys.argv) > 1 and sys.argv[1] == "claude-md":
         from . import claudemd
         claudemd.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "coverage":
+        report.main(sys.argv[2:])
         return
     if len(sys.argv) > 1 and sys.argv[1] == "prime":
         from . import prime
@@ -576,6 +581,9 @@ def write_page(repo: Path, graph: Graph, incoming: list, built: str, updated: st
     data = graph.to_json()
     data["branches"] = incoming
     data["built"], data["updated"] = built, updated
+    kept = report.load(cache_of(repo))
+    if kept:
+        data["coverage"] = kept.page(graph, incoming, repo)
     page = (HERE / "viewer.html").read_text(encoding="utf-8")
     payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     page = page.replace("__TITLE__", repo.name).replace("__DATA__", payload)

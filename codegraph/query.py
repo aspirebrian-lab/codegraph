@@ -20,7 +20,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import added, branches as br, covering
+from . import added, branches as br, covering, report
 from .graph import Graph, cached
 
 BODY = 400  # lines of one symbol
@@ -34,6 +34,7 @@ def handle(n) -> str:
 class Q:
     def __init__(self, graph: Graph, repo: str, base_dir: Path, limit: int):
         self.g, self.repo, self.base_dir, self.limit = graph, repo, base_dir, limit
+        self.coverage = None  # the report that `codegraph coverage` kept
         self.out, self.inn = defaultdict(list), defaultdict(list)
         for s, d, kind, res in graph.edges:
             if kind != "contains":
@@ -124,6 +125,9 @@ class Q:
         print(f"{n.name}  {n.kind} · {n.lang} · {n.group}  {span}")
         if n.doc:
             print("doc: " + n.doc)
+        ran = self.coverage.about(n, self.repo, self.g.commit)[1] if self.coverage else ""
+        if ran:
+            print(ran)
         users = sorted({s for s, _, _ in self.inn[n.id]}, key=lambda s: self.g.nodes[s].file)
         uses = sorted({(d, r) for d, _, r in self.out[n.id] if self.g.nodes[d].kind != "module"},
                       key=lambda x: self.g.nodes[x[0]].file)
@@ -304,6 +308,34 @@ class Q:
             for c in commands:
                 print("  " + c)
 
+    # ---- coverage ----
+    def coverage_of_branch(self, name: str) -> None:
+        """What a branch changes or adds, outside the tests, with the lines that never ran."""
+        b = self._pick(name)
+        if not b:
+            return
+        t = covering.Tests(self.g, self.repo, self.base_dir, b)  # its symbols are where the branch has them
+        files = br.changed_lines(self.repo, self.g.base, b["ref"])
+        rest = self._changed({p: f for p, f in files.items() if p not in t.compared})
+        unknown = {n.id for keep in rest.values() for n in keep} - t.new
+        rows = []
+        for n in (t.nodes[i] for i in t.changed | t.new | unknown if i in t.nodes):
+            if n.kind in added.NOT_LINKED or t.is_test_code(n):
+                continue
+            lines, text = self.coverage.about(n, self.repo, b["ref"])
+            if n.id in unknown:  # its lines are those of the base
+                lines, text = None, f"coverage unknown: {n.file} on the branch cannot be read"
+            rows.append((not lines, lines.ran / lines.total if lines else 0, n.file, n.line, n, text))
+        rows.sort(key=lambda r: r[:4])
+        if not rows:
+            print("no changed symbols outside the tests")
+            return
+        print(f"{b['name']}: {sum(not r[0] for r in rows)} of {len(rows)} changed symbols have coverage, least covered first")
+        for *_, n, text in rows[:self.limit]:
+            print(f"  {handle(n)}  {n.name}  {text}")
+        if len(rows) > self.limit:
+            print(f"  ... {len(rows) - self.limit} more (--limit)")
+
 
 def run(argv, locate) -> None:
     p = argparse.ArgumentParser(prog="codegraph", description=__doc__,
@@ -351,6 +383,7 @@ def run(argv, locate) -> None:
     elif a.command == "find":
         q.find(a.target[0], a.kind)
     elif a.command == "node":
+        q.coverage = report.load(cache)
         for target in a.target:
             q.node(target, a.body)
     elif a.command == "impact":
