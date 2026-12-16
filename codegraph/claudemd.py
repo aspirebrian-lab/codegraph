@@ -30,9 +30,10 @@ def block(storage: str, scan: str, name: str, key: Optional[str] = None, workflo
     ticket = f"{key.upper()}-123" if key else "ABC-123"
     if storage == "repo":
         status = ".codegraph/STATUS.md"
-        update = ("run `codegraph export --base HEAD` and commit `.codegraph/` into the PR "
-                  + ("(the GitHub workflow writes it clean after the merge)" if workflow else
-                     "(no GitHub workflow updates it, so this is what keeps it current)"))
+        update = ("leave `.codegraph/` out of the PR: the GitHub workflow writes it after the merge, and two "
+                  "open PRs that both carry it conflict" if workflow else
+                  "run `codegraph export --base HEAD` and commit `.codegraph/` into the PR "
+                  "(no GitHub workflow updates it, so this is what keeps it current)")
     else:
         status = f"~/.codegraph/{name}/STATUS.md"
         update = f"run `codegraph refresh {name}`"
@@ -42,9 +43,10 @@ def block(storage: str, scan: str, name: str, key: Optional[str] = None, workflo
         f"1. Taking a ticket, once its goal is clear: get context from codegraph first (`/codegraph:prime {ticket}`, "
         "`codegraph find|node|impact`) when it is not in this conversation or your memory yet, or when it is "
         f"older than the graph's last scan (see `{status}` or `codegraph overview`). "
-        "Read files only after that, and only those the graph points to.",
+        "Then read code per symbol, several in one call: `codegraph node <name or path:line> ... --body`. Open a "
+        "file only for what the graph does not hold (markup, config, uncommitted code), and then only that part.",
         "2. Before changing code: `codegraph impact <symbol>` on what will change; name what it could affect.",
-        f"3. After the change is committed and the PR is made: update the status file: {update}.",
+        f"3. After the change is committed and the PR is made, the status file: {update}.",
         "4. Reviews: `codegraph branch <name>`.",
     ]
     if scan == "manual":

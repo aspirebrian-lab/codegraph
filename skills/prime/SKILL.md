@@ -20,7 +20,13 @@ Goal: after `/clear`, get enough context to work on one ticket for ~1–2k token
    If it says the prefix has no repository, or that several share it, tell the user the `codegraph add` line it suggests; do not guess a repo.
 
    It prints: repo and branch state, uncommitted files, recent commits, the matching symbols with `path:line`, who uses them and what they use, and open branches that touch the same files. It builds the code graph once if it is missing (~20 s).
-3. **Do not read whole files yet.** Pull more only when needed: `codegraph node <name> --body`, `impact <name>`, `branch <name>` (see the codegraph skill).
+3. **Choose, then read only that.** The list is scored on words, so part of it is noise: you know what the ticket means, pick the symbols it really needs. Missing one you expect? `codegraph find <word>`. Read their code in one call, not as whole files:
+
+   ```bash
+   codegraph node <name or path:line> <name or path:line> ... --body --repo <name>
+   ```
+
+   Not needed to answer step 4? Then leave it until the user says go.
 4. **Answer the user** (short, in their style and language):
    - one line: what the ticket asks,
    - up to 3 bullets: where in the code it lands (`path:line`), what it could affect, open branches or uncommitted work that matter,
@@ -30,7 +36,7 @@ Goal: after `/clear`, get enough context to work on one ticket for ~1–2k token
 
 ## Rest of the flow
 
-Before changing code: `codegraph impact <symbol>` on what changes, and name what it could affect. After the change is committed and the PR is made: update the status file (storage repo: `codegraph export --base HEAD`, commit `.codegraph/` into the PR; storage local: `codegraph refresh`). Reviews: `codegraph branch <name>`.
+Also after the go: read per symbol (step 3), not whole files with `cat`, `sed` or Read. Open a file only for what the graph does not hold (markup, styles, config, uncommitted code) or to edit it, and then only those lines. Before changing code: `codegraph impact <symbol>` on what changes, and name what it could affect. After the change is committed and the PR is made: the status file: storage repo with the GitHub workflow (`.github/workflows/codegraph.yml`): leave `.codegraph/` out of the PR, the workflow writes it after the merge; storage repo without it: `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local: `codegraph refresh`. Reviews: `codegraph branch <name>`.
 
 ## Notes
 

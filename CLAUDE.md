@@ -8,8 +8,8 @@ Python 3.9+, no dependencies. Tests: `python3 -m unittest`. Run on itself: `pyth
 
 <!-- codegraph:start -->
 ## Codegraph (codegraph)
-1. Taking a ticket, once its goal is clear: get context from codegraph first (`/codegraph:prime ASP-123`, `codegraph find|node|impact`) when it is not in this conversation or your memory yet, or when it is older than the graph's last scan (see `.codegraph/STATUS.md` or `codegraph overview`). Read files only after that, and only those the graph points to.
+1. Taking a ticket, once its goal is clear: get context from codegraph first (`/codegraph:prime ASP-123`, `codegraph find|node|impact`) when it is not in this conversation or your memory yet, or when it is older than the graph's last scan (see `.codegraph/STATUS.md` or `codegraph overview`). Then read code per symbol, several in one call: `codegraph node <name or path:line> ... --body`. Open a file only for what the graph does not hold (markup, config, uncommitted code), and then only that part.
 2. Before changing code: `codegraph impact <symbol>` on what will change; name what it could affect.
-3. After the change is committed and the PR is made: update the status file: run `codegraph export --base HEAD` and commit `.codegraph/` into the PR (the GitHub workflow writes it clean after the merge).
+3. After the change is committed and the PR is made, the status file: leave `.codegraph/` out of the PR: the GitHub workflow writes it after the merge, and two open PRs that both carry it conflict.
 4. Reviews: `codegraph branch <name>`.
 <!-- codegraph:end -->

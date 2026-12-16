@@ -7,7 +7,7 @@ name is ambiguous the answer lists the candidates as `path:line` handles.
 
     codegraph overview
     codegraph find <term> [--kind function]
-    codegraph node <symbol> [--body]
+    codegraph node <symbol> [<symbol> ...] [--body]
     codegraph impact <symbol> [--depth 2]
     codegraph branch <name> [--depth 2]
 """
@@ -21,6 +21,7 @@ from pathlib import Path
 from . import added, branches as br
 from .graph import Graph, cached
 
+BODY = 400  # lines of one symbol
 COMMANDS = ("overview", "find", "node", "impact", "branch")
 
 
@@ -129,16 +130,35 @@ class Q:
         if n.kind == "file":
             inside = sorted((m for m in self.g.nodes.values() if m.file == n.file and m.kind != "file"), key=lambda m: m.line)
             self.listing("defines", [f"{m.name} {m.kind} :{m.line}" for m in inside])
-        if body and n.line:
-            path = self.base_dir / n.file
-            if path.exists():
-                lines = path.read_text(encoding="utf-8", errors="replace").split("\n")[n.line - 1: n.end]
-                cap = max(self.limit * 4, 40)
-                print(f"body ({self.g.base}):")
-                for i, line in enumerate(lines[:cap]):
-                    print(f"{n.line + i:>5} {line}")
-                if len(lines) > cap:
-                    print(f"  ... {len(lines) - cap} more lines")
+        if body:
+            self.body(n)
+
+    def body(self, n) -> None:
+        """The code of a symbol, as it is in the commit the graph is of."""
+        path = self.base_dir / n.file
+        if not n.line or not path.exists():
+            return
+        text = path.read_text(encoding="utf-8", errors="replace")
+        lines = text.split("\n")[n.line - 1: n.end]
+        print(f"body ({self.g.base}):")
+        now = Path(self.repo) / n.file
+        if not now.exists() or now.read_text(encoding="utf-8", errors="replace") != text:
+            print(f"({n.file} changed since: these lines are of {self.g.base} @ {self.g.commit[:7]}, read the file to edit it)")
+        for i, line in enumerate(lines[:BODY]):
+            print(f"{n.line + i:>5} {line}")
+        if len(lines) > BODY:
+            print(f"  ... {len(lines) - BODY} more lines")
+
+    def bodies(self, names: list) -> None:
+        """Only the code of several symbols: what to read before a change, without whole files."""
+        done = set()
+        for name in names:
+            n = self.one(name)
+            if n is None or n.id in done:
+                continue
+            done.add(n.id)
+            print(f"{n.name}  {n.kind}  " + (f"{n.file}:{n.line}-{n.end}" if n.line else n.file))
+            self.body(n)
 
     def _hops(self, start: set, depth: int, branch: bool = False):
         hit = br.impact(self.g.edges, start, depth, branch)
@@ -218,7 +238,7 @@ def run(argv, locate) -> None:
     p = argparse.ArgumentParser(prog="codegraph", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=COMMANDS)
-    p.add_argument("target", nargs="?", default="")
+    p.add_argument("target", nargs="*", help="`node` takes several")
     p.add_argument("--repo", default=".")
     p.add_argument("--base")
     p.add_argument("--depth", type=int, default=2)
@@ -247,11 +267,16 @@ def run(argv, locate) -> None:
         q.overview()
     elif not a.target:
         print(f"{a.command} needs a target")
+    elif len(a.target) > 1 and a.command != "node":
+        p.error(f"{a.command} takes one target (quote it when it has spaces)")
+    elif len(a.target) > 1 and a.body:
+        q.bodies(a.target)
     elif a.command == "find":
-        q.find(a.target, a.kind)
+        q.find(a.target[0], a.kind)
     elif a.command == "node":
-        q.node(a.target, a.body)
+        for target in a.target:
+            q.node(target, a.body)
     elif a.command == "impact":
-        q.impact(a.target, a.depth)
+        q.impact(a.target[0], a.depth)
     elif a.command == "branch":
-        q.branch(a.target, a.depth)
+        q.branch(a.target[0], a.depth)

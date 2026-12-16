@@ -19,13 +19,14 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 | Where is X defined | `codegraph find <fragment> [--kind function]` | 1 line per match |
 | What X is, who uses it, what it uses | `codegraph node <name or path:line>` | ~30 lines |
 | …and its source | `codegraph node <name> --body` | + body |
+| The code of several symbols, and nothing else | `codegraph node <name or path:line> ... --body` | the bodies |
 | What breaks if X changes | `codegraph impact <name> [--depth 2]` | grouped per file |
 | What a branch changes, adds and affects | `codegraph branch <name or fragment>` | per file + hops |
 
 Rules that keep tokens low:
-- Start with `find` or `node`, not with reading whole files. Use `--body` instead of opening a file when you only need one function.
+- Start with `find` or `node`, not with reading whole files. Read code with `--body`, several symbols in one call, instead of `cat`, `sed` or Read on a file. Open a file only for what the graph does not hold (markup, styles, config, uncommitted code) or to edit it, and then only those lines.
 - An ambiguous name returns `path:line` handles: pass one back as the target.
-- Through the ticket flow: (1) once the goal is clear, ask the graph (`/codegraph:prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, update the status file: storage repo `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
+- Through the ticket flow: (1) once the goal is clear, ask the graph (`/codegraph:prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, the status file: storage repo with the GitHub workflow (`.github/workflows/codegraph.yml`): leave `.codegraph/` out of the PR, the workflow writes it after the merge; storage repo without it: `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local: `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
 - `codegraph claude-md [--write]` puts these rules in the repo's CLAUDE.md.
 - If a command says there is no graph yet, build it once (below, ~1 min); it is cached per base commit.
 - The graph describes the base branch. When the checked-out branch is scanned too (scan auto, or `codegraph refresh`), `find`, `node` and `impact` read that one and start with `(branch ...)`; `--base main` asks the base. Without that line, or for uncommitted code, read the file.

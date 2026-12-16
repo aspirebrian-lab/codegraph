@@ -135,6 +135,8 @@ class Workflow(unittest.TestCase):
         self.assertIn('pip install "git+https://github.com/aspirebrian-lab/codegraph"', text)
         self.assertNotIn("secrets.", text)
         self.assertIn("codegraph export --base HEAD", text)
+        # `git pull --rebase` commits too, when someone else's merge came in between.
+        self.assertLess(text.index("git config user.name"), text.index("git pull --rebase"))
         self.assertNotIn("rust-analyzer", text)
         self.assertNotIn("\t", text)
 
