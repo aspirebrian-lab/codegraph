@@ -198,10 +198,12 @@ group codegraph
  vokitb	function	111-116	build.owner_of()	py:.:build.owner_of	py54x6
 
 @codegraph/prime.py	python	8ev8xi	0wp289 g7cbum	l1w215 om050o
- b8ywaa	function	32-35	git()	py:.:git
- g7cbum	function	78-138	main()	py:.:main		0wp289 1bon0p 3t1mka 87t2cr b8ywaa k2jwaf kulv8n ntkkfs om050o ymzfah	l1w215
- k2jwaf	function	55-75	show()	py:.:show			om050o	Prints what was picked; the best ones with who uses them and what they use.
- ymzfah	function	41-52	pick()	py:.:pick		ttl0f4	om050o	(nodes, {id: words that led to it}): the code a ticket is about, best first, and then
+ 87u6dy	function	39-56	keywords()	py:.:keywords				Code-like words first: `backticked`, paths, CamelCase, snake_case, then plain words.
+ b8ywaa	function	33-36	git()	py:.:git
+ g7cbum	function	99-160	main()	py:.:main		0wp289 1bon0p 3t1mka 87t2cr b8ywaa k2jwaf kulv8n ntkkfs om050o qzriwb ymzfah	l1w215
+ k2jwaf	function	79-96	show()	py:.:show			om050o	Prints what was picked, with who uses it and what it uses.
+ qzriwb	function	59-60	words_of()	py:.:words_of		87u6dy
+ ymzfah	function	63-76	pick()	py:.:pick		qikrdu qzriwb	om050o	(nodes, {id: word that led to it}): the code a ticket is about. bench/prime.py measures it.
 
 @codegraph/python.py	python	3qvfj9		4gvfhx l1w215
  0itz6t	function	76-84	_absolute()	py:.:_absolute			pybq0f	The dotted module of `from <level dots><name> import ...` in `module`.
@@ -242,11 +244,6 @@ group codegraph
  r8il25	function	151-157	Q._print_hops()	py:.:Q._print_hops	om050o
  xgxwox	function	77-79	Q.short()	py:.:Q.short	om050o	y95zvv
  y95zvv	function	27-28	handle()	py:.:handle
-
-@codegraph/rank.py	python	3kehgp
- 74eft9	function	35-36	parts()	py:.:parts		mn99pi
- mn99pi	function	24-32	stem()	py:.:stem				Enough to let "commits", "committed" and "committing" meet.
- ttl0f4	function	39-89	rank()	py:.:rank		74eft9 mn99pi		[(score, node, words that led to it)], best first. `code` is a checkout of the graph's commit.
 
 @codegraph/repos.py	python	zc8vek
  04h7y5	function	31-45	load()	py:.:load		1a7sbb fvt5q9
