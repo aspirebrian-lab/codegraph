@@ -226,7 +226,8 @@ class Plugin(Auto):
 
     def handlers(self):
         data = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
-        return [h for groups in data.values() for g in groups for h in g["hooks"]]
+        return [h for event, groups in data.items() if event != "PreToolUse"  # those: test_offer.py
+                for g in groups for h in g["hooks"]]
 
     def test_every_handler_runs_in_the_background(self):
         self.assertTrue(self.handlers())

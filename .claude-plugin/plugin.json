@@ -1,6 +1,6 @@
 {
   "name": "codegraph",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "A local code graph of your repositories, with unmerged branches as incoming work. /codegraph:setup adds a repository, /codegraph:open shows the graphs, /codegraph:prime loads context for one ticket; the codegraph skill lets Claude ask the graph before reading files.",
   "author": {
     "name": "aspirebrian-lab"

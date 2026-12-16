@@ -1,5 +1,5 @@
 ---
-name: open
+name: codegraph-open
 description: Open the codegraph web app - the start page with every registered repository, or the interactive graph of one repository. Use when the user types /codegraph:open, or asks to show, open or visualize the code graph ("toon de graph", "open codegraph", "laat de visualisatie zien").
 argument-hint: [repo path or name]
 ---

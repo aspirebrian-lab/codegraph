@@ -246,6 +246,7 @@ codegraph coverage <report> [--commit C]   keep an lcov or Cobertura report; `co
 codegraph coverage --branch B              what a branch changes or adds, least covered first
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
 codegraph tokens [repo] [--reset | --off | --on]         the tokens codegraph gave Claude, and an estimate of what it saved
+codegraph offer [--off | --on]                           the symbols of a large file, offered once before Claude reads it whole
 codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--workflow yes|no] [--key ABC] [--yes] [--json]   guide a repository in
 codegraph doctor                         check every repository in the list
 codegraph claude-md [repo] [--storage S] [--scan M] [--write]   the rules block for CLAUDE.md (diff; --write saves)
@@ -296,6 +297,10 @@ def command() -> None:
         return
     if len(sys.argv) > 1 and sys.argv[1] == "tokens":
         tokens.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "offer":
+        from . import offer
+        offer.command(sys.argv[2:])
         return
     p = argparse.ArgumentParser(prog="codegraph", usage=USAGE)
     p.add_argument("repo", nargs="?", help="path or registered name (default: this folder; "

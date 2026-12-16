@@ -187,6 +187,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `codegraph coverage <report>` / `codegraph coverage --branch <name>` | keep a coverage report, so `codegraph node` shows which lines never ran / what a branch changes or adds, least covered first |
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |
 | `codegraph tokens [repo]` | how many tokens codegraph gave Claude, and [an estimate of what it saved](#tokens-given-and-saved) |
+| `codegraph offer [--off \| --on]` | whether Claude gets [the symbols of a large file](#symbols-before-a-large-read) before it reads it whole |
 | `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
 | `codegraph refresh [repo]` | fetch and scan what changed (storage local: also writes the status file) |
 | `codegraph export [--check] [--workflow]` | write or check `.codegraph/`; add the GitHub Action |
@@ -260,7 +261,7 @@ its own, and `codegraph tokens [repo]` prints the same numbers: today, the last 
 
 | Number | What it is |
 |---|---|
-| Given | what codegraph printed for Claude, errors and progress lines included |
+| Given | what codegraph printed for Claude, errors, progress lines and [offered symbols](#symbols-before-a-large-read) included |
 | Whole files | the files whose code it showed (`node --body`), read whole |
 | Saved, at most (estimate) | whole files minus given |
 
@@ -326,7 +327,41 @@ is left alone. The last run is in `auto.log` in the repository's cache folder.
 With scan `auto`, or after `codegraph refresh`, the checked-out branch gets a graph of its own.
 `find`, `node` and `impact` read it and say so on the first line; `--base main` asks the base.
 
-`CODEGRAPH_AUTO=0` in the environment turns the hooks off.
+`CODEGRAPH_AUTO=0` in the environment turns the hooks off, also the one of the next section.
+
+### Symbols before a large read
+
+When Claude is about to read a large code file, the plugin stops that one call and answers with the
+symbols of the file, their lines, and the command that shows only the chosen ones:
+
+```
+codegraph/server.py (248 lines asked):
+  32-60 Jobs class
+  35-37 Jobs.__init__() function
+  ...
+codegraph node codegraph/server.py:<line> ... --body --repo app
+```
+
+**Once per file per session.** When Claude asks for the same file again, the read goes through. It
+works for the Read tool and for `cat`, `head`, `tail` and `sed -n 'a,bp'` in the Bash tool, also with
+several in one command: then one answer names all the files, and nothing of that command has run.
+
+It says nothing, and the read goes through, when:
+
+- it is 150 lines of a file or less: the list would cost too much of what it can save;
+- the graph has no symbols for it, or less than half of those lines is in a symbol (markup, styles);
+- the file is not as in the graph: new, or changed and not scanned yet;
+- the output goes into another command or a file, or the command does more than look;
+- the repository is not in `codegraph repos` or has no graph yet (it never builds one);
+- it cannot tell what the command does (variables, loops, `$(...)`), something fails, or it takes
+  longer than 3 seconds.
+
+What was offered is kept in `offered/` next to `repos.json`, only as hashes; a session is forgotten
+after 7 days. The list counts as "given" in `codegraph tokens`.
+
+```bash
+codegraph offer --off     # never stop a read, on this computer (--on: again)
+```
 
 ### Your repositories
 

@@ -1,5 +1,5 @@
 {
-  "description": "Keeps the code graph current in the background after work lands and when a session starts. CODEGRAPH_AUTO=0 turns it off.",
+  "description": "Keeps the code graph current in the background after work lands and when a session starts, and offers the symbols of a large code file once before Claude reads it whole. CODEGRAPH_AUTO=0 turns all of it off, `codegraph offer --off` only the last.",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,47 @@
             "type": "command",
             "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\"; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\"; py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\"; exit 0",
             "async": true
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" read; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" read; py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" read; exit 0",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(cat *)",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" cat; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" cat; py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" cat; exit 0",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Bash(head *)",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" head; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" head; py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" head; exit 0",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Bash(tail *)",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" tail; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" tail; py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" tail; exit 0",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "if": "Bash(sed *)",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" sed; python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" sed; py -3 \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.py\" sed; exit 0",
+            "timeout": 10
           }
         ]
       }

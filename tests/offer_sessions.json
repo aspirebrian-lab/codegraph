@@ -1,0 +1,426 @@
+{
+ "ASP-64": {
+  "files": {
+   ".claude-plugin/plugin.json": {
+    "lines": 10,
+    "symbols": []
+   },
+   ".gitignore": {
+    "lines": 5,
+    "symbols": []
+   },
+   "CLAUDE.md": {
+    "lines": 15,
+    "symbols": []
+   },
+   "README.md": {
+    "lines": 351,
+    "symbols": []
+   },
+   "codegraph/__init__.py": {
+    "lines": 3,
+    "symbols": []
+   },
+   "codegraph/__main__.py": {
+    "lines": 623,
+    "symbols": [[32, 37], [40, 42], [45, 62], [65, 73], [76, 87], [93, 97], [94, 96], [101, 115], [119, 125], [129, 131], [135, 136], [140, 141], [145, 147], [151, 153], [156, 167], [170, 172], [175, 183], [186, 221], [224, 238], [255, 305], [308, 314], [317, 348], [351, 365], [368, 410], [413, 424], [427, 444], [447, 463], [466, 499], [502, 511], [514, 529], [532, 571], [574, 585], [588, 590], [593, 619]]
+   },
+   "codegraph/added.py": {
+    "lines": 464,
+    "symbols": [[32, 37], [41, 45], [48, 50], [53, 54], [59, 65], [68, 92], [95, 96], [106, 122], [125, 139], [148, 156], [159, 169], [172, 196], [204, 227], [230, 232], [235, 250], [255, 256], [259, 288], [262, 272], [274, 282], [284, 288], [300, 305], [308, 341], [344, 377], [382, 393], [396, 412], [415, 464]]
+   },
+   "codegraph/branches.py": {
+    "lines": 134,
+    "symbols": [[20, 22], [25, 41], [44, 68], [71, 93], [96, 101], [104, 134]]
+   },
+   "codegraph/claudemd.py": {
+    "lines": 129,
+    "symbols": [[22, 56], [59, 74], [77, 89], [92, 97], [100, 129]]
+   },
+   "codegraph/covering.py": {
+    "lines": 611,
+    "symbols": [[46, 48], [51, 52], [55, 71], [58, 62], [74, 83], [86, 90], [93, 96], [100, 108], [111, 611], [114, 131], [134, 175], [163, 164], [166, 168], [177, 199], [201, 226], [228, 236], [239, 246], [248, 264], [266, 270], [273, 275], [277, 306], [308, 313], [315, 321], [324, 355], [357, 387], [389, 394], [396, 450], [405, 408], [410, 416], [418, 448], [453, 460], [462, 465], [467, 478], [481, 494], [496, 516], [518, 524], [526, 536], [538, 544], [546, 549], [551, 574], [576, 593], [595, 598], [600, 611]]
+   },
+   "codegraph/files.py": {
+    "lines": 90,
+    "symbols": [[27, 38], [41, 48], [51, 53], [56, 63], [66, 90]]
+   },
+   "codegraph/graph.py": {
+    "lines": 102,
+    "symbols": [[21, 23], [27, 36], [40, 90], [50, 51], [53, 55], [57, 60], [62, 69], [71, 80], [83, 90], [93, 102]]
+   },
+   "codegraph/query.py": {
+    "lines": 361,
+    "symbols": [[30, 31], [34, 305], [35, 41], [44, 66], [68, 78], [80, 82], [84, 89], [92, 108], [110, 117], [119, 136], [138, 152], [154, 163], [165, 171], [173, 179], [181, 188], [190, 207], [209, 216], [218, 229], [231, 249], [251, 260], [262, 285], [288, 289], [291, 305], [308, 361]]
+   },
+   "codegraph/storage.py": {
+    "lines": 144,
+    "symbols": [[26, 29], [32, 36], [39, 40], [43, 44], [47, 50], [53, 55], [58, 60], [63, 70], [73, 83], [86, 87], [90, 114], [117, 144]]
+   },
+   "codegraph/viewer.html": {
+    "lines": 651,
+    "symbols": [[102, 110], [139, 143], [149, 176], [167, 167], [177, 177], [178, 232], [275, 275], [276, 283], [284, 284], [286, 295], [298, 312], [315, 318], [319, 325], [326, 326], [326, 326], [327, 327], [328, 353], [354, 418], [358, 358], [377, 377], [402, 407], [419, 422], [425, 433], [436, 436], [437, 437], [440, 444], [445, 456], [457, 485], [465, 465], [486, 510], [492, 492], [511, 533], [534, 566], [548, 548], [567, 571], [572, 579]]
+   },
+   "pyproject.toml": {
+    "lines": 21,
+    "symbols": []
+   },
+   "skills/codegraph/SKILL.md": {
+    "lines": 72,
+    "symbols": []
+   },
+   "tests/__init__.py": {
+    "lines": 0,
+    "symbols": []
+   },
+   "tests/test_added.py": {
+    "lines": 207,
+    "symbols": [[17, 18], [21, 58], [22, 27], [29, 34], [36, 41], [43, 48], [50, 51], [53, 54], [56, 58], [61, 148], [62, 73], [75, 78], [80, 83], [85, 91], [93, 98], [100, 103], [105, 108], [110, 113], [115, 118], [120, 123], [125, 130], [132, 140], [142, 148], [151, 203], [154, 155], [157, 159], [161, 179], [181, 183], [185, 203]]
+   },
+   "tests/test_cli.py": {
+    "lines": 116,
+    "symbols": [[15, 17], [20, 112], [22, 52], [55, 57], [60, 61], [64, 68], [70, 80], [82, 92], [94, 107], [109, 112]]
+   },
+   "tests/test_covering.py": {
+    "lines": 396,
+    "symbols": [[46, 57], [47, 52], [54, 57], [60, 124], [61, 72], [74, 77], [79, 82], [84, 87], [89, 96], [98, 102], [104, 108], [110, 117], [119, 124], [127, 245], [128, 137], [139, 148], [150, 156], [158, 163], [165, 168], [170, 171], [173, 179], [181, 185], [187, 194], [196, 201], [203, 207], [209, 214], [220, 226], [228, 232], [234, 239], [241, 245], [248, 301], [249, 254], [256, 258], [260, 273], [275, 279], [281, 288], [290, 296], [298, 301], [320, 392], [321, 329], [331, 335], [337, 341], [343, 348], [350, 360], [362, 365], [367, 377], [379, 384], [386, 392]]
+   },
+   "tests/test_version.py": {
+    "lines": 20,
+    "symbols": [[11, 16], [12, 16]]
+   }
+  },
+  "commands": [
+   {
+    "command": "cat > /scratch/t.md <<'EOF'\n...\nEOF\ncodegraph prime --key ASP --project \"CodeGraph\" --branch \"me/asp-64-show-line-coverage-per-symbol-from-a\" < /scratch/t.md",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; codegraph node codegraph/query.py:262 codegraph/query.py:218 Graph.save run --body --repo codegraph | head -c 14000; echo; echo ---FIND; for w in node page color legend store changed_lines; do echo \"# $w\"; codegraph find $w --repo codegraph | head -12; done; git log --oneline HEAD..origin/main; ls codegraph codegraph/web 2>/dev/null",
+    "stops": []
+   },
+   {
+    "command": "cd /repo && git status --short && git pull --ff-only 2>&1 | tail -2 && git switch -c me/asp-64-show-line-coverage-per-symbol-from-a && cat CLAUDE.md && codegraph node codegraph/graph.py:27 codegraph/query.py:119 codegraph/query.py:308 codegraph/branches.py:44 codegraph/__main__.py:574 codegraph/files.py:66 --body --repo codegraph; wc -l codegraph/storage.py codegraph/covering.py tests/*.py",
+    "stops": []
+   },
+   {
+    "command": "cd /repo && cat codegraph/storage.py && sed -n 1,70p tests/test_covering.py; grep -n \"graph.json\\|storage\\.\\|add_parser\\|\\\"tests\\\"\" codegraph/__main__.py codegraph/query.py | head -70; cat .github/workflows/*.yml | grep -n \"run:\" ",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ncat > codegraph/report.py <<'EOF'\n...\nEOF\nsed -n 1,75p tests/test_added.py; python3 --version; python3 -c \"import coverage;print(coverage.__version__)\"; which -a coverage cargo-llvm-cov lcov",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ncat > tests/test_report.py <<'EOF'\n...\nEOF\npython3 -m unittest tests.test_report 2>&1 | tail -40; python3 -m unittest 2>&1 | tail -15; git status --short",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ngrep -n \"^def \\|^    def \\|cached(\\|unlink\\|rmtree\\|glob(\" codegraph/__main__.py; grep -n \"query\\.\\|COMMANDS\\|argv\\[\" codegraph/__main__.py; codegraph node \"codegraph/query.py:34\" --repo codegraph | head -30; sed -n 1,75p codegraph/query.py; sed -n 138,170p codegraph/query.py; cat tests/test_cli.py | sed -n 1,116p",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ncodegraph find head_of --repo codegraph; codegraph find locate --repo codegraph; codegraph find cached --repo codegraph; for f in head_of locate cached git cache_of cache_dir; do grep -n \"def $f\\b\" codegraph/*.py; done; codegraph node \"head_of()\" \"locate()\" \"cached()\" --body --repo codegraph; sed -n 1,75p codegraph/__main__.py",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\npython3 - <<'EOF'\n...\nEOF\ngit diff; sed -n 156,184p codegraph/__main__.py; sed -n 255,312p codegraph/__main__.py; cat codegraph/graph.py | sed -n 38,70p",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ngrep -n -A14 \"^USAGE\" codegraph/__main__.py\npython3 - <<'EOF'\n...\nEOF\npython3 -m unittest tests.test_report 2>&1 | tail -40\nS=/scratch\ncat > $S/measure.py <<'EOF'\n...\nEOF\npython3 $S/measure.py $PWD $S/real.info 2>&1 | tail -4\nexport CODEGRAPH_CACHE=$S/cache; python3 -m codegraph --no-lsp 2>&1 | tail -2\npython3 -m codegraph coverage $S/real.info\npython3 - <<'EOF' > $S/names\n...\nEOF\npython3 -m codegraph node $(cat $S/names) | grep -B2 \"never ran\" | grep -v \"^doc\\|^--\" | head -24; git status --short",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\npython3 - <<'EOF'\n...\nEOF\nS=/scratch; export CODEGRAPH_CACHE=$S/cache\npython3 - $S/measure.py <<'EOF'\n...\nEOF\npython3 $S/measure.py $PWD $S/real.info 2>&1 | tail -1\npython3 -m codegraph coverage $S/real.info\npython3 -m codegraph node $(cat $S/names) | grep -B2 \"never ran\" | grep -v \"^doc\\|^--\\|^uses\\|^  \" | head -16\n# independent check\nrm -rf $S/copy; mkdir $S/copy; cp -R codegraph tests $S/copy/\npython3 - $S <<'EOF'\n...\nEOF\n(cd $S/copy && python3 -m unittest tests.test_covering 2>&1 | tail -3)\npython3 -m unittest 2>&1 | tail -3; git status --short; git worktree prune; git worktree list",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; sed -n 300,305p /scratch/copy/codegraph/covering.py; echo ---; sed -n 293,302p codegraph/covering.py; grep -n \"DA:29[4-7]\\|DA:30[0-2]\" /scratch/real.info\ncat > /scratch/c.py <<'EOF'\n...\nEOF\npython3 /scratch/c.py",
+    "stops": []
+   },
+   {
+    "command": "cd /scratch; python3 - <<'EOF'\n...\nEOF\n# the same check without line 296 booby-trapped\npython3 - <<'EOF'\n...\nEOF\ncd copy && python3 -m unittest tests.test_covering 2>&1 | tail -3",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\nsed -n 105,262p codegraph/covering.py; echo =====ADDED; cat codegraph/added.py; echo ====BR; sed -n 69,175p codegraph/branches.py; echo ===Q; sed -n 205,240p codegraph/query.py; sed -n 262,292p codegraph/query.py; grep -n \"_pick\" -A14 codegraph/query.py | sed -n 1,40p",
+    "stops": [
+     "codegraph/added.py",
+     "codegraph/covering.py"
+    ],
+    "changed": {
+     "codegraph/added.py": "0 of 464 lines, 0 of 26 symbols",
+     "codegraph/covering.py": "0 of 611 lines, 0 of 43 symbols"
+    }
+   },
+   {
+    "command": "cd /repo\nsed -n 133,247p codegraph/covering.py",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ngrep -n \"^def \\|^NOT_LINKED\\|^[A-Z_]* = \" codegraph/added.py; sed -n '/^def declared/,/^def /p;/^def _changed_files/,/^def /p' codegraph/added.py; sed -n 100,140p codegraph/branches.py; grep -n \"def _pick\" -A14 codegraph/query.py",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\npython3 - <<'EOF'\n...\nEOF\npython3 -m unittest tests.test_report 2>&1 | tail -50",
+    "stops": []
+   },
+   {
+    "command": "R=/repo; S=/scratch\nexport CODEGRAPH_CACHE=$S/cache3 CODEGRAPH_CONFIG=$S/repos3.json CODEGRAPH_HOME=$S/home3 \nrm -rf $S/clone; git clone -q --no-hardlinks $R $S/clone && cd $S/clone && git remote remove origin\ngit checkout -q -B asp-63 e02f672 && git branch -f main af79365\npython3 $S/measure.py $PWD $S/asp63.info 2>&1 | tail -1\nexport PYTHONPATH=$R\ncd $S && python3 -m codegraph $S/clone --base main --no-lsp 2>&1 | tail -2\ntime python3 -m codegraph coverage $S/asp63.info --branch asp-63 --repo $S/clone --limit 12\npython3 -m codegraph tests --branch asp-63 --repo $S/clone | head -1\ncd $R; env -u PYTHONPATH -u CODEGRAPH_CACHE -u CODEGRAPH_CONFIG -u CODEGRAPH_HOME python3 -m unittest 2>&1 | tail -3; git status --short",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\nwc codegraph/viewer.html; sed -n 1,330p codegraph/viewer.html",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\nsed -n 330,800p codegraph/viewer.html",
+    "stops": [
+     "codegraph/viewer.html"
+    ],
+    "changed": {
+     "codegraph/viewer.html": "11 of 651 lines, 5 of 36 symbols"
+    }
+   },
+   {
+    "command": "cd /repo\ngrep -n \"write_page(\" -r codegraph tests; sed -n '/^def build/,/^def write_page/p;/^def update_branches/,$p' codegraph/__main__.py; grep -n \"viewer\\|index.html\" -r codegraph/*.py tests/*.py | head -30",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\npython3 - <<'EOF'\n...\nEOF\npython3 -c \"import codegraph.__main__\" && python3 -m unittest tests.test_report 2>&1 | tail -20",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\npython3 - <<'EOF'\n...\nEOF\npython3 -m unittest tests.test_report 2>&1 | tail -20\nS=/scratch\ncat > $S/measure_all.py <<'EOF'\n...\nEOF\ncd $S/clone && env -u PYTHONPATH python3 $S/measure_all.py $PWD $S/all.info tests.test_covering tests.test_added tests.test_files tests.test_python tests.test_rank tests.test_export 2>&1 | tail -2\nexport CODEGRAPH_CACHE=$S/cache3 CODEGRAPH_CONFIG=$S/repos3.json CODEGRAPH_HOME=$S/home3 PYTHONPATH=/repo\ncd $S; python3 -m codegraph coverage $S/all.info --repo $S/clone; ls -la $S/cache3/*/index.html\nls -la /repo/.claude /work/.claude 2>&1",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ngrep -n \"_progress.quiet\\|quiet\" codegraph/*.py\npython3 - <<'EOF'\n...\nEOF\nmkdir .claude; cat > .claude/launch.json <<'EOF'\n...\nEOF",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; D=/scratch/cache3/clone-47b626d0\npython3 - $D <<'EOF'\n...\nEOF\npython3 -m unittest 2>&1 | tail -3; git status --short",
+    "stops": []
+   },
+   {
+    "command": "R=/repo; S=/scratch\npython3 -m venv $S/venv && $S/venv/bin/pip install -q --disable-pip-version-check coverage 2>&1 | tail -2; $S/venv/bin/coverage --version | head -1\nrm -rf $S/real && mkdir $S/real && cd $R\nexport COVERAGE_FILE=$S/real/.coverage\n$S/venv/bin/coverage run --source=codegraph -m unittest tests.test_covering tests.test_added tests.test_report tests.test_python 2>&1 | tail -2\n$S/venv/bin/coverage lcov -q -o $S/real/r.info; $S/venv/bin/coverage xml -q -o $S/real/r.xml\nhead -5 $S/real/r.info; head -12 $S/real/r.xml | cut -c1-200\npython3 - $S/real <<'EOF'\n...\nEOF\n$S/venv/bin/coverage report --include=codegraph/covering.py -m | cut -c1-200\ngit status --short; grep -n \"codegraph tests\\|\\`tests\\`\" -r README.md skills CLAUDE.md codegraph/claudemd.py .claude-plugin; git show --stat e02f672 | cat; grep -rn \"0\\.5\\.0\" --include=* . 2>/dev/null | grep -v \"^./.git/\\|^./.codegraph\" | head",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; sed -n 170,225p README.md; grep -n \"^#\\|legend\\|color\\|page\" README.md | head -60; cat skills/codegraph/SKILL.md",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\npython3 - <<'EOF'\n...\nEOF\n# the README example, as a user would type it, in the clone\nS=/scratch; rm -rf $S/ex; mkdir -p $S/ex/app $S/ex/tests; cd $S/ex; git init -q -b main\nprintf 'def price(n):\\n    if n < 0:\\n        return 0\\n    return n * 2\\n' > app/core.py; touch app/__init__.py tests/__init__.py\nprintf 'import unittest\\nfrom app.core import price\\n\\nclass T(unittest.TestCase):\\n    def test_price(self):\\n        self.assertEqual(price(1), 2)\\n' > tests/test_core.py\nprintf '__pycache__\\n.coverage\\ncoverage.lcov\\n' > .gitignore; git add -A; git -c user.name=t -c user.email=t@example.com commit -qm base\nexport PATH=$S/venv/bin:$PATH PYTHONPATH=/repo CODEGRAPH_CACHE=$S/cache4 CODEGRAPH_CONFIG=$S/r4.json CODEGRAPH_HOME=$S/h4\nunset COVERAGE_FILE\ncoverage run --source=app -m unittest 2>&1 | tail -1 && coverage lcov && python -m codegraph . 2>/dev/null; python -m codegraph coverage coverage.lcov; python -m codegraph node price\ncd /repo; env -u PYTHONPATH -u CODEGRAPH_CACHE -u CODEGRAPH_CONFIG -u CODEGRAPH_HOME python3 -m unittest 2>&1 | tail -3; git status --short; git diff --stat",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\ngit grep -n \"0\\.5\\.0\" -- . ':!.codegraph'; cat tests/test_version.py; git fetch -q; git log --oneline HEAD..origin/main; gh pr view 27 --json title,body | cat; git remote -v | head -1",
+    "stops": []
+   },
+   {
+    "command": "S=/scratch\nsed -i '' 's/0\\.5\\.0/0.6.0/' .claude-plugin/plugin.json codegraph/__init__.py pyproject.toml\npython3 -m unittest tests.test_version tests.test_report tests.test_plugin 2>&1 | tail -3\ngit add README.md .claude-plugin/plugin.json pyproject.toml codegraph skills tests/test_report.py && git status --short && git diff --cached --check\ncat > $S/msg <<'EOF'\n...\nEOF\ncat > $S/pr <<'EOF'\n...\nEOF\ngit commit -q -F $S/msg && git push -q -u origin HEAD 2>&1 | tail -3; git status -sb | head -2\ngh pr create --base main --title \"Show line coverage per symbol, from a coverage report (ASP-64)\" --body-file $S/pr",
+    "stops": []
+   }
+  ]
+ },
+ "ASP-66": {
+  "files": {
+   ".github/workflows/tests.yml": {
+    "lines": 52,
+    "symbols": []
+   },
+   "CLAUDE.md": {
+    "lines": 15,
+    "symbols": []
+   },
+   "README.md": {
+    "lines": 375,
+    "symbols": []
+   },
+   "bench/prime.py": {
+    "lines": 163,
+    "symbols": [[38, 39], [42, 51], [54, 65], [68, 73], [76, 103], [106, 125], [120, 121], [128, 129], [132, 159], [149, 150]]
+   },
+   "bin/codegraph": {
+    "lines": 20,
+    "symbols": []
+   },
+   "codegraph/__init__.py": {
+    "lines": 3,
+    "symbols": []
+   },
+   "codegraph/__main__.py": {
+    "lines": 631,
+    "symbols": [[32, 37], [40, 42], [45, 62], [65, 73], [76, 87], [93, 97], [94, 96], [101, 115], [119, 125], [129, 131], [135, 136], [140, 141], [145, 147], [151, 153], [156, 167], [170, 172], [175, 183], [186, 221], [224, 238], [257, 310], [313, 319], [322, 353], [356, 370], [373, 415], [418, 429], [432, 449], [452, 468], [471, 504], [507, 516], [519, 534], [537, 576], [579, 593], [596, 598], [601, 627]]
+   },
+   "codegraph/home.html": {
+    "lines": 122,
+    "symbols": [[40, 40], [41, 41], [44, 79], [81, 93], [95, 98], [100, 107]]
+   },
+   "codegraph/hook.py": {
+    "lines": 96,
+    "symbols": [[25, 30], [33, 46], [35, 38], [49, 53], [56, 73], [76, 84], [87, 96]]
+   },
+   "codegraph/live.py": {
+    "lines": 127,
+    "symbols": [[27, 31], [34, 35], [38, 55], [58, 64], [67, 97], [101, 115], [118, 127]]
+   },
+   "codegraph/prime.py": {
+    "lines": 145,
+    "symbols": [[32, 35], [41, 52], [55, 75], [78, 141]]
+   },
+   "codegraph/query.py": {
+    "lines": 394,
+    "symbols": [[30, 31], [34, 337], [35, 42], [45, 67], [69, 79], [81, 83], [85, 90], [93, 109], [111, 118], [120, 140], [142, 156], [158, 167], [169, 175], [177, 183], [185, 192], [194, 211], [213, 220], [222, 233], [235, 253], [255, 264], [266, 289], [292, 293], [295, 309], [312, 337], [340, 394]]
+   },
+   "codegraph/repos.py": {
+    "lines": 136,
+    "symbols": [[26, 28], [31, 45], [48, 54], [57, 60], [63, 64], [67, 69], [72, 94], [97, 104], [107, 109], [112, 136]]
+   },
+   "codegraph/server.py": {
+    "lines": 242,
+    "symbols": [[31, 59], [34, 36], [38, 56], [45, 53], [58, 59], [62, 105], [72, 75], [77, 82], [84, 90], [92, 105], [108, 114], [117, 137], [140, 207], [141, 205], [142, 143], [145, 147], [149, 155], [157, 158], [160, 161], [163, 192], [194, 205], [210, 238], [241, 242]]
+   },
+   "codegraph/setup.py": {
+    "lines": 498,
+    "symbols": [[33, 35], [38, 43], [48, 49], [52, 72], [75, 88], [77, 79], [91, 92], [95, 97], [100, 106], [109, 115], [118, 128], [131, 139], [142, 149], [152, 169], [174, 196], [199, 205], [210, 217], [212, 213], [215, 217], [220, 229], [232, 245], [248, 382], [385, 414], [417, 443], [446, 448], [451, 478], [481, 498]]
+   },
+   "codegraph/storage.py": {
+    "lines": 144,
+    "symbols": [[26, 29], [32, 36], [39, 40], [43, 44], [47, 50], [53, 55], [58, 60], [63, 70], [73, 83], [86, 87], [90, 114], [117, 144]]
+   },
+   "codegraph/viewer.html": {
+    "lines": 726,
+    "symbols": [[105, 113], [128, 132], [153, 157], [163, 190], [181, 181], [191, 191], [192, 246], [289, 289], [290, 297], [298, 298], [300, 309], [312, 326], [329, 332], [333, 339], [340, 340], [340, 340], [341, 344], [345, 374], [375, 437], [379, 379], [398, 398], [428, 433], [441, 441], [443, 485], [448, 452], [453, 453], [454, 454], [457, 469], [486, 489], [492, 500], [503, 503], [504, 504], [507, 511], [512, 524], [525, 554], [533, 533], [555, 579], [561, 561], [580, 602], [603, 641], [623, 623], [642, 646], [647, 654]]
+   },
+   "hooks/hook.py": {
+    "lines": 12,
+    "symbols": []
+   },
+   "pyproject.toml": {
+    "lines": 21,
+    "symbols": []
+   },
+   "skills/codegraph/SKILL.md": {
+    "lines": 75,
+    "symbols": []
+   },
+   "skills/open/SKILL.md": {
+    "lines": 25,
+    "symbols": []
+   },
+   "tests/__init__.py": {
+    "lines": 0,
+    "symbols": []
+   },
+   "tests/test_cli.py": {
+    "lines": 116,
+    "symbols": [[15, 17], [20, 112], [22, 52], [55, 57], [60, 61], [64, 68], [70, 80], [82, 92], [94, 107], [109, 112]]
+   },
+   "tests/test_live.py": {
+    "lines": 150,
+    "symbols": [[18, 19], [22, 146], [23, 44], [46, 49], [51, 52], [54, 59], [61, 67], [69, 77], [79, 92], [94, 99], [101, 110], [112, 125], [127, 139], [141, 146]]
+   },
+   "tests/test_server.py": {
+    "lines": 107,
+    "symbols": [[19, 103], [21, 51], [37, 39], [41, 46], [54, 57], [59, 65], [67, 70], [72, 74], [76, 103]]
+   },
+   "tests/test_version.py": {
+    "lines": 20,
+    "symbols": [[11, 16], [12, 16]]
+   }
+  },
+  "commands": [
+   {
+    "command": "cd /repo\nprintf '%s' \"Show how many tokens codegraph gave, estimate saved. Tokens card on the start page and repository page. codegraph tokens [repo] prints same numbers. node --body counted; find impact prime given. session CLAUDE_CODE_SESSION_ID. setting turns it off, --reset. stored file outside repository. README\" | codegraph prime --key ASP --project CodeGraph --branch me/asp-66-show-how-many-tokens-codegraph-gave-and\ngit status --short; git log --oneline -5; git ls-files | grep -v '^.codegraph/' | xargs wc -l; cat CLAUDE.md AGENTS.md CONTRIBUTING.md 2>/dev/null",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; sed -n 1,640p codegraph/__main__.py",
+    "stops": [
+     "codegraph/__main__.py"
+    ],
+    "changed": {
+     "codegraph/__main__.py": "5 of 631 lines, 2 of 34 symbols"
+    }
+   },
+   {
+    "command": "cd /repo; sed -n 1,394p codegraph/query.py; cat codegraph/prime.py",
+    "stops": [
+     "codegraph/query.py"
+    ],
+    "changed": {
+     "codegraph/query.py": "2 of 394 lines, 2 of 25 symbols"
+    }
+   },
+   {
+    "command": "cd /repo; cat codegraph/server.py codegraph/home.html codegraph/repos.py codegraph/storage.py",
+    "stops": [
+     "codegraph/server.py"
+    ],
+    "changed": {
+     "codegraph/server.py": "3 of 242 lines, 3 of 23 symbols"
+    }
+   },
+   {
+    "command": "cd /repo; sed -n 60,330p codegraph/__main__.py",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; sed -n 330,631p codegraph/__main__.py",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; cat README.md | sed -n 1,375p",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; cat tests/test_cli.py tests/test_server.py codegraph/hook.py bin/codegraph tests/test_version.py; grep -n \"environ\" -r tests codegraph bench | head -40",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; sed -n 1,330p codegraph/viewer.html",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; cat codegraph/live.py; sed -n 1,163p bench/prime.py | grep -n -i -B2 -A6 token; cat .github/workflows/tests.yml; env | grep -i '^CLAUDE' | sed 's/=\\(.\\{12\\}\\).*/=\\1…/'; grep -rn \"stdout\\|\\.buffer\\|locate(\" codegraph/*.py | grep -v \"subprocess\\|capture\" | head -40; cat hooks/hook.py",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; sed -n 560,726p codegraph/viewer.html; grep -n \"HOME\\|doctor\" codegraph/setup.py | head -20; cat skills/codegraph/SKILL.md skills/open/SKILL.md; grep -n version pyproject.toml .claude-plugin/*.json codegraph/__init__.py; grep -n \"package-data\\|html\" pyproject.toml",
+    "stops": [
+     "codegraph/viewer.html"
+    ],
+    "changed": {
+     "codegraph/viewer.html": "5 of 726 lines, 0 of 43 symbols"
+    }
+   },
+   {
+    "command": "cd /repo; codegraph impact moved | head -8; codegraph impact Q.body | head -8\ngit checkout -q -b me/asp-66-show-how-many-tokens-codegraph-gave-and\ncat > codegraph/tokens.py <<'EOF'\n...\nEOF\npython3 - <<'EOF'\n...\nEOF\ngit diff codegraph/__main__.py | head -60; grep -n \"const esc\" codegraph/viewer.html; cat tests/test_live.py | sed -n 25,75p",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\npython3 - <<'EOF'\n...\nEOF\ncat > tests/__init__.py <<'EOF'\n...\nEOF\ncat > tests/test_tokens.py <<'EOF'\n...\nEOF\npython3 - <<'EOF'\n...\nEOF\ngrep -n \"^from codegraph\\|^import\" tests/test_live.py\npython3 -m unittest 2>&1 | tail -40; git status --short",
+    "stops": []
+   },
+   {
+    "command": "cd /repo\nsed -i '' 's/^from codegraph import repos, server$/from codegraph import live, repos, server/' tests/test_live.py\npython3 -m unittest tests.test_live 2>&1 | tail -4\nS=/scratch; git clone -q . $S/demo && git clone -q . $S/other\ncat > $S/env.sh <<'EOF'\n...\nEOF\n. $S/env.sh; cd $S\npython3 -m codegraph tokens --off; python3 -m codegraph add $S/demo; python3 -m codegraph add $S/other; python3 -m codegraph demo --no-lsp 2>/dev/null; python3 -m codegraph other --no-lsp 2>/dev/null; python3 -m codegraph tokens --on; ls conf\necho speed; t(){ python3 - \"$@\" <<'EOF'\n...\nEOF\n}; t; python3 -m codegraph tokens --off >/dev/null; t; python3 -m codegraph tokens --on; python3 -m codegraph tokens --reset\npython3 - <<'EOF'\n...\nEOF\npython3 -m codegraph tokens --reset",
+    "stops": []
+   },
+   {
+    "command": "S=/scratch; . $S/env.sh; cd $S\npython3 -m codegraph node Q.body Graph.save moved --body --repo demo | wc -c\npython3 -m codegraph find test --repo other --limit 300 >$S/o.txt; python3 -m codegraph impact Graph --repo other >>$S/o.txt; wc -c $S/o.txt\npython3 - <<'EOF'\n...\nEOF\nfor r in \"\" demo other; do python3 -m codegraph tokens $r; done; tail -c 400 conf/tokens.jsonl",
+    "stops": []
+   },
+   {
+    "command": "cd /repo; python3 -m unittest 2>&1 | tail -4; /usr/bin/python3 --version; /usr/bin/python3 -m unittest tests.test_tokens tests.test_server tests.test_cli 2>&1 | tail -4; ls ~/.config/codegraph; git diff --stat; git status --short | grep '??'",
+    "stops": []
+   },
+   {
+    "command": "cd /repo && git fetch -q && git log --oneline HEAD..origin/main && git status --short && git add .claude-plugin README.md codegraph pyproject.toml skills tests && git commit -q -F - <<'EOF'\n...\nEOF\ngit push -q -u origin HEAD && gh pr create --base main --title \"Show the tokens codegraph gave, and an estimate of what it saved (0.7.0)\" --body \"$(cat <<'EOF'\n...\nEOF\n)\"; git status -sb | head",
+    "stops": []
+   }
+  ]
+ }
+}
