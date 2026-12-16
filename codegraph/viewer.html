@@ -342,7 +342,8 @@ function colorOf(i) {
   if (byCoverage) return ran[i] ? STEPS.find(s => ran[i][0] <= s[0])[1] : ran[i] === null ? OLD : NO_DATA;
   return N[i].kind === "file" ? "#9aa0a8" : groupColor.get(N[i].group || "(root)");
 }
-function drawFixtures(o) {
+function drawFixtures(o) {  // returns the boxes of the captions, which names keep clear of
+  const captions = [];
   const z = Math.max(0.6, Math.min(2.2, view.k * 1.4));
   for (const folder of fixtureFolders) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -363,10 +364,13 @@ function drawFixtures(o) {
     const ix = x0, iy = y0 - 15;
     ctx.fillStyle = "#8b8f98";
     ctx.fillRect(ix, iy, 5, 2); ctx.fillRect(ix, iy + 2, 12, 8);
-    ctx.font = "11px -apple-system, sans-serif";
-    ctx.fillText(folder + "  · test fixtures", ix + 17, iy + 9);
+    ctx.font = FONT;
+    const caption = folder + "  · test fixtures";
+    ctx.fillText(caption, ix + 17, iy + 9);
+    captions.push([ix, iy - 2, 17 + ctx.measureText(caption).width, 14]);
     ctx.globalAlpha = 1;
   }
+  return captions;
 }
 function draw() {
   const d = devicePixelRatio || 1, W = canvas.width / d, H = canvas.height / d;
@@ -390,7 +394,7 @@ function draw() {
     // "contains" (a function inside a function or type): its neighbours light up too, so draw the link
     for (const [j, kind] of [...out[o.focus], ...inn[o.focus]]) if (kind === "contains" && visible(j)) line(o.focus, j, "rgba(160,165,175,.5)");
   }
-  drawFixtures(o);
+  const captions = drawFixtures(o);
   const hopColor = h => h === 1 ? "#ff4fa3" : h === 2 ? "#c84aa0" : "#8f4a8c";
   for (let i = 0; i < N.length; i++) {
     if (!visible(i) || !onScreen(i)) continue;
@@ -429,14 +433,55 @@ function draw() {
   };
   ring(picked, [], "#fff");
   if (o) ring(o.peek, [3, 3], "#cfd3da");
-  // labels
-  ctx.font = "11px -apple-system, sans-serif"; ctx.fillStyle = "#cfd3da";
+  drawNames(o, onScreen, captions);
+}
+// Names never overlap: the most useful are placed first, each only where there is room.
+// The pinned node and the one under the mouse always get theirs, if need be at another side.
+const FONT = "11px -apple-system, sans-serif";
+const nameOf = i => N[i].kind === "file" ? N[i].file.split("/").slice(-2).join("/") : N[i].name;
+const nameWidth = [];  // measured once per node: measuring is the slow part
+function drawNames(o, onScreen, captions) {
+  ctx.font = FONT; ctx.fillStyle = "#cfd3da";
+  ctx.strokeStyle = "rgba(15,17,21,.85)"; ctx.lineWidth = 3; ctx.lineJoin = "round";
+  // the boxes taken so far, by the cells of a grid they touch, so a check looks at a few boxes only
+  const CW = 80, CH = 20, grid = new Map();
+  const cells = (x, y, w, h, f) => {
+    for (let a = Math.floor(x / CW); a <= Math.floor((x + w) / CW); a++)
+      for (let b = Math.floor(y / CH); b <= Math.floor((y + h) / CH); b++) if (f(a + "," + b)) return true;
+    return false;
+  };
+  const free = (x, y, w, h) => !cells(x, y, w, h, c => (grid.get(c) || []).some(([p, q, r, s]) => x < p + r && p < x + w && y < q + s && q < y + h));
+  const take = (x, y, w, h) => cells(x, y, w, h, c => { grid.has(c) ? grid.get(c).push([x, y, w, h]) : grid.set(c, [[x, y, w, h]]); });
+  const H = 14;  // the height of a name; its baseline is 11 below the top
+  // sides: also try below and to the left of the node; must: and else further up or down
+  const place = (i, sides, must) => {
+    const w = (nameWidth[i] ??= ctx.measureText(nameOf(i)).width) + 4, x = sx(i) + 3, y = sy(i) - 15;
+    let at = free(x, y, w, H) ? [x, y] : null;
+    if (!at && sides) {
+      const left = sx(i) - w - 3, below = sy(i) + 3, spots = [[x, below], [left, y], [left, below]];
+      if (must) for (let n = 1; n < 6; n++) spots.push([x, y - n * H], [x, below + n * H]);
+      at = spots.find(([a, b]) => free(a, b, w, H)) || (must ? [x, y] : null);
+    }
+    if (!at) return;
+    take(at[0], at[1], w, H);
+    ctx.strokeText(nameOf(i), at[0] + 2, at[1] + 11);  // a dark edge: readable on top of nodes
+    ctx.fillText(nameOf(i), at[0] + 2, at[1] + 11);
+  };
+  for (const c of captions) take(...c);
+  const first = [...new Set([picked, hover])].filter(i => i >= 0 && visible(i) && onScreen(i));
+  for (const i of first) place(i, true, true);
+  // then files, changed symbols, added symbols, search matches, neighbours, and last what is faded
+  const ranks = [[], [], [], [], [], []];
   for (let i = 0; i < N.length; i++) {
-    if (!visible(i) || !onScreen(i)) continue;
-    const important = o && (o.focus === i || o.peek === i || (o.near && o.near.has(i) && view.k > 0.8) || (o.changed && (o.changed.has(i) || o.added.has(i))) || (o.hit && o.hit.get(i) === 1 && view.k > 1));
-    const show = important || (N[i].kind === "file" && view.k > 0.9) || (view.k > 3.2) || (match && match.has(i) && match.size < 40);
-    if (show) ctx.fillText(N[i].kind === "file" ? N[i].file.split("/").slice(-2).join("/") : N[i].name, sx(i) + 5, sy(i) - 4);
+    if (!visible(i) || !onScreen(i) || first.includes(i)) continue;
+    const file = N[i].kind === "file", found = match && match.has(i);
+    const changed = o && o.changed && o.changed.has(i), added = o && o.added && o.added.has(i);
+    const near = o && ((o.near && o.near.has(i) && view.k > 0.8) || (o.hit && o.hit.get(i) === 1 && view.k > 1));
+    if (!(changed || added || near || (found && match.size < 40) || (file && view.k > 0.9) || view.k > 3.2)) continue;
+    const lit = match ? found : !o || changed || added || near;
+    ranks[!lit ? 5 : file ? 0 : changed ? 1 : added ? 2 : found ? 3 : 4].push(i);
   }
+  ranks.forEach((r, n) => { for (const i of r) place(i, !!(o && o.changed) && n < 3, false); });
 }
 function line(a, b, color, res) {
   ctx.strokeStyle = color; ctx.setLineDash(res === "name" ? [3, 3] : []);
