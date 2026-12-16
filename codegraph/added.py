@@ -292,6 +292,7 @@ WORD = re.compile(r"(?<![\w$])[A-Za-z_$][\w$]*")
 # An import is no use of a name. (In Marteko `use Card` is one: it has no imports.)
 IMPORT = {"python": ("import ", "from "), "javascript": ("import ",), "rust": ("use ", "pub use "), "csharp": ("using ",)}
 CALLED = re.compile(r"\s*(?:::\s*)?(?:<[^<>(){};\n]*>)?\s*\(|!\s*[(\[{]")
+OWN = re.compile(r"(?<![\w$])(?:self|this|cls)\.$")
 BEFORE = re.compile(r"(?:([\w$]+)|[)\]}>?])?\s*(\?\.|\.|::|->)\s*$")
 
 
@@ -340,9 +341,10 @@ def _targets(word: str, before, inside: str, f: File, names: Names, fresh: dict,
     return [n for n in found if n.group == group] or found
 
 
-def links(f: File, names: Names, fresh: dict, group: str, file_id):
+def links(f: File, names: Names, fresh: dict, group: str, file_id, every: bool = False):
     """(source id, target id, kind) for each name in the file that means one node, where the
-    source or the target is new."""
+    source or the target is new. With `every`, links between what was there already count too,
+    and so does a method that is only passed on (`{"a": self.a}`)."""
     out = set()
     code, starts = f.source.code, [0] + [m.end() for m in re.finditer("\n", f.source.code)]
     new = {n.id for found in fresh.values() for n in found} | ({file_id} if file_id not in names.graph.nodes else set())
@@ -350,7 +352,7 @@ def links(f: File, names: Names, fresh: dict, group: str, file_id):
     skip = IMPORT.get(family(f.source.lang), ())
     for m in WORD.finditer(code):
         word = m.group()
-        called = bool(CALLED.match(code, m.end()))
+        called = bool(CALLED.match(code, m.end())) or (every and bool(OWN.search(code, max(0, m.start() - 8), m.start())))
         if not called and not word[0].isupper():
             continue
         line = bisect_right(starts, m.start())
@@ -367,7 +369,7 @@ def links(f: File, names: Names, fresh: dict, group: str, file_id):
         inside = plain(owner[0].name).rpartition(".")[0] if owner else ""
         before = BEFORE.search(code, max(starts[line - 1], m.start() - 80), m.start())
         hit = _targets(word, before, inside, f, names, fresh, group)
-        if len(hit) != 1 or hit[0].id == src or not (src in new or hit[0].id in new):
+        if len(hit) != 1 or hit[0].id == src or not (every or src in new or hit[0].id in new):
             continue
         if not called and hit[0].kind == "function":
             continue
@@ -410,9 +412,10 @@ def _contents(repo: str, specs: list) -> list:
     return out
 
 
-def by_branch(names: Names, repo: str, base: str, branch: dict) -> dict:
+def by_branch(names: Names, repo: str, base: str, branch: dict, every: bool = False) -> dict:
     """{"nodes": what the branch adds, "edges": their links}. A new file that declares something
-    is a node too, to hold it. Links to and from code are found by name."""
+    is a node too, to hold it. Links to and from code are found by name. With `every`: all links
+    from the files that the branch changes, not only those of what it adds."""
     ref = branch["ref"]
     changed = _changed_files(repo, base, ref)
     if not changed:
@@ -454,8 +457,8 @@ def by_branch(names: Names, repo: str, base: str, branch: dict) -> dict:
                 known = names.at(f.old, d)
                 f.owners.append((d, known.id if known else None))
         read_files.append((f, group, file_id))
-    if not nodes:
+    if not nodes and not every:
         return {"nodes": [], "edges": []}
     for f, group, file_id in read_files:
-        edges |= {(s, d, kind, "name") for s, d, kind in links(f, names, fresh, group, file_id)}
+        edges |= {(s, d, kind, "name") for s, d, kind in links(f, names, fresh, group, file_id, every)}
     return {"nodes": [asdict(n) for n in nodes.values()], "edges": sorted(list(e) for e in edges)}

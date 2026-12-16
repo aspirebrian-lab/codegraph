@@ -183,6 +183,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `codegraph node <name> ... [--body]` | what it is, who uses it, what it uses; several names with `--body`: only their code |
 | `codegraph impact <name>` | what could break if it changes |
 | `codegraph branch <name>` | what a branch changes, adds and affects |
+| `codegraph tests <name>` / `codegraph tests --branch <name>` | which tests reach it, nearest first, what no test reaches, and the command that runs only those (`--depth N`: only tests within N steps) |
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |
 | `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
 | `codegraph refresh [repo]` | fetch and scan what changed (storage local: also writes the status file) |
@@ -197,6 +198,8 @@ codegraph find connect           # where something is defined
 codegraph node Server.start      # what it is, who uses it, what it uses (--body for the code)
 codegraph impact compile_app     # what a change could affect
 codegraph branch feat/login      # what a branch changes, adds and affects
+codegraph tests compile_app      # which tests reach it, and how to run only those
+codegraph tests --branch feat/login
 codegraph ~/code/app --base main # another repository, another base branch
 ```
 

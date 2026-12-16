@@ -10,6 +10,8 @@ name is ambiguous the answer lists the candidates as `path:line` handles.
     codegraph node <symbol> [<symbol> ...] [--body]
     codegraph impact <symbol> [--depth 2]
     codegraph branch <name> [--depth 2]
+    codegraph tests <symbol> [--depth N]
+    codegraph tests --branch <name> [--depth N]
 """
 from __future__ import annotations
 
@@ -18,11 +20,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import added, branches as br
+from . import added, branches as br, covering
 from .graph import Graph, cached
 
 BODY = 400  # lines of one symbol
-COMMANDS = ("overview", "find", "node", "impact", "branch")
+COMMANDS = ("overview", "find", "node", "impact", "branch", "tests")
 
 
 def handle(n) -> str:
@@ -204,25 +206,38 @@ class Q:
         if len(symbols) > self.limit:
             print(f"  ... {len(symbols) - self.limit} more (--limit)")
 
-    def branch(self, name: str, depth: int) -> None:
+    def _pick(self, name: str):
+        """The one branch that `name` means, or None after naming the branches there are."""
         options = br.branches(self.repo, self.g.base)
         pick = [b for b in options if b["name"] == name] or [b for b in options if name in b["name"]]
         if len(pick) != 1:
             print(f"branches ahead of {self.g.base}: " + (", ".join(b["name"] for b in options) or "none"))
-            return
-        b = pick[0]
-        files = br.changed_lines(self.repo, self.g.base, b["ref"])
-        print(f"{b['name']}: {b['ahead']} commits ahead of {self.g.base}, last {b['date']}: {b['subject']}")
+            return None
+        return pick[0]
+
+    def _changed(self, files: dict) -> dict:
+        """{path: the symbols that the changed lines are in, the most specific ones}."""
         by_file = defaultdict(list)
         for n in self.g.nodes.values():
             if n.kind not in ("file", "module") and n.line:
                 by_file[n.file].append(n)
-        changed = set()
-        print(f"files ({len(files)}):")
-        for path, (lines, added, status) in sorted(files.items()):
+        out = {}
+        for path, (lines, _, _) in files.items():
             hit = [n for n in by_file.get(path, []) if any(n.line <= l <= n.end for l in lines)]
             # keep the most specific symbol per changed line
-            keep = [n for n in hit if not any(o is not n and n.line <= o.line and o.end <= n.end and (o.line, o.end) != (n.line, n.end) for o in hit)]
+            out[path] = [n for n in hit if not any(o is not n and n.line <= o.line and o.end <= n.end and (o.line, o.end) != (n.line, n.end) for o in hit)]
+        return out
+
+    def branch(self, name: str, depth: int) -> None:
+        b = self._pick(name)
+        if not b:
+            return
+        files = br.changed_lines(self.repo, self.g.base, b["ref"])
+        print(f"{b['name']}: {b['ahead']} commits ahead of {self.g.base}, last {b['date']}: {b['subject']}")
+        symbols, changed = self._changed(files), set()
+        print(f"files ({len(files)}):")
+        for path, (lines, added, status) in sorted(files.items()):
+            keep = symbols[path]
             changed |= {n.id for n in keep}
             if "file:" + path in self.g.nodes:
                 changed.add("file:" + path)
@@ -233,6 +248,62 @@ class Q:
         print(f"affected: {len(hit)} nodes in {len({self.g.nodes[i].file for i in hit})} files within {depth} hops")
         self._print_hops(by_hop)
 
+    def tests(self, text: str, depth: int = None) -> None:
+        n = self.one(text)
+        if not n:
+            return
+        t = covering.Tests(self.g, self.repo, self.base_dir)
+        found = t.reaching(t.whole(n.id), depth)
+        if found:
+            self._print_tests(t, found, f"tests that reach {n.name} ({handle(n)})")
+        else:
+            print(f"no test reaches {n.name} ({handle(n)})" + self._within(depth))
+
+    def tests_of_branch(self, name: str, depth: int = None) -> None:
+        b = self._pick(name)
+        if not b:
+            return
+        files = br.changed_lines(self.repo, self.g.base, b["ref"])
+        t = covering.Tests(self.g, self.repo, self.base_dir, b)
+        rest = {p: f for p, f in files.items() if p not in t.compared}  # no code that can be compared by name
+        start = {n.id for keep in self._changed(rest).values() for n in keep} | t.changed | t.gone | t.new
+        # Symbols that the branch deletes have no place in the count, but their tests may break.
+        count = sorted((t.nodes[i] for i in start if i in t.nodes and t.nodes[i].kind not in added.NOT_LINKED
+                        and not t.is_test_code(t.nodes[i])), key=lambda n: (n.file, n.line))
+        reached = t.reached(depth)
+        missed = [n for n in count if n.id not in reached]
+        if count:
+            print(f"{len(count) - len(missed)} of {len(count)} changed symbols are reached by a test{self._within(depth)}")
+        else:
+            print("no changed symbols outside the tests")
+        for n in missed[:self.limit]:
+            print(f"no test reaches {n.name} ({handle(n)})")
+        if len(missed) > self.limit:
+            print(f"  ... {len(missed) - self.limit} more that no test reaches (--limit)")
+        found = t.reaching(start | {"file:" + p for p in files if "file:" + p in self.g.nodes}, depth, branch=True)
+        if found:
+            self._print_tests(t, found, "tests to run", f" on {b['name']}")
+
+    @staticmethod
+    def _within(depth) -> str:
+        return "" if depth is None else f" within {depth} step" + ("" if depth == 1 else "s")
+
+    def _print_tests(self, t, found: list, label: str, where: str = "") -> None:
+        print(f"{label} ({len(found)}), nearest first:")
+        for nid, steps, by_name in found[:self.limit]:
+            n = t.nodes[nid]
+            print(f"  {handle(n)}  " + (f"{n.name}  " if n.kind != "file" else "") +
+                  f"{steps} step{'' if steps == 1 else 's'}" + (" [by name]" if by_name else ""))
+        if len(found) > self.limit:
+            print(f"  ... {len(found) - self.limit} more (--limit)")
+        commands, unsure = t.commands([nid for nid, _, _ in found])
+        if unsure:
+            print("no sure command for: " + ", ".join(unsure))
+        if commands:
+            print(f"run only these{where}:")
+            for c in commands:
+                print("  " + c)
+
 
 def run(argv, locate) -> None:
     p = argparse.ArgumentParser(prog="codegraph", description=__doc__,
@@ -241,14 +312,18 @@ def run(argv, locate) -> None:
     p.add_argument("target", nargs="*", help="`node` takes several")
     p.add_argument("--repo", default=".")
     p.add_argument("--base")
-    p.add_argument("--depth", type=int, default=2)
+    p.add_argument("--depth", type=int, help="steps to follow: 2, for `tests` all")
+    p.add_argument("--branch", help="`tests` of what this branch changes or adds")
     p.add_argument("--limit", type=int, default=15)
     p.add_argument("--kind")
     p.add_argument("--body", action="store_true")
     a = p.parse_args(argv)
+    if a.branch is not None and (a.command != "tests" or a.target):
+        p.error("--branch goes with `tests`, without a symbol")
+    depth = 2 if a.depth is None else a.depth
     repo, cache, base, commit = locate(a.repo, a.base)
     stored, folder = cached(cache, commit), cache
-    if a.base is None and a.command in ("find", "node", "impact"):
+    if a.base is None and (a.command in ("find", "node", "impact") or a.command == "tests" and a.branch is None):
         from .__main__ import head_of
         head = head_of(repo, cache)
         if head and cached(head[2], head[1]).exists():  # only of this very commit, never an older one
@@ -265,6 +340,8 @@ def run(argv, locate) -> None:
     q = Q(g, str(repo), folder / "base", a.limit)
     if a.command == "overview":
         q.overview()
+    elif a.branch is not None:
+        q.tests_of_branch(a.branch, a.depth)
     elif not a.target:
         print(f"{a.command} needs a target")
     elif len(a.target) > 1 and a.command != "node":
@@ -277,6 +354,8 @@ def run(argv, locate) -> None:
         for target in a.target:
             q.node(target, a.body)
     elif a.command == "impact":
-        q.impact(a.target[0], a.depth)
+        q.impact(a.target[0], depth)
     elif a.command == "branch":
-        q.branch(a.target[0], a.depth)
+        q.branch(a.target[0], depth)
+    elif a.command == "tests":
+        q.tests(a.target[0], a.depth)
