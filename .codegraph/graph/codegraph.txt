@@ -200,7 +200,10 @@ group codegraph
 @codegraph/prime.py	python	8ev8xi	0wp289 g7cbum	l1w215 om050o
  87u6dy	function	39-56	keywords()	py:.:keywords				Code-like words first: `backticked`, paths, CamelCase, snake_case, then plain words.
  b8ywaa	function	33-36	git()	py:.:git
- g7cbum	function	59-145	main()	py:.:main		0wp289 1bon0p 3t1mka 87t2cr 87u6dy b8ywaa kulv8n ntkkfs om050o qikrdu	l1w215
+ g7cbum	function	99-160	main()	py:.:main		0wp289 1bon0p 3t1mka 87t2cr b8ywaa k2jwaf kulv8n ntkkfs om050o qzriwb ymzfah	l1w215
+ k2jwaf	function	79-96	show()	py:.:show			om050o	Prints what was picked, with who uses it and what it uses.
+ qzriwb	function	59-60	words_of()	py:.:words_of		87u6dy
+ ymzfah	function	63-76	pick()	py:.:pick		qikrdu qzriwb	om050o	(nodes, {id: word that led to it}): the code a ticket is about. bench/prime.py measures it.
 
 @codegraph/python.py	python	3qvfj9		4gvfhx l1w215
  0itz6t	function	76-84	_absolute()	py:.:_absolute			pybq0f	The dotted module of `from <level dots><name> import ...` in `module`.

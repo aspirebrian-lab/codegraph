@@ -38,3 +38,15 @@ jobs:
           python -m pip install .
           codegraph --version
           codegraph . --base HEAD
+
+  prime:  # does `codegraph prime` still name the code a ticket is about? See bench/prime.py
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # it looks at old merges
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python bench/prime.py -v --min 3

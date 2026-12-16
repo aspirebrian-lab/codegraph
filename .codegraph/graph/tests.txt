@@ -77,6 +77,20 @@ group tests
  y3ugmn	function	43-45	DefaultBase.test_main_behind_origin()	py:.:DefaultBase.test_main_behind_origin	h6q2un	6aypqg x1noif
  zikqex	function	29-30	DefaultBase.tearDown()	py:.:DefaultBase.tearDown	h6q2un
 
+@tests/test_bench.py	python	qajhyn		am89f8
+ 13dh4f	function	62-65	Bench.test_the_repository_is_left_as_it_was()	py:.:Bench.test_the_repository_is_left_as_it_was	3ex37t	7j9jp9 l7hsdu
+ 3day5l	function	54-56	Bench.test_a_neighbour_is_near_not_found()	py:.:Bench.test_a_neighbour_is_near_not_found	3ex37t	7j9jp9
+ 3ex37t	class	19-88	Bench	py:.:Bench			am89f8
+ 7j9jp9	function	45-46	Bench.case()	py:.:Bench.case	3ex37t
+ 9prwoe	function	83-88	Bench.test_command_and_limit()	py:.:Bench.test_command_and_limit	3ex37t	zirjrn
+ dkark2	function	58-60	Bench.test_a_miss_is_a_miss()	py:.:Bench.test_a_miss_is_a_miss	3ex37t	7j9jp9
+ k644kr	function	23-26	Bench.write()	py:.:Bench.write	3ex37t
+ l7hsdu	function	20-21	Bench.git()	py:.:Bench.git	3ex37t
+ m4txqd	function	74-81	Bench.test_same_numbers_every_time()	py:.:Bench.test_same_numbers_every_time	3ex37t	7j9jp9	eym3ba?
+ v0s1tt	function	28-43	Bench.setUp()	py:.:Bench.setUp	3ex37t	htpb9e k644kr l7hsdu
+ v2tet2	function	48-52	Bench.test_finds_what_the_ticket_changed()	py:.:Bench.test_finds_what_the_ticket_changed	3ex37t	7j9jp9
+ zirjrn	function	67-72	Bench.run_main()	py:.:Bench.run_main	3ex37t	7j9jp9	eym3ba?
+
 @tests/test_claudemd.py	python	oh0owy	i3hgix nyy51j qyq5n2
  0spc3a	function	83-87	Plan.setUp()	py:.:Plan.setUp	k129d9	nyy51j	v9fl8o?
  1jy9p3	function	124-129	Cli.test_write()	py:.:Cli.test_write	y9ufyv	mi67dj
