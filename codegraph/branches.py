@@ -4,12 +4,15 @@ For every branch that is not merged into the base, the changed lines
 (`git diff base...branch`) are mapped onto the base graph. A node whose body
 holds a changed line is `changed`. Its impact is every node that uses it,
 directly or through others, up to a few hops (reverse edges).
+What the branch adds is not in the base graph: `added.py` finds it.
 """
 from __future__ import annotations
 
 import re
 import subprocess
 from collections import defaultdict, deque
+
+from . import added
 
 HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
@@ -103,7 +106,7 @@ def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
     for n in graph.nodes.values():
         if n.kind != "file" and n.line:
             by_file[n.file].append(n)
-    result = []
+    result, names = [], added.Names(graph)
     for b in branches(repo, base):
         files = changed_lines(repo, base, b["ref"])
         changed = set()
@@ -124,6 +127,8 @@ def overlay(graph, repo: str, base: str, depth: int = 3) -> list:
             # New files have no node in the base graph, so they are counted apart.
             "new": sum(1 for p, (_, _, s) in files.items() if s == "added" and not p.startswith(".codegraph/")),
             "impact": hit,
+            # What only exists on the branch: its own nodes and links, next to the base graph.
+            **added.by_branch(names, repo, base, b),
         })
         result.append(b)
     return result

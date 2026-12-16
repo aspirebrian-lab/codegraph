@@ -84,7 +84,7 @@ pushed by someone else within about two minutes (it runs `git fetch`), and a mer
 
 **Click a repository** to open its graph. Then:
 
-- **Hover a branch** under *Incoming work* to see what it changes (orange) and what that could
+- **Hover a branch** under *Incoming work* to see what it changes (orange), what it adds (green) and what that could
   affect (pink). **Click** it to keep the highlight while you look around.
 - **Search** (`/`) for a function, type or file. Hover or click a node to see who uses it and what it uses.
 - **Filter groups** at the bottom: click to hide a package, Alt-click to show only that one.
@@ -181,7 +181,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `codegraph find <name>` | where something is defined |
 | `codegraph node <name> [--body]` | what it is, who uses it, what it uses |
 | `codegraph impact <name>` | what could break if it changes |
-| `codegraph branch <name>` | what a branch changes and affects |
+| `codegraph branch <name>` | what a branch changes, adds and affects |
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |
 | `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
 | `codegraph refresh [repo]` | fetch and scan what changed (storage local: also writes the status file) |
@@ -195,7 +195,7 @@ Example:
 codegraph find connect           # where something is defined
 codegraph node Server.start      # what it is, who uses it, what it uses (--body for the code)
 codegraph impact compile_app     # what a change could affect
-codegraph branch feat/login      # what a branch changes and affects
+codegraph branch feat/login      # what a branch changes, adds and affects
 codegraph ~/code/app --base main # another repository, another base branch
 ```
 
@@ -338,7 +338,8 @@ Tickets: the CodeGraph project in Linear.
 - Without its tool, a language's files changed since the last export are left out of the graph.
 - Python: a call on a value whose class is not known is only linked when one method in the
   repository has that name (shown dashed).
-- Functions that a branch adds are not nodes yet; the branch shows their file as changed.
+- What a branch adds (its new functions, types and parts) is shown with that branch only, with links
+  found by name. New fields and enum members are not shown, and neither is a file that does not parse.
 - A branch built on another branch includes that branch's changes.
 
 ## License

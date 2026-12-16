@@ -20,7 +20,7 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 | What X is, who uses it, what it uses | `codegraph node <name or path:line>` | ~30 lines |
 | …and its source | `codegraph node <name> --body` | + body |
 | What breaks if X changes | `codegraph impact <name> [--depth 2]` | grouped per file |
-| What a branch changes and affects | `codegraph branch <name or fragment>` | per file + hops |
+| What a branch changes, adds and affects | `codegraph branch <name or fragment>` | per file + hops |
 
 Rules that keep tokens low:
 - Start with `find` or `node`, not with reading whole files. Use `--body` instead of opening a file when you only need one function.
