@@ -184,6 +184,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `codegraph impact <name>` | what could break if it changes |
 | `codegraph branch <name>` | what a branch changes, adds and affects |
 | `codegraph tests <name>` / `codegraph tests --branch <name>` | which tests reach it, nearest first, what no test reaches, and the command that runs only those (`--depth N`: only tests within N steps) |
+| `codegraph coverage <report>` / `codegraph coverage --branch <name>` | keep a coverage report, so `codegraph node` shows which lines never ran / what a branch changes or adds, least covered first |
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |
 | `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
 | `codegraph refresh [repo]` | fetch and scan what changed (storage local: also writes the status file) |
@@ -200,6 +201,8 @@ codegraph impact compile_app     # what a change could affect
 codegraph branch feat/login      # what a branch changes, adds and affects
 codegraph tests compile_app      # which tests reach it, and how to run only those
 codegraph tests --branch feat/login
+codegraph coverage lcov.info     # then `codegraph node` says "coverage 80%, never ran: 40-52"
+codegraph coverage --branch feat/login
 codegraph ~/code/app --base main # another repository, another base branch
 ```
 
@@ -227,6 +230,27 @@ Every command reads it:
   tool is missing (no `rust-analyzer`) comes from `.codegraph/`, without the changed files.
 
 Exporting again without source changes gives no diff.
+
+### Line coverage
+
+`codegraph tests` says which tests lead to a symbol; a coverage report says which lines ran.
+codegraph does not run the tests itself, it reads what your test tool writes: lcov or Cobertura
+XML. With coverage.py for example:
+
+```bash
+coverage run --source=app -m unittest && coverage lcov    # or: coverage xml
+codegraph coverage coverage.lcov
+```
+
+- `codegraph node <name>` then shows the percentage and the lines that never ran, and the graph
+  page gets a button **Color by coverage**, with a legend.
+- The result is kept in the cache, outside the repository: only the last report.
+- It belongs to the code that was measured: the files as they are now, or those of
+  `--commit <commit>` (a report from CI). A file that is different in the graph shows "out of
+  date", without a percentage. For `--branch`, use a report made on that branch.
+- A symbol that is not in the report shows "no coverage data", never 0%.
+- Paths may be from another computer or start at another folder. One change of folder is used for
+  the whole report; files that it does not fit are named.
 
 ### Storage and scan mode
 
