@@ -186,6 +186,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `codegraph tests <name>` / `codegraph tests --branch <name>` | which tests reach it, nearest first, what no test reaches, and the command that runs only those (`--depth N`: only tests within N steps) |
 | `codegraph coverage <report>` / `codegraph coverage --branch <name>` | keep a coverage report, so `codegraph node` shows which lines never ran / what a branch changes or adds, least covered first |
 | `codegraph prime` | the ticket brief behind `/codegraph:prime` |
+| `codegraph tokens [repo]` | how many tokens codegraph gave Claude, and [an estimate of what it saved](#tokens-given-and-saved) |
 | `codegraph setup` / `codegraph doctor` | set up a repository / check every repository |
 | `codegraph refresh [repo]` | fetch and scan what changed (storage local: also writes the status file) |
 | `codegraph export [--check] [--workflow]` | write or check `.codegraph/`; add the GitHub Action |
@@ -251,6 +252,38 @@ codegraph coverage coverage.lcov
 - A symbol that is not in the report shows "no coverage data", never 0%.
 - Paths may be from another computer or start at another folder. One change of folder is used for
   the whole report; files that it does not fit are named.
+
+### Tokens given and saved
+
+The start page has a **Tokens** card for all repositories together, the page of each repository has
+its own, and `codegraph tokens [repo]` prints the same numbers: today, the last 7 days, in total.
+
+| Number | What it is |
+|---|---|
+| Given | what codegraph printed for Claude, errors and progress lines included |
+| Whole files | the files whose code it showed (`node --body`), read whole |
+| Saved, at most (estimate) | whole files minus given |
+
+**It is an estimate, and a high one.** codegraph does not know whether Claude would have read those
+files, or still reads them later. How it is worked out:
+
+- One token is taken as 4 characters, for both numbers, rounded up. Claude's own count differs, most
+  of all for code with many signs and numbers.
+- Only code that was really shown counts as saved. What `find`, `impact`, `prime` and every other command
+  print is only given, so it lowers the number.
+- A file counts once per session, on the day it was first shown. After `/clear` a new session starts.
+- Below 0 means that codegraph gave more than those files hold. It is shown like that.
+- Only commands that run inside Claude Code count, not what you type in a terminal. Not counted: the
+  web app (`--open`), `codegraph tokens` itself, and output sent to `/dev/null`. What a pipe such as
+  `| head` cuts off does count.
+
+The counts stay on this computer, in `tokens.jsonl` next to `repos.json`: only numbers and hashes, no
+code, names, paths or questions.
+
+```bash
+codegraph tokens --off     # stop counting (--on: start again)
+codegraph tokens --reset   # throw away what was counted
+```
 
 ### Storage and scan mode
 

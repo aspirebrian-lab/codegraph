@@ -20,7 +20,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from . import added, branches as br, covering, report
+from . import added, branches as br, covering, report, tokens
 from .graph import Graph, cached
 
 BODY = 400  # lines of one symbol
@@ -146,6 +146,7 @@ class Q:
             return
         text = path.read_text(encoding="utf-8", errors="replace")
         lines = text.split("\n")[n.line - 1: n.end]
+        tokens.showed(n.file, text)
         print(f"body ({self.g.base}):")
         now = Path(self.repo) / n.file
         if not now.exists() or now.read_text(encoding="utf-8", errors="replace") != text:

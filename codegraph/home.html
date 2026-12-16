@@ -30,11 +30,18 @@
   pre { margin: 0; background: #0d0e10; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: 11px/1.4 ui-monospace, Menlo, monospace; color: var(--muted); white-space: pre-wrap; max-height: 110px; overflow: auto; }
   .failed { color: var(--bad); } .note { color: var(--changed); font-size: 12px; }
   .empty { grid-column: 1 / -1; color: var(--muted); }
+  .tokens table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .tokens th, .tokens td { text-align: right; padding: 3px 0 3px 14px; font-weight: 400; }
+  .tokens th { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .tokens td:first-child { text-align: left; padding-left: 0; } .tokens .below { color: var(--changed); }
+  .tokens { margin: 20px 24px 0; max-width: 560px; } .tokens h2 { margin: 0; font-size: 15px; }
+  .tokens td { font-size: 15px; } .tokens td:first-child { font-size: 13px; }
   code { font: 12px ui-monospace, Menlo, monospace; color: var(--text); }
 </style>
 </head>
 <body>
 <header><h1>codegraph</h1><span id="sub">repositories</span></header>
+<section class="card tokens" id="tokens" hidden></section>
 <main id="cards"></main>
 <script>
 const $ = id => document.getElementById(id);
@@ -92,7 +99,23 @@ function render(list) {
   for (const c of list) if (c.job && c.job.state === "running") watch(c.name);
 }
 
+function tokensCard(t) {
+  const n = v => `<td class="${v < 0 ? "below" : ""}">${v.toLocaleString("en-US")}</td>`;
+  return "<h2>Tokens</h2>" + (t.rows
+    ? `<table><tr><th></th>${t.periods.map(p => `<th>${esc(p)}</th>`).join("")}</tr>`
+      + t.rows.map(r => `<tr title="${esc(r.about)}"><td>${esc(r.label)}</td>${r.numbers.map(n).join("")}</tr>`).join("")
+      + `</table><div class="muted">${esc(t.note)}</div>`
+    : `<div class="muted">Nothing counted yet. The numbers start when Claude uses codegraph.</div>`)
+    + (t.on ? "" : `<div class="muted">Counting is off: <code>codegraph tokens --on</code></div>`);
+}
+
+async function tokens() {
+  $("tokens").innerHTML = tokensCard(await (await fetch("/api/tokens")).json());
+  $("tokens").hidden = false;
+}
+
 async function load() {
+  tokens();
   const r = await fetch("/api/repos");
   render(await r.json());
 }

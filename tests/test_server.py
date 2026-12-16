@@ -102,6 +102,18 @@ class StartPage(unittest.TestCase):
         self.assertIn(b'id="home"', graph)
         self.assertEqual(self.ask("GET", "/r/nope/")[0], 404)
 
+    def test_tokens_card(self):
+        from codegraph import tokens
+        status, body = self.ask("GET", "/api/tokens")
+        self.assertEqual((status, json.loads(body)["rows"]), (200, None))  # nothing counted yet
+        shop = repos.named("shop")["path"]
+        for repo, given in ((tokens.repo_key(shop), 5), ("another", 20)):
+            tokens._append({"day": 1, "repo": repo, "given": given, "files": {}})
+        total = [json.loads(self.ask("GET", path)[1])["rows"][0]["numbers"][-1]
+                 for path in ("/api/tokens", "/api/tokens/shop")]
+        self.assertEqual(total, [25, 5])
+        self.assertEqual(self.ask("GET", "/api/tokens/nope")[0], 404)
+
 
 if __name__ == "__main__":
     unittest.main()

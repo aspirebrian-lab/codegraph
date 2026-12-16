@@ -24,6 +24,7 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 | What a branch changes, adds and affects | `codegraph branch <name or fragment>` | per file + hops |
 | Which tests to run for X, or for a branch | `codegraph tests <name> [--depth 3]`, `codegraph tests --branch <name> [--depth 3]` | 1 line per test + the command |
 | Which lines of X never ran | `codegraph coverage <report>` once (lcov or Cobertura XML), then `codegraph node <name>` | 1 line extra |
+| What codegraph gave and saved (an estimate: always say so) | `codegraph tokens [repo]` | 5 lines |
 | What a branch leaves uncovered | `codegraph coverage [<report>] --branch <name>` | 1 line per symbol, least covered first |
 
 Rules that keep tokens low:

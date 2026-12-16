@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from codegraph import __main__ as cli
-from codegraph import repos, server
+from codegraph import live, repos, server
 
 GIT = ["git", "-c", "user.name=test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false"]
 
@@ -65,6 +65,15 @@ class Live(unittest.TestCase):
         state = {"extra": {}, "jobs": jobs,
                  "args": argparse.Namespace(depth=2, no_lsp=True, offline=offline)}
         return server.Watcher(state), jobs
+
+    def test_a_page_of_an_older_codegraph_is_written_again(self):
+        root = self.repo.resolve()
+        page = cli.cache_of(root) / "index.html"
+        self.assertEqual(live.moved(root), "")
+        os.utime(page, (1, 1))
+        self.assertEqual(live.moved(root), "branches")
+        self.assertTrue(cli.update_branches(str(root)))
+        self.assertEqual(live.moved(root), "")
 
     def test_a_new_branch_appears_without_indexing(self):
         self.branch(self.repo, "faster")
