@@ -39,13 +39,41 @@ group codegraph
  x1noif	function	45-62	default_base()	py:.:default_base		fa8t51 oq7g4o
  yml7nh	function	94-96	adapter.wrap()	py:.:adapter.wrap	9q8kjg
 
+@codegraph/added.py	python	05do45		3qvfj9 4gvfhx 653eg0 l1w215 qj1ees
+ 186dtr	function	394-410	_contents()	py:.:_contents				The text of each `commit:path` in one git process; None for what is not a file.
+ 1f335a	class	259-288	Names	py:.:Names				The declarations of the base graph by name, to link what a branch adds to them.
+ 2cd5y5	function	148-156	_close()	py:.:_close				(end, opening brace or None) of a declaration from `i`: the `}` of its body, or `;`.
+ 367h9p	class	32-37	Decl	py:.:Decl
+ 394gp0	function	204-227	_csharp()	py:.:_csharp		2cd5y5 ey06xd gve6bz siseku	653eg0
+ 4fy8cb	function	48-50	plain()	py:.:plain				`Cart.add()` -> `Cart.add`; rust-analyzer's "`View<'a>`.compare()" -> `View.compare`.
+ 7ldwml	class	299-304	File	py:.:File			824hj2	A file that the branch changes: its path in the base and on the branch, and its code.
+ 824hj2	class	41-45	Source	py:.:Source
+ 8anq0s	function	68-92	read()	py:.:read		1jy5jz 367h9p 394gp0 45derp 5qtin8 824hj2 cr1g1d gnruf7 gpvmww j1s9px qxkvz5 rtgkm3 rwf92i u6pn55	m4251r qj1ees	The Source of a file, or None when its code cannot be read.
+ cr1g1d	function	172-196	_rust()	py:.:_rust		2cd5y5 gj2khx gve6bz siseku sx4l6d
+ gj2khx	function	159-169	_generics()	py:.:_generics				`text` without what stands between `<` and `>`; the `>` of `->` is none.
+ gnruf7	function	125-139	_python()	py:.:_python		367h9p 824hj2 l1w215 mz16lh pybq0f rwf92i
+ gve6bz	function	230-232	_lines()	py:.:_lines		367h9p
+ h1em9s	function	413-461	by_branch()	py:.:by_branch		186dtr 4fy8cb 4gvfhx 7ldwml 8anq0s hs2q7y lkn6xf n75gbi n7vj7d tow1hc ttslwc yke8c1	1f335a	{"nodes": what the branch adds, "edges": their links}. A new file that declares something
+ hs2q7y	function	343-375	links()	py:.:links		4fy8cb or43h3? tow1hc yke8c1 z1s82p	1f335a 7ldwml	(source id, target id, kind) for each name in the file that means one node, where the
+ ib4hxv	function	262-272	Names.__init__()	py:.:Names.__init__	1f335a	tow1hc yke8c1	l1w215
+ lkn6xf	function	284-288	Names.at()	py:.:Names.at	1f335a	4fy8cb tow1hc	367h9p	The base node of a declaration that was there already, or None.
+ n75gbi	function	380-391	_changed_files()	py:.:_changed_files		rtgkm3		[(path in the base or None, path on the branch)] of the files a branch adds or changes.
+ n7vj7d	function	274-282	Names.group()	py:.:Names.group	1f335a	ugow6u yke8c1		The group of a file: its own, else that of its neighbours, else its top folder.
+ qxkvz5	function	106-122	_blank_rust()	py:.:_blank_rust		or43h3?
+ rtgkm3	function	59-65	language()	py:.:language			m4251r	The language of a path when its declarations can be read, else None.
+ rwf92i	function	95-96	_blank()	py:.:_blank
+ tow1hc	function	53-54	short()	py:.:short		4fy8cb
+ ttslwc	function	235-250	new_in()	py:.:new_in			824hj2	The declarations of `new` whose name `old` (None: a new file) does not have. With more of
+ yke8c1	function	255-256	family()	py:.:family
+ z1s82p	function	307-340	_targets()	py:.:_targets		4fy8cb yke8c1	1f335a 3qvfj9 7ldwml	The nodes that `word` can mean: one when it is clear.
+
 @codegraph/branches.py	python	2xdm6i
- 2a12zw	function	17-19	git()	py:.:git
- 2q55bm	function	101-129	overlay()	py:.:overlay		5w05fs 87t2cr kulv8n m4xckz
- 5w05fs	function	68-90	impact()	py:.:impact				{node: hops} for everything that uses `start`, up to `depth` hops.
- 87t2cr	function	41-65	changed_lines()	py:.:changed_lines		2a12zw		{file: (removed or edited base lines, added lines in branch, status)}.
- kulv8n	function	22-38	branches()	py:.:branches		2a12zw		Local and remote branches with commits that the base does not have.
- m4xckz	function	93-98	shown()	py:.:shown				The changed nodes to count and list: symbols, and files where no symbol changed
+ 2a12zw	function	20-22	git()	py:.:git
+ 2q55bm	function	104-134	overlay()	py:.:overlay		1f335a 5w05fs 87t2cr h1em9s kulv8n m4xckz
+ 5w05fs	function	71-93	impact()	py:.:impact				{node: hops} for everything that uses `start`, up to `depth` hops.
+ 87t2cr	function	44-68	changed_lines()	py:.:changed_lines		2a12zw	05do45	{file: (removed or edited base lines, added lines in branch, status)}.
+ kulv8n	function	25-41	branches()	py:.:branches		2a12zw		Local and remote branches with commits that the base does not have.
+ m4xckz	function	96-101	shown()	py:.:shown				The changed nodes to count and list: symbols, and files where no symbol changed
 
 @codegraph/claudemd.py	python	bq323k
  i3hgix	function	57-72	apply()	py:.:apply				Replaces the old block between the markers, or adds the block at the end (blank line
@@ -143,16 +171,17 @@ group codegraph
  xf2qsj	function	602-633	merge_python()	py:.:merge_python		bd33vp c93y99 ly8lrv	l1w215
 
 @codegraph/javascript.py	python	653eg0		4gvfhx l1w215
- 1vjgpr	function	241-249	_depths()	py:.:_depths
+ 1vjgpr	function	257-265	_depths()	py:.:_depths
  45derp	function	65-132	scan()	py:.:scan		em95kf		(code with comments, strings, template text and regexes blanked; [(string, offset)]).
- 5qtin8	function	252-254	bundled()	py:.:bundled				Built or minified code: very large, or very long lines. It stays a file only.
+ 5qtin8	function	268-270	bundled()	py:.:bundled				Built or minified code: very large, or very long lines. It stays a file only.
  7q6c4f	function	43-45	files()	py:.:files		jj1zvq
  8fh1si	function	214-215	declarations.close()	py:.:declarations.close	zi8ut5
  9ti5cd	function	193-207	function_value()	py:.:function_value		qw9x7x sx4l6d zy8awm		Where the function ends that starts at `k` (`function (...) {`, `(...) =>`, `x =>`), or None.
  em95kf	function	48-49	_blank()	py:.:_blank
+ gpvmww	function	241-254	nested()	py:.:nested		or43h3? zi8ut5		The declarations in order of start, each with its dotted name (`qual`), its lines and the
  j1s9px	function	52-62	script_only()	py:.:script_only		em95kf or43h3?		The HTML with everything but its inline scripts blanked, lines kept.
- nu7quy	function	299-305	build.owner()	py:.:build.owner	oincwk			The innermost declaration around `pos`, else the file.
- oincwk	function	257-319	build()	py:.:build		45derp 4gvfhx 5qtin8 7q6c4f c93y99 cb6m20 j1s9px nu7quy or43h3? rkbd1g ugow6u zi8ut5	l1w215
+ nu7quy	function	307-313	build.owner()	py:.:build.owner	oincwk			The innermost declaration around `pos`, else the file.
+ oincwk	function	273-327	build()	py:.:build		45derp 4gvfhx 5qtin8 7q6c4f c93y99 cb6m20 gpvmww j1s9px nu7quy or43h3? rkbd1g ugow6u	l1w215
  qw9x7x	function	195-196	function_value.close()	py:.:function_value.close	9ti5cd
  siseku	function	135-145	_pairs()	py:.:_pairs		or43h3?		{index of an opening bracket: index just after the one that closes it}.
  sx4l6d	function	148-158	_statement_end()	py:.:_statement_end				For `x => expr`: the end of the expression, at `;` or a line end outside brackets.
@@ -190,12 +219,13 @@ group codegraph
  vv0h1y	function	56-78	Client.request()	py:.:Client.request	p8kpqu	fpm9f3 i7gk5z or43h3?
 
 @codegraph/marteko.py	python	qj1ees		4gvfhx l1w215
+ 1jy5jz	function	71-78	labelled()	py:.:labelled		9h7bj6		The declarations of a file as (keyword, name, label, first line, last line), lines 0-based.
  9h7bj6	function	49-68	_declarations()	py:.:_declarations				(keyword, name, first line, last line), lines 0-based.
  fa5ezu	function	31-36	files()	py:.:files
  kbol7w	function	39-46	_app()	py:.:_app				The app folder a file belongs to: the nearest folder with Marteko.toml or app.settings.
- py54x6	function	84-172	build()	py:.:build		3tkz3q 4gvfhx 8scbga 9h7bj6 c93y99 cb6m20 fa5ezu kbol7w lpfwvd or43h3? p8kpqu quxomo rkbd1g vokitb	l1w215
- quxomo	function	71-81	find_server()	py:.:find_server			py54x6
- vokitb	function	111-116	build.owner_of()	py:.:build.owner_of	py54x6
+ py54x6	function	94-176	build()	py:.:build		1jy5jz 3tkz3q 4gvfhx 8scbga c93y99 cb6m20 fa5ezu kbol7w lpfwvd or43h3? p8kpqu quxomo rkbd1g vokitb	l1w215
+ quxomo	function	81-91	find_server()	py:.:find_server			py54x6
+ vokitb	function	115-120	build.owner_of()	py:.:build.owner_of	py54x6
 
 @codegraph/prime.py	python	8ev8xi	0wp289 g7cbum	l1w215 om050o
  87u6dy	function	39-56	keywords()	py:.:keywords				Code-like words first: `backticked`, paths, CamelCase, snake_case, then plain words.
@@ -226,7 +256,7 @@ group codegraph
  z5gbs1	function	230-231	_Resolver.module()	py:.:_Resolver.module	c52pel	wg8k7e	pybq0f
 
 @codegraph/query.py	python	00vmh2	0wp289	l1w215
- 0ix2wq	function	197-237	run()	py:.:run		0ss9p5 0wp289 2vn33r h8fydy hsanyg lyatbc ntkkfs om050o s4lfb5	l1w215
+ 0ix2wq	function	217-257	run()	py:.:run		0ss9p5 0wp289 2vn33r h8fydy hsanyg lyatbc ntkkfs om050o s4lfb5	l1w215
  0p5mj6	function	65-75	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
  0ss9p5	function	89-105	Q.overview()	py:.:Q.overview	om050o	kulv8n
  2vn33r	function	107-114	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
@@ -235,10 +265,11 @@ group codegraph
  h8fydy	function	159-166	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
  hsanyg	function	116-141	Q.node()	py:.:Q.node	om050o	0p5mj6 k9qs4k xgxwox
  k9qs4k	function	81-86	Q.listing()	py:.:Q.listing	om050o
- lyatbc	function	168-194	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr kulv8n r8il25
- om050o	class	31-194	Q	py:.:Q
+ lyatbc	function	187-214	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr kulv8n r8il25 tdapbh	05do45
+ om050o	class	31-214	Q	py:.:Q
  qikrdu	function	41-63	Q.resolve()	py:.:Q.resolve	om050o
  r8il25	function	151-157	Q._print_hops()	py:.:Q._print_hops	om050o
+ tdapbh	function	168-185	Q._print_added()	py:.:Q._print_added	om050o	1f335a h1em9s
  xgxwox	function	77-79	Q.short()	py:.:Q.short	om050o	y95zvv
  y95zvv	function	27-28	handle()	py:.:handle
 
@@ -337,40 +368,43 @@ group codegraph
  w2zv7g	function	73-83	write_status()	py:.:write_status		fr5ivh	8zq2io	Writes STATUS.md as bytes with "\n" line ends. A scan that changes nothing except the
  z065xm	function	58-60	read()	py:.:read		8946u9 fxmzyf		(graph, meta) from wherever the storage says, or (None, None).
 
-@codegraph/viewer.html	javascript	39b7xp	2mjbnh? 3fx6s1? 4yxp9o? 7eci7q? 81j3yp? hllf67? i4vzqd? iu87t6? pem26y? utx6c4? yok1uu?
- 1k9nk3	function	471-471	filters.sync()	js:.:filters.sync	2mjbnh
- 1kvfga	function	148-148	packFixtures.free()	js:.:packFixtures.free	34gfuz
- 2mjbnh	function	457-489	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
- 34gfuz	function	130-157	packFixtures()	js:.:packFixtures		1kvfga?
- 3fx6s1	function	437-456	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? pem26y? yok1uu?
- 3m9lr4	function	224-233	impactOf()	js:.:impactOf
- 4yxp9o	function	366-366	$()	js:.:$
- 576oqa	function	308-308	draw.hopColor()	js:.:draw.hopColor	pem26y
- 57p9tk	function	387-414	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? k9snim? pem26y?
- 7003sx	function	415-436	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
- 7eci7q	function	495-501	release()	js:.:release		81j3yp? pem26y? yok1uu?
- 81j3yp	function	490-494	select()	js:.:select		pem26y? yok1uu?
- 8s9ed1	function	349-352	line()	js:.:line		snx2dp? vsymqq?
- c4eeu0	function	395-395	detail.item()	js:.:detail.item	57p9tk	k9snim?
- c57ibl	function	375-386	peekOf()	js:.:peekOf		k9snim?
- dfok7u	function	295-295	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
- hllf67	function	256-262	fit()	js:.:fit		pem26y? z03zcc?
- i4vzqd	function	252-255	resize()	js:.:resize		pem26y?
- iu87t6	function	355-363	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
- k9snim	function	367-367	esc()	js:.:esc
- kgqzfh	function	158-158	radius()	js:.:radius
- pem26y	function	291-348	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
- pzh7rf	function	420-420	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
- r0hl0q	function	332-337	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
- snx2dp	function	263-263	sx()	js:.:sx
- u64bqu	function	236-249	overlay()	js:.:overlay
- utx6c4	function	120-124	fixtureFolder()	js:.:fixtureFolder
- vsymqq	function	263-263	sy()	js:.:sy
- xm103f	function	159-213	layout()	js:.:layout		34gfuz?
- yok1uu	function	370-374	panel()	js:.:panel		57p9tk? 7003sx?
- z03zcc	function	222-222	visible()	js:.:visible
- z0o7xo	function	264-264	colorOf()	js:.:colorOf
- zqd63w	function	265-290	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
+@codegraph/viewer.html	javascript	39b7xp	2mjbnh? 3fx6s1? 40cxvf? 4yxp9o? 7eci7q? 81j3yp? hllf67? i4vzqd? iu87t6? kgqzfh? pem26y? utx6c4? yok1uu?
+ 1k9nk3	function	548-548	filters.sync()	js:.:filters.sync	2mjbnh
+ 1kvfga	function	167-167	packFixtures.free()	js:.:packFixtures.free	34gfuz
+ 2mjbnh	function	534-566	filters()	js:.:filters		1k9nk3? 4yxp9o? hllf67? k9snim? pem26y?
+ 34gfuz	function	149-176	packFixtures()	js:.:packFixtures		1kvfga?
+ 3fx6s1	function	511-533	branches()	js:.:branches		4yxp9o? 7003sx? k9snim? lglbmm? pem26y? yok1uu?
+ 3m9lr4	function	286-295	impactOf()	js:.:impactOf
+ 40cxvf	function	102-110	connect()	js:.:connect
+ 4yxp9o	function	436-436	$()	js:.:$
+ 576oqa	function	377-377	draw.hopColor()	js:.:draw.hopColor	pem26y
+ 57p9tk	function	457-485	detail()	js:.:detail		3m9lr4? 4yxp9o? 81j3yp? c57ibl? k9snim? pem26y?
+ 7003sx	function	486-510	branchPanel()	js:.:branchPanel		4yxp9o? 81j3yp? k9snim? pem26y?
+ 7eci7q	function	572-579	release()	js:.:release		81j3yp? lglbmm? pem26y? yok1uu?
+ 81j3yp	function	567-571	select()	js:.:select		pem26y? yok1uu?
+ 8s9ed1	function	419-422	line()	js:.:line		snx2dp? vsymqq?
+ c4eeu0	function	465-465	detail.item()	js:.:detail.item	57p9tk	k9snim?
+ c57ibl	function	445-456	peekOf()	js:.:peekOf		k9snim?
+ dfok7u	function	358-358	draw.onScreen()	js:.:draw.onScreen	pem26y	snx2dp? vsymqq?
+ hllf67	function	319-325	fit()	js:.:fit		pem26y? z03zcc?
+ i4vzqd	function	315-318	resize()	js:.:resize		pem26y?
+ iu87t6	function	425-433	nodeAt()	js:.:nodeAt		snx2dp? vsymqq? z03zcc?
+ k9snim	function	437-437	esc()	js:.:esc
+ kgqzfh	function	177-177	radius()	js:.:radius
+ lglbmm	function	276-283	lay()	js:.:lay		40cxvf? wqqvlc?
+ pem26y	function	354-418	draw()	js:.:draw		576oqa? 8s9ed1? dfok7u? r0hl0q? snx2dp? u64bqu? vsymqq? z03zcc? z0o7xo? zqd63w?
+ pzh7rf	function	492-492	branchPanel.item()	js:.:branchPanel.item	7003sx	k9snim?
+ r0hl0q	function	402-407	draw.ring()	js:.:draw.ring	pem26y	snx2dp? vsymqq? z03zcc?
+ snx2dp	function	326-326	sx()	js:.:sx
+ u64bqu	function	298-312	overlay()	js:.:overlay
+ utx6c4	function	139-143	fixtureFolder()	js:.:fixtureFolder
+ vsymqq	function	326-326	sy()	js:.:sy
+ wqqvlc	function	275-275	shownBranch()	js:.:shownBranch
+ xm103f	function	178-232	layout()	js:.:layout		34gfuz?
+ yok1uu	function	440-444	panel()	js:.:panel		57p9tk? 7003sx?
+ z03zcc	function	284-284	visible()	js:.:visible
+ z0o7xo	function	327-327	colorOf()	js:.:colorOf
+ zqd63w	function	328-353	drawFixtures()	js:.:drawFixtures		snx2dp? vsymqq? z03zcc?
 
 @codegraph/workflow.py	python	zi9ixf
  1znlha	function	103-113	write()	py:.:write		jkunmc x1noif	hdd68y?

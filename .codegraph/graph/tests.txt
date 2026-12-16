@@ -25,6 +25,37 @@ group tests
 
 @tests/fixtures/scip/price.ts.txt	files	2wth2j
 
+@tests/test_added.py	python	rflf43		l1w215 om050o
+ 0wa9fi	function	125-130	Added.test_two_branches_that_add_the_same_function_stay_apart()	py:.:Added.test_two_branches_that_add_the_same_function_stay_apart	ytrkxp	a9eyek jzrb52 mgoz41
+ 1wu3x3	function	56-58	Case.links()	py:.:Case.links	7ohvam
+ 38b9rm	function	93-98	Added.test_a_new_file_gets_a_node_to_hold_its_functions()	py:.:Added.test_a_new_file_gets_a_node_to_hold_its_functions	ytrkxp	1wu3x3 a9eyek jzrb52 mgoz41
+ 4bsh6j	function	17-18	git()	py:.:git
+ 4cnimo	function	161-179	Scans.test_rust()	py:.:Scans.test_rust	4ihgnb	afrmoe
+ 4ihgnb	class	151-203	Scans	py:.:Scans				Rust and C# are read by tools in the base; a branch is read from the source, with the same names.
+ 7ohvam	class	21-58	Case	py:.:Case
+ a9eyek	function	36-41	Case.base()	py:.:Case.base	7ohvam	l1w215 m502q5 qpvrbo	3qvfj9 653eg0 qj1ees
+ afrmoe	function	154-155	Scans.found()	py:.:Scans.found	4ihgnb	8anq0s
+ aq4uaz	function	142-148	Added.test_the_branch_command_lists_them()	py:.:Added.test_the_branch_command_lists_them	ytrkxp	a9eyek lyatbc mgoz41 om050o
+ b52301	function	110-113	Added.test_a_call_into_a_library_is_not_linked()	py:.:Added.test_a_call_into_a_library_is_not_linked	ytrkxp	1wu3x3 a9eyek jzrb52 mgoz41
+ cjxif4	function	115-118	Added.test_code_outside_functions_in_a_new_file()	py:.:Added.test_code_outside_functions_in_a_new_file	ytrkxp	1wu3x3 a9eyek jzrb52 mgoz41
+ cyjxhf	function	132-140	Added.test_javascript_and_marteko()	py:.:Added.test_javascript_and_marteko	ytrkxp	1wu3x3 a9eyek f5tl8o jzrb52 mgoz41	7lckax?
+ edixvr	function	85-91	Added.test_a_renamed_file_adds_only_what_is_new_in_it()	py:.:Added.test_a_renamed_file_adds_only_what_is_new_in_it	ytrkxp	1wu3x3 a9eyek f5tl8o jzrb52 mgoz41
+ f5tl8o	function	53-54	Case.names()	py:.:Case.names	7ohvam
+ h8fc71	function	100-103	Added.test_comments_strings_and_ambiguous_names_give_no_links()	py:.:Added.test_comments_strings_and_ambiguous_names_give_no_links	ytrkxp	1wu3x3 a9eyek jzrb52 mgoz41
+ hr6hr1	function	181-183	Scans.test_rust_attributes_nested_comments_and_raw_names()	py:.:Scans.test_rust_attributes_nested_comments_and_raw_names	4ihgnb	afrmoe
+ jzrb52	function	50-51	Case.incoming()	py:.:Case.incoming	7ohvam	2q55bm
+ mgoz41	function	43-48	Case.branch()	py:.:Case.branch	7ohvam	4bsh6j qpvrbo
+ orbz1u	function	75-78	Added.test_an_existing_function_that_calls_the_new_one()	py:.:Added.test_an_existing_function_that_calls_the_new_one	ytrkxp	1wu3x3 a9eyek jzrb52 mgoz41
+ qpvrbo	function	29-34	Case.commit()	py:.:Case.commit	7ohvam	4bsh6j
+ sx91oh	function	120-123	Added.test_code_that_does_not_parse_is_skipped()	py:.:Added.test_code_that_does_not_parse_is_skipped	ytrkxp	a9eyek jzrb52 mgoz41
+ uex2ww	function	157-159	Scans.test_names_of_rust_analyzer_are_compared_without_generics()	py:.:Scans.test_names_of_rust_analyzer_are_compared_without_generics	4ihgnb	4fy8cb tow1hc
+ urkwm1	function	62-73	Added.test_one_new_function_that_calls_an_existing_one()	py:.:Added.test_one_new_function_that_calls_an_existing_one	ytrkxp	1wu3x3 a9eyek f5tl8o jzrb52 mgoz41
+ v7d2xv	function	80-83	Added.test_a_changed_or_moved_function_is_not_new()	py:.:Added.test_a_changed_or_moved_function_is_not_new	ytrkxp	a9eyek jzrb52 mgoz41
+ vhvbsc	function	185-203	Scans.test_csharp()	py:.:Scans.test_csharp	4ihgnb	afrmoe
+ wt3iug	function	22-27	Case.setUp()	py:.:Case.setUp	7ohvam	4bsh6j
+ x3thvl	function	105-108	Added.test_a_declaration_is_no_call_of_its_namesake()	py:.:Added.test_a_declaration_is_no_call_of_its_namesake	ytrkxp	1wu3x3 a9eyek jzrb52 mgoz41
+ ytrkxp	class	61-148	Added	py:.:Added			7ohvam
+
 @tests/test_auto.py	python	e1zsp3		am89f8
  0btj23	function	272-273	Plugin.test_powershell()	py:.:Plugin.test_powershell	eprr3h	ckkufj
  16yfjp	function	256-258	Plugin.sh()	py:.:Plugin.sh	eprr3h
