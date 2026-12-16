@@ -67,7 +67,7 @@ class Brief(Shop):
 
 
 class Several(Shop):
-    """The code of the picked functions in one call, instead of whole files."""
+    """The code of the picked functions in one call."""
 
     def ask(self, *argv):
         with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()):

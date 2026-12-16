@@ -1,6 +1,6 @@
 ---
 name: codegraph-guide
-description: Local code graph of a git repository (functions, types, files, who uses what) with every unmerged branch shown as incoming work and what it could affect. Use it BEFORE reading many files to understand code: to find where a symbol lives, who calls it, what a change or a branch could break, or to get an overview of an unfamiliar repo. Also when the user asks for a code graph, a map of the code, "wat raakt deze branch", impact analysis, or names codegraph. Works offline; Rust, Python and Marteko today, more languages through adapters.
+description: Local code graph of a git repository (functions, types, files, who uses what) with every unmerged branch shown as incoming work and what it could affect. Use it when the question is who uses a symbol, what a change or a branch could break, which tests to run, or which open branches touch the same code. Also when the user asks for a code graph, a map of the code, "wat raakt deze branch", impact analysis, or names codegraph. Works offline; Rust, Python and Marteko today, more languages through adapters.
 ---
 
 # codegraph
@@ -9,7 +9,7 @@ Indexes the **base branch** (`origin/HEAD`, else `main`/`master`) in its own git
 
 The `codegraph` command comes with the plugin (its `bin/` is on your shell's PATH). Outside Claude Code: `pipx install git+https://github.com/aspirebrian-lab/codegraph`.
 
-## For you (the model): ask the graph, then read only what you need
+## For you (the model): what you can ask
 
 Each answer is compact text, one fact per line, capped by `--limit` (default 15). Run from inside the repo, or pass `--repo <path or name>`; `codegraph repos` lists the registered names.
 
@@ -27,14 +27,15 @@ Each answer is compact text, one fact per line, capped by `--limit` (default 15)
 | What codegraph gave and saved (an estimate: always say so) | `codegraph tokens [repo]` | 5 lines |
 | What a branch leaves uncovered | `codegraph coverage [<report>] --branch <name>` | 1 line per symbol, least covered first |
 
-Rules that keep tokens low:
-- Start with `find` or `node`, not with reading whole files. Read code with `--body`, several symbols in one call, instead of `cat`, `sed` or Read on a file. Open a file only for what the graph does not hold (markup, styles, config, uncommitted code) or to edit it, and then only those lines.
+Work and read the way you normally do; the graph is there for questions that searching answers badly.
+
+- Several symbols in one `node ... --body` call is cheaper than one call each. Is most of a file needed? Then just read the file.
 - `tests` follows every link, so a central function is reached by most tests: `--depth 3` keeps the nearest. It says which tests *lead to* a symbol, not which lines ran, and it cannot see a test that starts the program as another process. `[by name]` is a link that can be wrong. "No test reaches X" means that the graph knows no link. Code reached through a registry, `getattr` or HTTP has none; a function that is only passed on by its bare name (`key=rank`), not called, can miss one on a branch (not in Python). The command of `--branch` is for a checkout of that branch.
 - A read of a large code file can be stopped once, with its symbols and lines (a plugin hook). Take the ones you need with the `node ... --body` command it names; when the whole text is needed, the same read goes through the second time. The user can turn it off: `codegraph offer --off`.
 - `coverage` reads a report that the test tool wrote; it runs no tests. It is of the files as they are now, or of `--commit <commit>`; for `--branch`, use a report made on that branch. "no coverage data" is not 0%: the report does not have that symbol. "out of date" means that its file in the graph is not the measured one: make a new report. In Python the `def` line runs on import, so a function that no test calls is often a little above 0%: look at the lines that never ran.
 - An ambiguous name returns `path:line` handles: pass one back as the target.
-- Through the ticket flow: (1) once the goal is clear, ask the graph (`/codegraph:prime <ticket>`, `find|node|impact`) unless that is already in the conversation or memory and not older than the graph's last scan (`STATUS.md`, `codegraph overview`); read only the files it points to. (2) Before changing code, `impact` on what changes; name what it could affect. (3) After the commit and the PR, the status file: storage repo with the GitHub workflow (`.github/workflows/codegraph.yml`): leave `.codegraph/` out of the PR, the workflow writes it after the merge; storage repo without it: `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local: `codegraph refresh`. (4) Reviews: `codegraph branch <name>`.
-- `codegraph claude-md [--write]` puts these rules in the repo's CLAUDE.md.
+- After the commit and the PR, the status file: storage repo with the GitHub workflow (`.github/workflows/codegraph.yml`): leave `.codegraph/` out of the PR, the workflow writes it after the merge; storage repo without it: `codegraph export --base HEAD` and commit `.codegraph/` into the PR; storage local: `codegraph refresh`.
+- `codegraph claude-md [--write]` puts a short note about codegraph in the repo's CLAUDE.md.
 - If a command says there is no graph yet, build it once (below, ~1 min); it is cached per base commit.
 - The graph describes the base branch. When the checked-out branch is scanned too (scan auto, or `codegraph refresh`), `find`, `node`, `impact` and `tests <name>` read that one and start with `(branch ...)`; `--base main` asks the base. Without that line, or for uncommitted code, read the file.
 

@@ -1,4 +1,5 @@
-"""The rules block for a repository's CLAUDE.md, so Claude uses codegraph in the whole ticket flow.
+"""The rules block for a repository's CLAUDE.md, so Claude knows when codegraph can help. It does
+not tell Claude how to read code.
 
     block(storage, scan, name, key, workflow)   the text, between START and END
     apply(text, new_block)            put it in a CLAUDE.md (add at the end, or replace in place)
@@ -40,14 +41,11 @@ def block(storage: str, scan: str, name: str, key: Optional[str] = None, workflo
     lines = [
         START,
         f"## Codegraph ({name})",
-        f"1. Taking a ticket, once its goal is clear: get context from codegraph first (`/codegraph:prime {ticket}`, "
-        "`codegraph find|node|impact`) when it is not in this conversation or your memory yet, or when it is "
-        f"older than the graph's last scan (see `{status}` or `codegraph overview`). "
-        "Then read code per symbol, several in one call: `codegraph node <name or path:line> ... --body`. Open a "
-        "file only for what the graph does not hold (markup, config, uncommitted code), and then only that part.",
-        "2. Before changing code: `codegraph impact <symbol>` on what will change; name what it could affect.",
-        f"3. After the change is committed and the PR is made, the status file: {update}.",
-        "4. Reviews: `codegraph branch <name>`.",
+        "A local graph of who uses what. Work the way you normally do; ask it when that is quicker or surer than searching:",
+        "- What uses X, so what a change could break: `codegraph impact <symbol>`. Which tests reach it: `codegraph tests <symbol>`.",
+        "- What an open branch changes and affects, also for a review: `codegraph branch <name>`.",
+        f"- `/codegraph:prime {ticket}` only when the user asks for it.",
+        f"After the change is committed and the PR is made, the status file (`{status}`): {update}.",
     ]
     if scan == "manual":
         lines.append("Scan mode manual: nothing scans by itself; `codegraph refresh` (or \"Scan now\" on the start "

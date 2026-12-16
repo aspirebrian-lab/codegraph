@@ -2,9 +2,9 @@
 
 These instructions apply to coding agents working in this repository, including Codex/T3 and Claude Code. The files in `skills/*/SKILL.md` are the full workflows; read the matching one when a request triggers it. In T3, treat a request such as “prime ASP-67”, “open the graph”, or “set up codegraph” as the equivalent of the matching `/codegraph:*` skill. Slash commands are Claude Code plugin commands and are not required in T3.
 
-## Use the graph before exploring code
+## The graph, when it helps
 
-When a task asks about this repository or another registered repository, prefer `codegraph overview`, `find`, `node`, `impact`, `branch`, and `tests` before reading source files. Use `codegraph node ... --body` for focused source. Read files directly only for uncommitted changes or content the graph does not represent. Check `codegraph --version`; if the command is unavailable, use the repository's `bin/codegraph` or `python3 -m codegraph` from this checkout.
+Work and read code the way you normally do. `codegraph impact`, `tests` and `branch` answer what searching answers badly: what a change could break, which tests reach it, and which open branches touch the same code. Check `codegraph --version`; if the command is unavailable, use the repository's `bin/codegraph` or `python3 -m codegraph` from this checkout.
 
 ## Task workflows
 
@@ -15,4 +15,4 @@ When a task asks about this repository or another registered repository, prefer 
 
 ## Repository changes
 
-Before editing, run `codegraph impact <symbol>` for the main changed symbol when the graph is available. Preserve existing user changes. Do not commit or push unless the user asks. Use the project's `CLAUDE.md` for additional repository-specific conventions.
+Preserve existing user changes. Do not commit or push unless the user asks. Use the project's `CLAUDE.md` for additional repository-specific conventions.

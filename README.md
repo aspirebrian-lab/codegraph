@@ -4,8 +4,7 @@
 
 codegraph maps a git repository: functions, types and files, and who uses what. Every branch
 that is not merged yet shows up as **incoming work**: what it changes (orange) and what that
-could affect (pink). Claude reads the same graph through short text answers, so it reads a few
-lines instead of whole files.
+could affect (pink). Claude can ask the same graph, and gets short text answers.
 
 - Runs on your machine. No server, no account. Needs Python 3.9+ and git, nothing else.
 - Works as a Claude Code plugin (commands like `/codegraph:setup`) and as a plain `codegraph` command.
@@ -61,7 +60,7 @@ Claude looks at the repository, builds the graph and asks at most five questions
 | **Where does the graph live?** | **repo**: the folder `.codegraph/` is committed and travels with git, so teammates and CI skip indexing. **local**: it stays on your computer, in `~/.codegraph/<name>/`; nothing is written into the repository. | **repo** for a team, **local** to try it out or for a repository you don't own |
 | **When is it scanned?** | **auto**: after commits and merges on this computer. **manual**: only when you ask (`codegraph refresh`, or **Scan now** on the start page). | **auto**: the graph keeps itself current. **manual** shows "base moved" on the start page until you scan |
 | **Add the GitHub Action?** (only for **repo**) | **yes**: GitHub updates `.codegraph/` after every merge. **no**: only the PRs update it. | **yes**: see [section 5](#5-keep-the-graph-on-main-current-the-github-action-recommended) |
-| **Add the rules block to `CLAUDE.md`?** | Shows the diff first. | **yes**, so Claude uses the graph by itself |
+| **Add the rules block to `CLAUDE.md`?** | Shows the diff first. | **yes**, so Claude knows what it can ask the graph |
 
 Then Claude offers to commit what setup wrote. Running `/codegraph:setup` again is safe: it only
 checks and fixes. A repository that already has `.codegraph/` (a teammate set it up) is taken over
@@ -100,15 +99,18 @@ The graph page shares the same dark indigo panels and cyan focus styling. Graph 
 
 ## 4. Work with Claude
 
-With the `CLAUDE.md` block in place, Claude uses the graph by itself. What that looks like on a ticket:
+Claude works the way it always does. codegraph does not tell it how to read code; it answers the
+questions that searching answers badly. You ask them, or Claude does when one comes up:
 
-| Step | What happens | You can also type |
+| Question | What you get | Command |
 |---|---|---|
-| Start a ticket | Claude gets the context from the graph: the code the ticket is about and the branches that touch it, before reading files | `/codegraph:prime ABC-123` |
-| Before a change | Claude checks what could break | ask: *"what does changing `connect` affect?"* (`codegraph impact connect`) |
-| Read the code | Claude reads the functions it chose, in one call, not whole files | `codegraph node connect Server.start --body` |
-| After the PR | With the GitHub Action: nothing, it updates `.codegraph/` after the merge. Without it (storage **repo**): Claude runs `codegraph export --base HEAD` and commits `.codegraph/` into the PR | |
-| Review | Claude reads what a branch changes and affects | `codegraph branch feat/login` |
+| What could break if this changes? | who uses it, directly and through others | `codegraph impact connect` |
+| Which tests should run? | the tests that reach it, and the command that runs only those | `codegraph tests connect` |
+| What does this branch touch? | what it changes, adds and affects | `codegraph branch feat/login` |
+| Where does this ticket land? | likely code and the open branches that touch it: a start, not a complete list | `/codegraph:prime ABC-123` |
+
+After a pull request, the GitHub Action updates `.codegraph/` once it is merged. Without it (storage
+**repo**), run `codegraph export --base HEAD` and commit `.codegraph/` into the pull request.
 
 You can ask in plain words too: *"where is the login handled?"*, *"who calls `Server.start`?"*.
 
@@ -175,7 +177,7 @@ computer scans (`auto`) or you press **Scan now** (`manual`).
 | `/codegraph:setup [repo]` | add a repository, or check one; asks at most five questions |
 | `/codegraph:open [repo]` | open the web app: all repositories, or one repository's graph |
 | `/codegraph:prime <ticket>` | cheap context for one ticket: the ticket, the code it is about, branches that touch it |
-| `/codegraph:codegraph` | Claude uses this one by itself: it asks the graph before reading files |
+| `/codegraph:codegraph` | Claude uses this one when the question is what a change or a branch could break, or which tests to run |
 
 ### In a terminal (Claude runs these; you can too)
 
@@ -356,9 +358,9 @@ format, `{"ABC": "/path"}`, is still read and is rewritten on the next `add`.
 ### Claude rules (CLAUDE.md)
 
 `codegraph claude-md [repo|name] [--storage repo|local] [--scan auto|manual] [--write]` adds a short
-block of rules to the repository's `CLAUDE.md`, so Claude uses codegraph by itself in the whole
-ticket flow: context from the graph before reading files, `impact` before a change, the status file
-updated after the PR, `branch` in reviews. Without `--write` it only prints the diff. The block sits
+note to the repository's `CLAUDE.md`: which questions codegraph answers, and how the status file is
+kept after a pull request. It does not tell Claude how to read code. An older block told it to ask
+the graph first: run this again to replace it. Without `--write` it only prints the diff. The block sits
 between `<!-- codegraph:start -->` and `<!-- codegraph:end -->`; running it again replaces that block
 in place and leaves the rest of the file alone. Defaults: `storage` and `scan` from the repo's entry
 in `repos.json`, else storage `repo` when `.codegraph/` exists (otherwise `local`) and scan `manual`.
