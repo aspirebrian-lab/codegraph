@@ -137,8 +137,8 @@ def main(argv=None) -> None:
     print("\n## open branches touching this code: " + ("; ".join(touching) if touching else "none"))
     best = " ".join(handle(n) for n in picked if n.kind != "file" and not n.file.count(" "))
     first = " ".join(best.split()[:DETAIL]) or "<name or path:line> ..."
-    print("next: choose from the list what the ticket really needs and read only that code, in one call, e.g. "
-          f"`codegraph node {first} --body`; `codegraph impact <name>` before changing it")
+    print("next: choose from the list what the ticket really needs; code that it needs can be missing. Several in one call: "
+          f"`codegraph node {first} --body`; what a change could break: `codegraph impact <name>`")
 
 
 if __name__ == "__main__":

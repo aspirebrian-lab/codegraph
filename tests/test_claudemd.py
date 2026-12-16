@@ -27,7 +27,8 @@ class Block(unittest.TestCase):
         self.assertIn("codegraph export --base HEAD", b)
         self.assertIn("/codegraph:prime ASP-123", b)
         self.assertNotIn("codegraph refresh", b)
-        self.assertIn("... --body", b)
+        self.assertIn("only when the user asks", b)
+        self.assertNotIn("--body", b)  # it does not tell Claude how to read code
 
     def test_local_manual(self):
         b = block("local", "manual", "app")

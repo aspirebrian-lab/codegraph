@@ -157,7 +157,7 @@ class Q:
             print(f"  ... {len(lines) - BODY} more lines")
 
     def bodies(self, names: list) -> None:
-        """Only the code of several symbols: what to read before a change, without whole files."""
+        """Only the code of several symbols: in one answer."""
         done = set()
         for name in names:
             n = self.one(name)
