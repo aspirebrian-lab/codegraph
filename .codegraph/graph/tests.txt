@@ -160,6 +160,56 @@ group tests
  o7yfrz	function	60-61	Cli.git()	py:.:Cli.git	kwunqh
  re0753	function	15-17	write()	py:.:write
 
+@tests/test_covering.py	python	dl6dy8	4bsh6j	4gvfhx 7ohvam l1w215 m1k7hl? om050o
+ 0w2wim	class	127-245	OfABranch	py:.:OfABranch			cn4li5
+ 0yu7rn	function	367-377	OtherLanguages.test_csharp()	py:.:OtherLanguages.test_csharp	gugw2c	dml8ru g3dp4b mw8rjv
+ 168jsb	function	256-258	PythonRunners.test_every_file_that_unittest_finds()	py:.:PythonRunners.test_every_file_that_unittest_finds	sdk35t	a9eyek g3dp4b
+ 16qygx	function	98-102	OfASymbol.test_a_constructor_is_reached_through_its_class()	py:.:OfASymbol.test_a_constructor_is_reached_through_its_class	pbrxxf	a9eyek g3dp4b
+ 2l3paf	function	170-171	OfABranch.test_unknown_branch()	py:.:OfABranch.test_unknown_branch	0w2wim	a9eyek g3dp4b
+ 2n00xc	function	173-179	OfABranch.test_an_existing_test_that_now_calls_something_else()	py:.:OfABranch.test_an_existing_test_that_now_calls_something_else	0w2wim	a9eyek g3dp4b mgoz41
+ 3sdc8r	function	379-384	OtherLanguages.test_a_javascript_test_file_is_listed_without_a_command()	py:.:OtherLanguages.test_a_javascript_test_file_is_listed_without_a_command	gugw2c	a9eyek g3dp4b
+ 4vn9xg	function	281-288	PythonRunners.test_module_level_code()	py:.:PythonRunners.test_module_level_code	sdk35t	a9eyek g3dp4b
+ 55u2un	function	241-245	OfABranch.test_a_method_that_moves_to_a_base_class()	py:.:OfABranch.test_a_method_that_moves_to_a_base_class	0w2wim	a9eyek g3dp4b mgoz41
+ 56g8rz	function	260-273	PythonRunners.test_a_base_class_in_a_file_of_its_own()	py:.:PythonRunners.test_a_base_class_in_a_file_of_its_own	sdk35t	a9eyek dml8ru g3dp4b
+ 5s1zcm	function	290-296	PythonRunners.test_use_fixtures_and_classes_under_an_if()	py:.:PythonRunners.test_use_fixtures_and_classes_under_an_if	sdk35t	a9eyek g3dp4b
+ 68rg00	function	249-254	PythonRunners.test_django_has_a_runner_of_its_own()	py:.:PythonRunners.test_django_has_a_runner_of_its_own	sdk35t	a9eyek g3dp4b
+ 7r0h40	function	331-335	OtherLanguages.rust()	py:.:OtherLanguages.rust	gugw2c	mw8rjv	nkuxnc?
+ 7ttfe5	function	61-72	OfASymbol.test_through_a_helper_nearest_first_and_the_command_runs_them()	py:.:OfASymbol.test_through_a_helper_nearest_first_and_the_command_runs_them	pbrxxf	a9eyek dml8ru g3dp4b
+ 8stkr0	function	275-279	PythonRunners.test_a_mixin_is_no_test_of_its_own()	py:.:PythonRunners.test_a_mixin_is_no_test_of_its_own	sdk35t	a9eyek dml8ru g3dp4b
+ a7gejb	function	234-239	OfABranch.test_code_that_moves_to_another_file_and_is_imported_there()	py:.:OfABranch.test_code_that_moves_to_another_file_and_is_imported_there	0w2wim	a9eyek g3dp4b mgoz41
+ aacxnt	function	119-124	OfASymbol.test_not_sure_then_no_command()	py:.:OfASymbol.test_not_sure_then_no_command	pbrxxf	a9eyek g3dp4b
+ alllgg	function	79-82	OfASymbol.test_depth_narrows()	py:.:OfASymbol.test_depth_narrows	pbrxxf	a9eyek g3dp4b
+ ckqpeb	function	220-226	OfABranch.test_a_method_on_an_object_whose_class_is_known()	py:.:OfABranch.test_a_method_on_an_object_whose_class_is_known	0w2wim	a9eyek g3dp4b mgoz41
+ cn4li5	class	46-57	Ask	py:.:Ask			7ohvam
+ cwb4c1	function	110-117	OfASymbol.test_pytest_functions_and_fixtures()	py:.:OfASymbol.test_pytest_functions_and_fixtures	pbrxxf	a9eyek dml8ru g3dp4b
+ dml8ru	function	54-57	Ask.command()	py:.:Ask.command	cn4li5
+ g3dp4b	function	47-52	Ask.ask()	py:.:Ask.ask	cn4li5	npxbpc om050o y2lu4n
+ gugw2c	class	320-392	OtherLanguages	py:.:OtherLanguages			cn4li5
+ iblrra	function	350-360	OtherLanguages.test_rust_tests_in_a_file_with_another_module_name()	py:.:OtherLanguages.test_rust_tests_in_a_file_with_another_module_name	gugw2c	4gvfhx c93y99 dml8ru g3dp4b mgoz41 mw8rjv rkbd1g	nkuxnc?
+ iuykba	function	386-392	OtherLanguages.test_a_javascript_test_in_a_test_folder()	py:.:OtherLanguages.test_a_javascript_test_in_a_test_folder	gugw2c	a9eyek g3dp4b
+ jxogvz	function	165-168	OfABranch.test_only_text_changed()	py:.:OfABranch.test_only_text_changed	0w2wim	a9eyek g3dp4b mgoz41	1kk2zo?
+ mw8rjv	function	321-329	OtherLanguages.graph()	py:.:OtherLanguages.graph	gugw2c	4gvfhx c93y99 cb6m20 l1w215 qpvrbo rkbd1g
+ nudtss	function	228-232	OfABranch.test_only_the_indentation_changed()	py:.:OfABranch.test_only_the_indentation_changed	0w2wim	a9eyek g3dp4b mgoz41
+ pbrxxf	class	60-124	OfASymbol	py:.:OfASymbol			cn4li5
+ pbykai	function	139-148	OfABranch.test_what_it_adds_tests_included()	py:.:OfABranch.test_what_it_adds_tests_included	0w2wim	a9eyek dml8ru g3dp4b mgoz41
+ pef2to	function	203-207	OfABranch.test_the_base_went_on_in_the_same_file()	py:.:OfABranch.test_the_base_went_on_in_the_same_file	0w2wim	a9eyek g3dp4b mgoz41 qpvrbo
+ plyy03	function	158-163	OfABranch.test_a_renamed_test_file_runs_under_its_new_name()	py:.:OfABranch.test_a_renamed_test_file_runs_under_its_new_name	0w2wim	a9eyek dml8ru g3dp4b mgoz41
+ q3h9jj	function	187-194	OfABranch.test_a_call_that_the_branch_takes_out_reaches_nothing()	py:.:OfABranch.test_a_call_that_the_branch_takes_out_reaches_nothing	0w2wim	a9eyek g3dp4b mgoz41
+ qg6gky	function	298-301	PythonRunners.test_a_file_called_testing_is_no_test()	py:.:PythonRunners.test_a_file_called_testing_is_no_test	sdk35t	a9eyek g3dp4b mgoz41
+ qojys4	function	337-341	OtherLanguages.test_rust()	py:.:OtherLanguages.test_rust	gugw2c	7r0h40 dml8ru g3dp4b
+ r9e68l	function	362-365	OtherLanguages.test_a_raw_rust_name()	py:.:OtherLanguages.test_a_raw_rust_name	gugw2c	dml8ru g3dp4b mw8rjv	nkuxnc?
+ rsra3e	function	196-201	OfABranch.test_a_function_put_above_another_does_not_change_it()	py:.:OfABranch.test_a_function_put_above_another_does_not_change_it	0w2wim	a9eyek g3dp4b mgoz41
+ s1eg9v	function	89-96	OfASymbol.test_set_up_counts_for_every_test_of_the_class_and_its_subclasses()	py:.:OfASymbol.test_set_up_counts_for_every_test_of_the_class_and_its_subclasses	pbrxxf	a9eyek dml8ru g3dp4b
+ sdk35t	class	248-301	PythonRunners	py:.:PythonRunners			cn4li5
+ sx1dsv	function	128-137	OfABranch.test_one_covered_and_one_not()	py:.:OfABranch.test_one_covered_and_one_not	0w2wim	a9eyek g3dp4b mgoz41
+ t3swvs	function	74-77	OfASymbol.test_no_test_reaches_it()	py:.:OfASymbol.test_no_test_reaches_it	pbrxxf	a9eyek g3dp4b
+ vlegmf	function	181-185	OfABranch.test_existing_code_that_now_calls_something_else()	py:.:OfABranch.test_existing_code_that_now_calls_something_else	0w2wim	a9eyek g3dp4b mgoz41
+ vqnzmb	function	104-108	OfASymbol.test_a_link_by_name_is_marked()	py:.:OfASymbol.test_a_link_by_name_is_marked	pbrxxf	a9eyek g3dp4b
+ wdhwxy	function	150-156	OfABranch.test_a_test_that_the_branch_deletes_is_left_out_and_lines_are_the_branches()	py:.:OfABranch.test_a_test_that_the_branch_deletes_is_left_out_and_lines_are_the_branches	0w2wim	a9eyek g3dp4b mgoz41
+ ww0l2o	function	343-348	OtherLanguages.test_a_rust_test_that_a_branch_adds()	py:.:OtherLanguages.test_a_rust_test_that_a_branch_adds	gugw2c	7r0h40 dml8ru g3dp4b mgoz41
+ wyvabk	function	209-214	OfABranch.test_a_new_function_that_is_only_passed_on()	py:.:OfABranch.test_a_new_function_that_is_only_passed_on	0w2wim	a9eyek g3dp4b mgoz41
+ y3u6uu	function	84-87	OfASymbol.test_the_list_is_capped_but_not_the_command()	py:.:OfASymbol.test_the_list_is_capped_but_not_the_command	pbrxxf	a9eyek dml8ru g3dp4b
+
 @tests/test_export.py	python	fj39qm		4gvfhx l1w215
  35rd5q	function	25-26	snapshot()	py:.:snapshot
  532hpk	function	35-45	WriteAndRead.test_round_trip_is_exact()	py:.:WriteAndRead.test_round_trip_is_exact	oh1ut1	4gvfhx 9ryzmm bbaeh4 k4ad17 rkbd1g

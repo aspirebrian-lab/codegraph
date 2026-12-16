@@ -40,24 +40,24 @@ group codegraph
  yml7nh	function	94-96	adapter.wrap()	py:.:adapter.wrap	9q8kjg
 
 @codegraph/added.py	python	05do45		3qvfj9 4gvfhx 653eg0 l1w215 qj1ees
- 186dtr	function	394-410	_contents()	py:.:_contents				The text of each `commit:path` in one git process; None for what is not a file.
+ 186dtr	function	396-412	_contents()	py:.:_contents				The text of each `commit:path` in one git process; None for what is not a file.
  1f335a	class	259-288	Names	py:.:Names				The declarations of the base graph by name, to link what a branch adds to them.
  2cd5y5	function	148-156	_close()	py:.:_close				(end, opening brace or None) of a declaration from `i`: the `}` of its body, or `;`.
  367h9p	class	32-37	Decl	py:.:Decl
  394gp0	function	204-227	_csharp()	py:.:_csharp		2cd5y5 ey06xd gve6bz siseku	653eg0
  4fy8cb	function	48-50	plain()	py:.:plain				`Cart.add()` -> `Cart.add`; rust-analyzer's "`View<'a>`.compare()" -> `View.compare`.
- 7ldwml	class	299-304	File	py:.:File			824hj2	A file that the branch changes: its path in the base and on the branch, and its code.
+ 7ldwml	class	300-305	File	py:.:File			824hj2	A file that the branch changes: its path in the base and on the branch, and its code.
  824hj2	class	41-45	Source	py:.:Source
  8anq0s	function	68-92	read()	py:.:read		1jy5jz 367h9p 394gp0 45derp 5qtin8 824hj2 cr1g1d gnruf7 gpvmww j1s9px qxkvz5 rtgkm3 rwf92i u6pn55	m4251r qj1ees	The Source of a file, or None when its code cannot be read.
  cr1g1d	function	172-196	_rust()	py:.:_rust		2cd5y5 gj2khx gve6bz siseku sx4l6d
  gj2khx	function	159-169	_generics()	py:.:_generics				`text` without what stands between `<` and `>`; the `>` of `->` is none.
  gnruf7	function	125-139	_python()	py:.:_python		367h9p 824hj2 l1w215 mz16lh pybq0f rwf92i
  gve6bz	function	230-232	_lines()	py:.:_lines		367h9p
- h1em9s	function	413-461	by_branch()	py:.:by_branch		186dtr 4fy8cb 4gvfhx 7ldwml 8anq0s hs2q7y lkn6xf n75gbi n7vj7d tow1hc ttslwc yke8c1	1f335a	{"nodes": what the branch adds, "edges": their links}. A new file that declares something
- hs2q7y	function	343-375	links()	py:.:links		4fy8cb or43h3? tow1hc yke8c1 z1s82p	1f335a 7ldwml	(source id, target id, kind) for each name in the file that means one node, where the
+ h1em9s	function	415-464	by_branch()	py:.:by_branch		186dtr 4fy8cb 4gvfhx 7ldwml 8anq0s hs2q7y lkn6xf n75gbi n7vj7d tow1hc ttslwc yke8c1	1f335a	{"nodes": what the branch adds, "edges": their links}. A new file that declares something
+ hs2q7y	function	344-377	links()	py:.:links		4fy8cb or43h3? tow1hc yke8c1 z1s82p	1f335a 7ldwml	(source id, target id, kind) for each name in the file that means one node, where the
  ib4hxv	function	262-272	Names.__init__()	py:.:Names.__init__	1f335a	tow1hc yke8c1	l1w215
  lkn6xf	function	284-288	Names.at()	py:.:Names.at	1f335a	4fy8cb tow1hc	367h9p	The base node of a declaration that was there already, or None.
- n75gbi	function	380-391	_changed_files()	py:.:_changed_files		rtgkm3		[(path in the base or None, path on the branch)] of the files a branch adds or changes.
+ n75gbi	function	382-393	_changed_files()	py:.:_changed_files		rtgkm3		[(path in the base or None, path on the branch)] of the files a branch adds or changes.
  n7vj7d	function	274-282	Names.group()	py:.:Names.group	1f335a	ugow6u yke8c1		The group of a file: its own, else that of its neighbours, else its top folder.
  qxkvz5	function	106-122	_blank_rust()	py:.:_blank_rust		or43h3?
  rtgkm3	function	59-65	language()	py:.:language			m4251r	The language of a path when its declarations can be read, else None.
@@ -65,7 +65,7 @@ group codegraph
  tow1hc	function	53-54	short()	py:.:short		4fy8cb
  ttslwc	function	235-250	new_in()	py:.:new_in			824hj2	The declarations of `new` whose name `old` (None: a new file) does not have. With more of
  yke8c1	function	255-256	family()	py:.:family
- z1s82p	function	307-340	_targets()	py:.:_targets		4fy8cb yke8c1	1f335a 3qvfj9 7ldwml	The nodes that `word` can mean: one when it is clear.
+ z1s82p	function	308-341	_targets()	py:.:_targets		4fy8cb yke8c1	1f335a 3qvfj9 7ldwml	The nodes that `word` can mean: one when it is clear.
 
 @codegraph/branches.py	python	2xdm6i
  2a12zw	function	20-22	git()	py:.:git
@@ -81,6 +81,51 @@ group codegraph
  nyy51j	function	22-56	block()	py:.:block				The rules, START..END included, with the commands of this storage and scan mode.
  qyq5n2	function	77-89	plan()	py:.:plan		i3hgix		(unified diff, new full text) for `path`; the diff is empty when nothing changes.
  xnmnm1	function	92-97	_entry()	py:.:_entry		mi5uie uf1ott		(repo root, name, raw repos.json entry or {}) for a path or a registered name.
+
+@codegraph/covering.py	python	sc0nuo		4gvfhx l1w215 w0g4dg?
+ 1wxhwu	function	526-536	Tests._around()	py:.:Tests._around	vl7gum	kz1xn1 or43h3? qxkvz5 siseku u6pn55		The `mod` or `namespace` names around a symbol, outermost first.
+ 3rzto2	function	163-164	Tests._lay_over.name()	py:.:Tests._lay_over.name	m7c4oy	c75sl4
+ 3w8a9c	function	595-598	Tests._project()	py:.:Tests._project	vl7gum
+ 3yr2ew	function	538-544	Tests._above()	py:.:Tests._above	vl7gum			The nearest folder above a file for which `wanted(folder)` gives something, with that.
+ 4esh5e	function	248-264	Tests._attribute()	py:.:Tests._attribute	vl7gum	c75sl4 kz1xn1 or43h3?		The attribute that makes a Rust or C# function a test, or "".
+ 5566gf	function	51-52	words()	py:.:words
+ 62iqhk	function	405-408	Tests._python_file.origin()	py:.:Tests._python_file.origin	d1joi8
+ 7jdgs8	function	114-131	Tests.__init__()	py:.:Tests.__init__	vl7gum	9cmwf5 cad0d0 fdbl4j m7c4oy
+ 8xy9he	function	389-394	Tests._line()	py:.:Tests._line	vl7gum			A class and the classes it comes from, nearest first.
+ 9cmwf5	function	277-306	Tests._hidden_links()	py:.:Tests._hidden_links	vl7gum	m2nan0 tow1hc wdplnr wdytwo xy3rbi		What a function holds, what making an object runs, and what module-level code made.
+ ahay50	function	551-574	Tests._rust_module()	py:.:Tests._rust_module	vl7gum	1wxhwu kz1xn1		The module path of the file a Rust symbol is in, or None when that is not sure.
+ b5rxvg	function	462-465	Tests.reached()	py:.:Tests.reached	vl7gum	5w05fs		Everything that some test leads to.
+ c75sl4	function	46-48	bare()	py:.:bare		tow1hc		`Cart.r#match()` -> `match`.
+ cad0d0	function	324-355	Tests._python_tests()	py:.:Tests._python_tests	vl7gum	8xy9he d1joi8 m2nan0 yb0umz
+ d1joi8	function	396-450	Tests._python_file()	py:.:Tests._python_file	vl7gum	4fy8cb vjrv7h wdplnr
+ d3yztj	class	100-108	PyClass	py:.:PyClass				A Python class that can hold tests, or that such a class comes from.
+ fdbl4j	function	239-246	Tests._is_test()	py:.:Tests._is_test	vl7gum	4esh5e kz1xn1
+ fdczmc	function	177-199	Tests._python_links()	py:.:Tests._python_links	vl7gum	186dtr 2a12zw l1w215 m502q5		The links to and from the changed Python files as the adapter finds them in the code of
+ h13zp8	function	600-611	Tests._csharp()	py:.:Tests._csharp	vl7gum	1wxhwu 3yr2ew 4esh5e 4fy8cb	3w8a9c
+ jwghgs	function	58-62	own.first()	py:.:own.first	ziyxbo
+ kz1xn1	function	228-236	Tests.text()	py:.:Tests.text	vl7gum	186dtr		A file as it is in the graph's commit, or on the branch.
+ ls62my	function	576-593	Tests._rust()	py:.:Tests._rust	vl7gum	1wxhwu 3yr2ew 4esh5e ahay50 c75sl4 kz1xn1	wzcs7s
+ m2nan0	function	273-275	Tests._link()	py:.:Tests._link	vl7gum
+ m7c4oy	function	134-175	Tests._lay_over()	py:.:Tests._lay_over	vl7gum	186dtr 1f335a 2a12zw 3rzto2 4gvfhx 87t2cr 8anq0s fdczmc h1em9s n75gbi s7aqen yz66mt		Symbols get the place they have on the branch; what it deletes goes, what it adds comes.
+ murhce	function	86-90	last()	py:.:last				The last name of `a.b.c`, `a.b.c(..)` or `c[..]`.
+ n39aab	function	266-270	Tests.is_test_code()	py:.:Tests.is_test_code	vl7gum	1wxhwu		A test or what stands around it: no code that a test should reach.
+ n9mzx5	function	453-460	Tests.reaching()	py:.:Tests.reaching	vl7gum	5w05fs		[(test id, steps, found by name only)], nearest first.
+ oy9ubw	function	467-478	Tests.whole()	py:.:Tests.whole	vl7gum			A symbol with what stands in it: a class with its methods, a file with its symbols.
+ s7aqen	function	166-168	Tests._lay_over.left()	py:.:Tests._lay_over.left	m7c4oy	3rzto2
+ sxrk36	function	410-416	Tests._python_file.function()	py:.:Tests._python_file.function	d1joi8	murhce vkch1o
+ v8p4kb	function	496-516	Tests._python()	py:.:Tests._python	vl7gum	4fy8cb kz1xn1 vw8qsl
+ vjrv7h	function	418-448	Tests._python_file.scope()	py:.:Tests._python_file.scope	d1joi8	62iqhk d3yztj murhce sxrk36 tow1hc vkch1o vw8qsl xy3rbi
+ vkch1o	function	93-96	marked()	py:.:marked		murhce		The fixtures that `usefixtures("a", "b")` names in these expressions.
+ vl7gum	class	111-611	Tests	py:.:Tests				The tests of a graph, or of the graph with one branch laid over it.
+ vw8qsl	function	518-524	Tests._pytest()	py:.:Tests._pytest	vl7gum	kz1xn1
+ wdplnr	function	315-321	Tests._tree()	py:.:Tests._tree	vl7gum	kz1xn1
+ wdytwo	function	308-313	Tests._words()	py:.:Tests._words	vl7gum	5566gf kz1xn1
+ wzcs7s	function	546-549	Tests._package()	py:.:Tests._package	vl7gum	kz1xn1
+ xy3rbi	function	74-83	statements()	py:.:statements				The statements of a body, also those under an `if`, `try` or `with` (not `if __name__ == ..`).
+ y3z671	function	481-494	Tests.commands()	py:.:Tests.commands	vl7gum		h13zp8 ls62my v8p4kb	(commands that run only these tests, languages without a sure command).
+ yb0umz	function	357-387	Tests._class_tests()	py:.:Tests._class_tests	vl7gum	4gvfhx 8xy9he m2nan0 tow1hc vw8qsl	d3yztj	The tests that run as this class, with those of the classes it comes from.
+ yz66mt	function	201-226	Tests._compare()	py:.:Tests._compare	vl7gum	4fy8cb 5566gf ttslwc ziyxbo		Finds for the symbols of one file where they are on the branch, and if they changed.
+ ziyxbo	function	55-71	own()	py:.:own		jwghgs		The lines of a declaration with what decorates it, without the declarations inside it.
 
 @codegraph/export.py	python	8zq2io		4gvfhx l1w215
  4bzzdf	function	110-113	check()	py:.:check		efqgjj	l1w215	What differs between `.codegraph/` and the graph: a list of lines, empty when current.
@@ -257,24 +302,30 @@ group codegraph
  z5gbs1	function	230-231	_Resolver.module()	py:.:_Resolver.module	c52pel	wg8k7e	pybq0f
 
 @codegraph/query.py	python	00vmh2	0wp289	l1w215
- 0ix2wq	function	237-282	run()	py:.:run		0ss9p5 0wp289 2vn33r epveic h8fydy hsanyg lyatbc ntkkfs om050o s4lfb5	l1w215
- 0p5mj6	function	66-76	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
- 0ss9p5	function	90-106	Q.overview()	py:.:Q.overview	om050o	kulv8n
- 2vn33r	function	108-115	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
- 5ygpg6	function	163-169	Q._hops()	py:.:Q._hops	om050o	5w05fs
- 9sxszj	function	33-39	Q.__init__()	py:.:Q.__init__	om050o		l1w215
- epveic	function	152-161	Q.bodies()	py:.:Q.bodies	om050o	0p5mj6 mg9lt1		Only the code of several symbols: what to read before a change, without whole files.
- h8fydy	function	179-186	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
- hsanyg	function	117-134	Q.node()	py:.:Q.node	om050o	0p5mj6 k9qs4k mg9lt1 xgxwox
- k9qs4k	function	82-87	Q.listing()	py:.:Q.listing	om050o
- lyatbc	function	207-234	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr kulv8n r8il25 tdapbh	05do45
- mg9lt1	function	136-150	Q.body()	py:.:Q.body	om050o			The code of a symbol, as it is in the commit the graph is of.
- om050o	class	32-234	Q	py:.:Q
- qikrdu	function	42-64	Q.resolve()	py:.:Q.resolve	om050o
- r8il25	function	171-177	Q._print_hops()	py:.:Q._print_hops	om050o
- tdapbh	function	188-205	Q._print_added()	py:.:Q._print_added	om050o	1f335a h1em9s
- xgxwox	function	78-80	Q.short()	py:.:Q.short	om050o	y95zvv
- y95zvv	function	28-29	handle()	py:.:handle
+ 0ix2wq	function	308-361	run()	py:.:run		0ss9p5 0wp289 2vn33r epveic h8fydy hsanyg lyatbc npxbpc ntkkfs om050o s4lfb5 y2lu4n	l1w215
+ 0p5mj6	function	68-78	Q.one()	py:.:Q.one	om050o	qikrdu y95zvv
+ 0ss9p5	function	92-108	Q.overview()	py:.:Q.overview	om050o	kulv8n
+ 1vjfra	function	291-305	Q._print_tests()	py:.:Q._print_tests	om050o	y3z671? y95zvv
+ 2vn33r	function	110-117	Q.find()	py:.:Q.find	om050o	k9qs4k y95zvv
+ 5ygpg6	function	165-171	Q._hops()	py:.:Q._hops	om050o	5w05fs
+ 9sxszj	function	35-41	Q.__init__()	py:.:Q.__init__	om050o		l1w215
+ epveic	function	154-163	Q.bodies()	py:.:Q.bodies	om050o	0p5mj6 mg9lt1		Only the code of several symbols: what to read before a change, without whole files.
+ h8fydy	function	181-188	Q.impact()	py:.:Q.impact	om050o	0p5mj6 5ygpg6 r8il25 y95zvv
+ hsanyg	function	119-136	Q.node()	py:.:Q.node	om050o	0p5mj6 k9qs4k mg9lt1 xgxwox
+ k9qs4k	function	84-89	Q.listing()	py:.:Q.listing	om050o
+ lyatbc	function	231-249	Q.branch()	py:.:Q.branch	om050o	5ygpg6 87t2cr r8il25 s40w18 tdapbh xkinev	05do45
+ mg9lt1	function	138-152	Q.body()	py:.:Q.body	om050o			The code of a symbol, as it is in the commit the graph is of.
+ npxbpc	function	262-285	Q.tests_of_branch()	py:.:Q.tests_of_branch	om050o	1vjfra 87t2cr b5rxvg n39aab n9mzx5 s40w18 sx1ust vl7gum xkinev y95zvv	05do45
+ om050o	class	34-305	Q	py:.:Q
+ qikrdu	function	44-66	Q.resolve()	py:.:Q.resolve	om050o
+ r8il25	function	173-179	Q._print_hops()	py:.:Q._print_hops	om050o
+ s40w18	function	209-216	Q._pick()	py:.:Q._pick	om050o	kulv8n		The one branch that `name` means, or None after naming the branches there are.
+ sx1ust	function	288-289	Q._within()	py:.:Q._within	om050o
+ tdapbh	function	190-207	Q._print_added()	py:.:Q._print_added	om050o	1f335a h1em9s
+ xgxwox	function	80-82	Q.short()	py:.:Q.short	om050o	y95zvv
+ xkinev	function	218-229	Q._changed()	py:.:Q._changed	om050o			{path: the symbols that the changed lines are in, the most specific ones}.
+ y2lu4n	function	251-260	Q.tests()	py:.:Q.tests	om050o	0p5mj6 1vjfra n9mzx5 oy9ubw sx1ust vl7gum y95zvv
+ y95zvv	function	30-31	handle()	py:.:handle
 
 @codegraph/rank.py	python	3kehgp
  74eft9	function	35-36	parts()	py:.:parts		mn99pi
