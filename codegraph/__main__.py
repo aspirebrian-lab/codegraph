@@ -240,7 +240,7 @@ def describe(e: dict) -> str:
 
 USAGE = """codegraph --open                         the start page: every repository, on 127.0.0.1
 codegraph [repo] [--base B] [--open]   build the graph page for a repository
-codegraph overview | find | node | impact | branch ...   compact answers (see `codegraph find -h`)
+codegraph overview | find | node | impact | branch | tests ...   compact answers (see `codegraph find -h`)
 codegraph prime [--key ASP] < ticket.txt                 a short brief for one ticket
 codegraph setup [repo] [--storage repo|local] [--scan auto|manual] [--workflow yes|no] [--key ABC] [--yes] [--json]   guide a repository in
 codegraph doctor                         check every repository in the list
