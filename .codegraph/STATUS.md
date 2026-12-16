@@ -1,11 +1,11 @@
-# codegraph status: codegraph
+# codegraph status: bench
 
-- Repository: codegraph
-- Base: HEAD @ ebe32cf (commit of the last scan)
+- Repository: bench
+- Base: HEAD @ 5c4c1df (commit of the last scan)
 - Languages: files, javascript, marteko, python
-- Graph: 703 nodes, 1263 connections
+- Graph: 730 nodes, 1310 connections
 - Incoming branches: 0
 - Notes: none
 - Storage: repo (`.codegraph/` in the repository, committed)
 - Scan: manual
-Scanned: 2026-12-15 23:57
+Scanned: 2026-12-16 01:36

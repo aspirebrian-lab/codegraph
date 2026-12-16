@@ -1,0 +1,15 @@
+codegraph graph 1
+group bench
+
+@bench/cases.json	files	eym3ba
+
+@bench/prime.py	python	lsqetb	2oegls	l1w215 om050o
+ 2oegls	function	112-137	main()	py:.:main		d1o1yn qbfmpn wlq2u1	eym3ba?
+ b744bn	function	100-101	score.names()	py:.:score.names	frfwlf
+ d1o1yn	function	68-86	measure()	py:.:measure		87t2cr frfwlf qvsxii s31txd	ph5kmi	One result per case. Works in a clone of its own: the repository is only read.
+ d71mut	function	54-65	changed()	py:.:changed			l1w215	The most specific functions and types that hold a changed line.
+ frfwlf	function	89-105	score()	py:.:score		b744bn d71mut k2jwaf om050o ymzfah	l1w215
+ qbfmpn	function	128-129	main.total()	py:.:main.total	2oegls
+ qvsxii	function	38-39	git()	py:.:git		oq7g4o
+ s31txd	function	42-51	index()	py:.:index		ja5w48 l1w215 qvsxii	l1w215 l35lrt ph5kmi	The graph of one commit, without language servers: the same on every computer.
+ wlq2u1	function	108-109	percent()	py:.:percent
